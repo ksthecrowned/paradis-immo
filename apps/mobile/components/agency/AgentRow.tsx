@@ -65,7 +65,7 @@ export function AgentRow({
         style={[
           styles.avatar,
           compact && styles.avatarCompact,
-          { backgroundColor: agency?.logoColor ?? colors.primary },
+          { backgroundColor: agency?.logoColor ?? colors.brandLeaf },
         ]}
       >
         <Text style={[styles.avatarText, compact && styles.avatarTextCompact]}>
@@ -99,7 +99,7 @@ export function AgentRow({
           accessibilityRole="button"
           accessibilityLabel={`Appeler ${name}`}
         >
-          <Ionicons name="call-outline" size={18} color={colors.primary} />
+          <Ionicons name="call-outline" size={18} color={colors.primaryInk} />
         </Pressable>
       ) : null}
       {showAgencyLink ? (
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 14,
     fontWeight: '800',
-    color: colors.surface,
+    color: colors.onMedia,
   },
   avatarTextCompact: {
     fontSize: 13,
@@ -192,12 +192,12 @@ const styles = StyleSheet.create({
     marginTop: 2,
     fontSize: 12,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   link: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   iconBtn: {
     width: 40,

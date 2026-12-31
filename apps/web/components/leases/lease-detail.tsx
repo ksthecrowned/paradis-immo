@@ -512,7 +512,7 @@ export function LeaseDetail({
         </div>
         <Link
           href={paths.list}
-          className="inline-block text-sm text-accent hover:underline"
+          className="inline-block text-sm text-accent-ink hover:underline"
         >
           ← Retour aux baux
         </Link>
@@ -637,7 +637,7 @@ export function LeaseDetail({
           </p>
           <Link
             href={paths.property(lease.propertyId)}
-            className="mt-1 inline-block font-mono text-sm text-accent hover:underline"
+            className="mt-1 inline-block font-mono text-sm text-accent-ink hover:underline"
           >
             {lease.propertyId}
           </Link>

@@ -46,7 +46,7 @@ describe('mapPublicOrganization', () => {
       dealSuccessPercent: null,
     });
     expect(agency.shortName).toBe('Agence Paradis Immo');
-    expect(agency.logoColor).toBe('#D6B77C');
+    expect(agency.logoColor).toBe('#1F7A55');
     expect(agency.city).toBe('Pointe-Noire');
     expect(agency.tagline).toBe('');
     expect(agency.rating).toBe(0);

@@ -198,7 +198,7 @@ export default function AccountRecoveryScreen(): React.JSX.Element {
               accessibilityState={{ disabled: busy || terminal, busy }}
             >
               {busy ? (
-                <ActivityIndicator color={colors.surface} />
+                <ActivityIndicator color={colors.onPrimary} />
               ) : (
                 <Text style={styles.submitText}>Annuler la suppression</Text>
               )}
@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
   submitDisabled: { opacity: 0.45 },
   submitText: { color: colors.onPrimary, fontSize: 16, fontWeight: '700' },
   secondary: { alignItems: 'center', paddingVertical: spacing.sm },
-  secondaryText: { color: colors.primary, fontSize: 14, fontWeight: '700' },
+  secondaryText: { color: colors.primaryInk, fontSize: 14, fontWeight: '700' },
   logout: { alignItems: 'center', paddingVertical: spacing.sm },
   logoutText: { color: colors.muted, fontSize: 14, fontWeight: '600' },
   footnote: { color: colors.muted, fontSize: 12, lineHeight: 18 },

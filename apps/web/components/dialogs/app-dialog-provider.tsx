@@ -105,7 +105,7 @@ function DialogForm({
             className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full ${
               request.variant === 'danger'
                 ? 'bg-danger/10 text-danger'
-                : 'bg-accent/10 text-accent'
+                : 'bg-accent/10 text-accent-ink'
             }`}
           >
             <DashIcon
@@ -155,7 +155,7 @@ function DialogForm({
                   setValue(event.target.value);
                   setValidationError(null);
                 }}
-                className="block w-full resize-y rounded-lg border border-input-border bg-search px-3 py-2 text-sm text-active placeholder:text-placeholder focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+                className="block w-full resize-y rounded-lg border border-input-border bg-search px-3 py-2 text-sm text-active placeholder:text-placeholder focus:border-accent-ink focus:outline-none focus:ring-2 focus:ring-accent-ink/30"
                 placeholder={promptRequest.placeholder}
               />
             ) : (
@@ -167,7 +167,7 @@ function DialogForm({
                   setValue(event.target.value);
                   setValidationError(null);
                 }}
-                className="block w-full rounded-lg border border-input-border bg-search px-3 py-2 text-sm text-active placeholder:text-placeholder focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+                className="block w-full rounded-lg border border-input-border bg-search px-3 py-2 text-sm text-active placeholder:text-placeholder focus:border-accent-ink focus:outline-none focus:ring-2 focus:ring-accent-ink/30"
                 placeholder={promptRequest.placeholder}
               />
             )}

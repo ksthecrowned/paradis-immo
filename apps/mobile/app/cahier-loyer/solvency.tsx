@@ -87,7 +87,7 @@ export default function SolvencyChecksScreen(): React.JSX.Element {
       </View>
 
       {!ready || loading ? (
-        <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
+        <ActivityIndicator style={{ marginTop: 40 }} color={colors.primaryInk} />
       ) : (
         <ScrollView
           contentContainerStyle={[

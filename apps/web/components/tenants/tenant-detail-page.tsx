@@ -199,7 +199,7 @@ export function TenantDetailPage({
         actions={
           <Link
             href={backHref}
-            className="text-sm font-medium text-accent hover:underline"
+            className="text-sm font-medium text-accent-ink hover:underline"
           >
             ← Locataires
           </Link>
@@ -350,7 +350,7 @@ export function TenantDetailPage({
               <div>
                 <Link
                   href={leaseHref(lease.id)}
-                  className="font-medium text-accent hover:underline"
+                  className="font-medium text-accent-ink hover:underline"
                 >
                   {lease.propertyTitle}
                 </Link>
@@ -430,7 +430,7 @@ export function TenantDetailPage({
                   {paymentHref ? (
                     <Link
                       href={paymentHref(p.id)}
-                      className="font-medium text-accent hover:underline"
+                      className="font-medium text-accent-ink hover:underline"
                     >
                       {formatMoney(p.amount, p.currency)}
                     </Link>

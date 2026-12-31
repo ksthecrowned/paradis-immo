@@ -228,7 +228,7 @@ export function AgentDashboard({
               render: (row) => (
                 <Link
                   href={ROUTES.agent.payment(row.id)}
-                  className="font-mono text-xs text-accent hover:underline"
+                  className="font-mono text-xs text-accent-ink hover:underline"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {row.id.slice(0, 8)}

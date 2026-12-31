@@ -14,13 +14,9 @@ export function LandingApp(): React.JSX.Element {
   return (
     <section
       id="app"
-      className="landing-app relative overflow-hidden bg-[#171c21] py-20 text-(--lp-on-navy) md:py-28"
+      className="landing-app lp-dark relative overflow-hidden bg-(--lp-navy) py-20 text-(--lp-on-navy) md:py-28"
       aria-labelledby="app-heading"
     >
-      <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,rgba(214,183,124,0.14),transparent_50%),radial-gradient(ellipse_at_90%_80%,rgba(143,169,184,0.1),transparent_45%)]"
-        aria-hidden
-      />
       <div className="landing-grain pointer-events-none absolute inset-0 opacity-[0.35]" aria-hidden />
 
       <div className="landing-container relative grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
@@ -31,7 +27,7 @@ export function LandingApp(): React.JSX.Element {
             className="mt-4 max-w-lg text-[2.15rem] leading-[1.08] md:text-[2.85rem]"
           >
             Votre parcours immobilier,
-            <span className="text-(--lp-primary)"> dans la poche.</span>
+            <span className="text-(--lp-primary-ink)"> dans la poche.</span>
           </h2>
           <p className="mt-5 max-w-md text-[16px] leading-relaxed text-(--lp-cool)">
             Cherchez, visitez, réservez et suivez — le quotidien locataire et
@@ -59,10 +55,6 @@ export function LandingApp(): React.JSX.Element {
         </div>
 
         <div className="relative mx-auto w-full max-w-[320px] lg:max-w-[360px]">
-          <div
-            className="absolute -inset-10 rounded-full bg-(--lp-primary)/10 blur-3xl"
-            aria-hidden
-          />
           <div className="landing-phone relative mx-auto">
             <div className="landing-phone-bezel">
               <div className="landing-phone-notch" aria-hidden />
@@ -76,16 +68,16 @@ export function LandingApp(): React.JSX.Element {
                     sizes="360px"
                     priority={false}
                   />
-                  <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#171c21] to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-(--lp-navy) to-transparent" />
                   <span className="absolute start-4 top-4 rounded-full bg-(--lp-primary) px-3 py-1 text-[11px] font-bold text-(--lp-on-primary)">
                     Location
                   </span>
                 </div>
-                <div className="flex flex-1 flex-col gap-3 bg-[#171c21] px-5 pb-6 pt-4">
+                <div className="flex flex-1 flex-col gap-3 bg-(--lp-navy) px-5 pb-6 pt-4">
                   <p className="text-[11px] font-medium text-(--lp-cool)">
-                    Brazzaville · Centre-ville
+                    Pointe-Noire, Centre-ville
                   </p>
-                  <p className="text-xl font-bold tracking-tight text-(--lp-primary)">
+                  <p className="text-xl font-bold tracking-tight text-(--lp-primary-ink)">
                     450 000 FCFA
                     <span className="text-sm font-semibold text-(--lp-cool)">
                       {' '}

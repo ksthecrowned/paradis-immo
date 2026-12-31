@@ -7,7 +7,7 @@ import { Suspense, useState } from 'react';
 type RequestType = 'OWNER' | 'AGENCY';
 
 const fieldClass =
-  'w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-active outline-none focus:border-accent';
+  'w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-active outline-none focus:border-accent-ink';
 const labelClass = 'mb-1 block text-sm font-medium text-muted';
 
 /**
@@ -113,7 +113,7 @@ function RequestForm(): React.JSX.Element {
                 className={
                   'flex-1 rounded-md border px-3 py-2 text-sm font-medium ' +
                   (type === t
-                    ? 'border-accent bg-accent/10 text-active'
+                    ? 'border-accent-ink bg-accent/10 text-active'
                     : 'border-border text-muted')
                 }
               >
@@ -262,7 +262,7 @@ function RequestForm(): React.JSX.Element {
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition disabled:opacity-50"
+          className="w-full rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition disabled:opacity-50"
         >
           {busy ? 'Envoi…' : 'Envoyer ma demande'}
         </button>

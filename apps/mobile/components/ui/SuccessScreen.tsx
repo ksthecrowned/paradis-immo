@@ -85,12 +85,12 @@ const styles = StyleSheet.create({
   primaryText: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.surface,
+    color: colors.onPrimary,
   },
   secondaryText: {
     marginTop: spacing.sm,
     fontSize: 14,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
 });

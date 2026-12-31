@@ -17,10 +17,10 @@ const PLACEHOLDERS = [
 
 const MUTED = '#6B7280';
 
-// Badge UNDER_OFFER : distinct des annonces mortes (gris) — ton "sous offre"
-// ambre, aligné sur le StatusPill warning de la fiche bien.
+// Badge UNDER_OFFER : distinct des annonces mortes (gris) — vert feuille,
+// pour ne pas se confondre avec le badge mangue des annonces disponibles.
 const UNDER_OFFER_BADGE_CLASS =
-  'bg-[#F59E0B]/90 text-[#1F2937]';
+  'bg-[#1F7A55] text-white';
 
 function isGrayscale(property: PublicProperty): boolean {
   const status = property.listingStatus;
@@ -118,7 +118,7 @@ export function LandingPropertyCard({
         </p>
         <p
           className="text-xl font-extrabold tracking-tight"
-          style={{ color: muted ?? 'var(--lp-primary)' }}
+          style={{ color: muted ?? 'var(--lp-primary-ink)' }}
         >
           {priceLabel}
         </p>
@@ -177,7 +177,7 @@ export function LandingPropertyCard({
       {href ? (
         <a
           href={href}
-          className="block rounded-(--lp-radius-xl) border border-(--lp-border) bg-(--lp-surface) p-2 transition-[opacity,transform] hover:opacity-[0.98] active:scale-[0.995] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--lp-primary)"
+          className="block rounded-(--lp-radius-xl) border border-(--lp-border) bg-(--lp-surface) p-2 transition-[opacity,transform] hover:opacity-[0.98] active:scale-[0.995] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--lp-primary-ink)"
           aria-label={`${property.title} — ${priceLabel}`}
         >
           {body}
@@ -208,7 +208,7 @@ export function LandingPropertyCard({
           <div
             className="h-0 w-0 border-s-10 border-t-10 border-s-transparent"
             style={{
-              borderTopColor: grayscale ? '#4B5563' : '#C4A56A',
+              borderTopColor: grayscale ? '#4B5563' : '#C98A0B',
             }}
           />
         </div>

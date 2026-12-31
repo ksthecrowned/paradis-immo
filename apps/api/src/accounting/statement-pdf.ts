@@ -1,4 +1,5 @@
 import PDFDocument from 'pdfkit';
+import { drawBrandHeader } from '../documents/brand-pdf';
 
 export interface StatementPdfInput {
   periodStart: Date;
@@ -29,11 +30,7 @@ export function renderStatementPdf(input: StatementPdfInput): Promise<Buffer> {
 
     const fmt = (d: Date) => d.toLocaleDateString('fr-FR');
 
-    doc.fontSize(20).font('Helvetica-Bold').text('Paradis Immo');
-    doc.moveDown(0.2);
-    doc.fontSize(15).font('Helvetica-Bold').text('Relevé de gérance');
-    doc.moveDown(0.5);
-    doc.fontSize(11).font('Helvetica');
+    drawBrandHeader(doc, 'Relevé de gérance');
     doc.text(
       `Période : du ${fmt(input.periodStart)} au ${fmt(input.periodEnd)}`,
     );
@@ -59,7 +56,7 @@ export function renderStatementPdf(input: StatementPdfInput): Promise<Buffer> {
     doc.moveDown(1.5);
     doc
       .fontSize(9)
-      .fillColor('#666666')
+      .fillColor('#4B6259')
       .text(
         'Document généré automatiquement par Paradis Immo à partir du grand livre.',
       );

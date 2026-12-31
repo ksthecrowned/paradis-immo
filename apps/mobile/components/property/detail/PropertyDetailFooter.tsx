@@ -74,7 +74,7 @@ export function PropertyDetailFooter({
         accessibilityRole="button"
         accessibilityLabel="Actions supplémentaires"
       >
-        <Ionicons name="ellipsis-horizontal" size={22} color={colors.onPrimary} />
+        <Ionicons name="ellipsis-horizontal" size={22} color={colors.primaryInk} />
       </Pressable>
     </Animated.View>
   );
@@ -117,9 +117,9 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 54,
     borderRadius: radii.lg,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.dangerSoft,
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: `${colors.danger}40`,
     paddingHorizontal: 16,
     justifyContent: 'center',
     gap: 2,

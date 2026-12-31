@@ -223,7 +223,7 @@ export function AgentMandatesPage(): React.JSX.Element {
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={ROUTES.agent.mandate(m.id)}
-                          className="text-base font-semibold text-heading hover:text-accent hover:underline"
+                          className="text-base font-semibold text-heading hover:text-accent-ink hover:underline"
                         >
                           {title(m.propertyId)}
                         </Link>
@@ -447,7 +447,7 @@ export function AgentMandatesPage(): React.JSX.Element {
                           <td className="px-4 py-2">
                             <Link
                               href={ROUTES.agent.mandate(m.id)}
-                              className="font-medium text-heading hover:text-accent hover:underline"
+                              className="font-medium text-heading hover:text-accent-ink hover:underline"
                             >
                               {title(m.propertyId)}
                             </Link>
@@ -495,7 +495,7 @@ export function AgentMandatesPage(): React.JSX.Element {
                           <td className="px-4 py-2 text-right">
                             <Link
                               href={ROUTES.agent.mandate(m.id)}
-                              className="text-xs font-medium text-accent hover:underline"
+                              className="text-xs font-medium text-accent-ink hover:underline"
                             >
                               <Icon
                                 icon="mdi:arrow-right-circle-outline"

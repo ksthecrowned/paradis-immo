@@ -134,7 +134,7 @@ export default function ApplyForRentalScreen(): React.JSX.Element {
   if (loading) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -203,7 +203,7 @@ export default function ApplyForRentalScreen(): React.JSX.Element {
           onPress={() => router.push('/profile/documents')}
           accessibilityRole="button"
         >
-          <Ionicons name="document-text-outline" size={20} color={colors.primary} />
+          <Ionicons name="document-text-outline" size={20} color={colors.primaryInk} />
           <Text style={styles.docsText}>Consulter mon dossier de justificatifs</Text>
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Pressable>
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     backgroundColor: colors.surface,
   },
-  docsText: { flex: 1, color: colors.primary, fontWeight: '700' },
+  docsText: { flex: 1, color: colors.primaryInk, fontWeight: '700' },
   submit: {
     minHeight: 52,
     borderRadius: radii.full,

@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   inputWrapFocused: {
-    borderColor: colors.primary,
+    borderColor: colors.primaryInk,
     backgroundColor: colors.primaryMuted,
   },
   input: {

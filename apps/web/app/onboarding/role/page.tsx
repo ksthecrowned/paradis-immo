@@ -11,7 +11,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 const btnClass =
-  'flex w-full flex-col items-start rounded-lg border border-border bg-card p-5 text-left shadow-sm transition hover:border-accent hover:bg-sidebar disabled:opacity-50';
+  'flex w-full flex-col items-start rounded-lg border border-border bg-card p-5 text-left shadow-sm transition hover:border-accent-ink hover:bg-sidebar disabled:opacity-50';
 
 interface MyOrgRequest {
   id: string;
@@ -105,7 +105,7 @@ export default function OnboardingRolePage(): React.JSX.Element {
             Mauvais compte ?{' '}
             <button
               type="button"
-              className="font-semibold text-accent hover:underline"
+              className="font-semibold text-accent-ink hover:underline"
               onClick={() => void logout('/login')}
             >
               Se déconnecter
@@ -132,7 +132,7 @@ export default function OnboardingRolePage(): React.JSX.Element {
           <button
             type="button"
             onClick={submitNewRequest}
-            className="w-full rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white"
+            className="w-full rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent"
           >
             Déposer une nouvelle demande
           </button>
@@ -140,7 +140,7 @@ export default function OnboardingRolePage(): React.JSX.Element {
             Mauvais compte ?{' '}
             <button
               type="button"
-              className="font-semibold text-accent hover:underline"
+              className="font-semibold text-accent-ink hover:underline"
               onClick={() => void logout('/login')}
             >
               Se déconnecter
@@ -213,7 +213,7 @@ export default function OnboardingRolePage(): React.JSX.Element {
           Mauvais compte ?{' '}
           <button
             type="button"
-            className="font-semibold text-accent hover:underline"
+            className="font-semibold text-accent-ink hover:underline"
             onClick={() => void logout('/login')}
           >
             Se déconnecter

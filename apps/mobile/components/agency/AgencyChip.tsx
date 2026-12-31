@@ -17,7 +17,7 @@ export function AgencyChip({
   const shortName =
     (agency?.shortName ?? fallbackLabel?.trim()) || 'Agence';
   const name = agency?.name ?? shortName;
-  const logoColor = agency?.logoColor ?? '#D6B77C';
+  const logoColor = agency?.logoColor ?? colors.brandLeaf;
   const isOfficial = agency?.isOfficial === true;
 
   const handlePress = (): void => {
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dotText: { fontSize: 11, fontWeight: '800', color: colors.surface },
+  dotText: { fontSize: 11, fontWeight: '800', color: colors.onMedia },
   label: { fontSize: 12, fontWeight: '700', color: colors.ink, maxWidth: 120 },
   official: {
     padding: 4,

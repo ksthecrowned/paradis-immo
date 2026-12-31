@@ -1,4 +1,5 @@
 import PDFDocument from 'pdfkit';
+import { drawBrandHeader } from '../documents/brand-pdf';
 
 export interface MandatePdfInput {
   propertyTitle: string;
@@ -25,12 +26,7 @@ export function renderMandatePdf(input: MandatePdfInput): Promise<Buffer> {
 
     const fmt = (d: Date | null) => (d ? d.toLocaleDateString('fr-FR') : '—');
 
-    doc.fontSize(20).font('Helvetica-Bold').text('Paradis Immo');
-    doc.moveDown(0.2);
-    doc.fontSize(15).font('Helvetica-Bold').text('Mandat de gestion');
-    doc.moveDown(0.5);
-
-    doc.fontSize(11).font('Helvetica');
+    drawBrandHeader(doc, 'Mandat de gestion');
     doc.text(`Bien : ${input.propertyTitle}`);
     doc.text(`Périmètres : ${input.scopes.join(', ') || '—'}`);
     doc.text(
@@ -52,7 +48,7 @@ export function renderMandatePdf(input: MandatePdfInput): Promise<Buffer> {
     doc.moveDown(1.5);
     doc
       .fontSize(9)
-      .fillColor('#666666')
+      .fillColor('#4B6259')
       .text(
         'Document signé électroniquement par les deux parties via code de vérification par SMS.',
       );

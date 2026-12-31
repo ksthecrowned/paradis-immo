@@ -29,7 +29,7 @@ async function ensureAndroidChannel(): Promise<void> {
     name: 'Paradis Immo',
     importance: Notifications.AndroidImportance.MAX,
     vibrationPattern: [0, 250, 250, 250],
-    lightColor: '#D6B77C',
+    lightColor: '#FFB627',
   });
 }
 

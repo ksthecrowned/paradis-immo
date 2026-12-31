@@ -85,7 +85,7 @@ export function ArrearsBoard({
         render: (value, row) => (
           <Link
             href={leasePath(row.leaseId)}
-            className="text-xs text-foreground hover:text-accent hover:underline"
+            className="text-xs text-foreground hover:text-accent-ink hover:underline"
           >
             {String(value)}
           </Link>

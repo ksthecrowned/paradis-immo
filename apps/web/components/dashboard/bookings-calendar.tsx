@@ -213,9 +213,9 @@ function buildWeeks(
 const STATUS_BAR: Record<string, string> = {
   PENDING:
     'bg-warning/85 text-white border border-warning hover:bg-warning',
-  CONFIRMED: 'bg-accent text-on-accent border border-accent hover:bg-accent-light',
+  CONFIRMED: 'bg-accent text-on-accent border border-accent-ink hover:bg-accent-light',
   COMPLETED:
-    'bg-accent/30 text-accent border border-accent/40 hover:bg-accent/40',
+    'bg-accent/30 text-accent-ink border border-accent-ink/40 hover:bg-accent/40',
   CANCELLED:
     'bg-danger/20 text-danger border border-danger/30 hover:bg-danger/30 line-through',
 };
@@ -279,7 +279,7 @@ function DayCell({
       onClick={onClick}
       className={[
         'group relative flex h-7 items-start justify-end px-1.5 pt-1 text-xs transition-colors',
-        'hover:bg-card-hover focus:outline-none focus:ring-1 focus:ring-accent/40',
+        'hover:bg-card-hover focus:outline-none focus:ring-1 focus:ring-accent-ink/40',
         cell.outside ? 'text-muted/40' : 'text-active',
         cell.isToday ? 'bg-accent/5' : '',
         selected ? 'bg-accent/15!' : '',
@@ -530,7 +530,7 @@ export function BookingsCalendar({
                       className="pointer-events-auto absolute right-1"
                       style={{ top: 0, height: `${LANE_HEIGHT}px` }}
                     >
-                      <span className="inline-flex h-5 items-center rounded-md bg-muted/40 px-1.5 text-[10px] font-semibold text-muted">
+                      <span className="inline-flex h-5 items-center rounded-md bg-muted/10 px-1.5 text-[10px] font-semibold text-muted">
                         +{week.hiddenCount}
                       </span>
                     </div>
@@ -595,7 +595,7 @@ export function BookingsCalendar({
                   <div className="flex items-center gap-2 text-sm font-semibold text-active">
                     <Icon
                       icon="solar:calendar-date-linear"
-                      className="size-4 text-accent"
+                      className="size-4 text-accent-ink"
                     />
                     {DATE_LABEL.format(start)} → {DATE_LABEL.format(end)}
                     <span className="ml-1 text-xs font-normal text-muted">

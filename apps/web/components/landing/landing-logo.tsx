@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { BrandGlyph } from '@/components/brand-glyph';
 import Link from 'next/link';
 
 export function LandingLogo({
@@ -16,22 +16,15 @@ export function LandingLogo({
   return (
     <Link
       href="/"
+      aria-label="Paradis Immo, accueil"
       className={`inline-flex items-center gap-2.5 ${className}`}
     >
-      <Image
-        src="/landing/logo.png"
-        alt={markOnly ? 'Paradis Immobilier' : ''}
-        width={size}
-        height={size}
-        className="shrink-0"
-        style={{ width: size, height: size }}
-        priority
-      />
+      <BrandGlyph size={size} />
       {!markOnly ? (
         <span
-          className={`text-[20px] font-semibold leading-none tracking-tight text-[var(--lp-ink)] ${textClassName}`}
+          className={`whitespace-nowrap text-[22px] font-extrabold leading-none tracking-[-0.04em] text-[var(--lp-ink)] ${textClassName}`}
         >
-          Paradis Immobilier
+          Paradis Immo
         </span>
       ) : null}
     </Link>

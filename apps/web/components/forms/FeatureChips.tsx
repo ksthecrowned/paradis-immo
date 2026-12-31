@@ -77,8 +77,8 @@ export function FeatureChips({
               className={[
                 'inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors',
                 isSelected
-                  ? 'border-accent bg-accent/10 text-accent'
-                  : 'border-input-border bg-card text-muted hover:border-accent/40 hover:text-accent',
+                  ? 'border-accent-ink bg-accent/10 text-accent-ink'
+                  : 'border-input-border bg-card text-muted hover:border-accent-ink/40 hover:text-accent-ink',
                 disabled ? 'cursor-not-allowed opacity-50' : '',
               ].join(' ')}
             >

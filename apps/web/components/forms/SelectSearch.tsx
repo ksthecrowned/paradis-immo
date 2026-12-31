@@ -28,7 +28,7 @@ const BASE_INPUT =
 const STATE_INPUT = (invalid: boolean) =>
   invalid
     ? 'border-danger focus:border-danger focus:ring-danger/30'
-    : 'border-input-border focus:border-input-focus-border focus:ring-accent/30';
+    : 'border-input-border focus:border-input-focus-border focus:ring-accent-ink/30';
 
 type DropdownPos = { top: number; left: number; width: number };
 
@@ -180,7 +180,7 @@ export function SelectSearch({
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={searchPlaceholder}
                     aria-label={searchPlaceholder}
-                    className="block w-full rounded-lg border border-input-border bg-search py-2.5 pl-9 pr-3 text-base text-active placeholder:text-placeholder focus:border-input-focus-border focus:ring-2 focus:ring-accent/30 focus:outline-none"
+                    className="block w-full rounded-lg border border-input-border bg-search py-2.5 pl-9 pr-3 text-base text-active placeholder:text-placeholder focus:border-input-focus-border focus:ring-2 focus:ring-accent-ink/30 focus:outline-none"
                   />
                 </div>
               </div>
@@ -200,7 +200,7 @@ export function SelectSearch({
                           className={[
                             'flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-base',
                             isActive
-                              ? 'bg-accent/15 text-accent'
+                              ? 'bg-accent/15 text-accent-ink'
                               : 'text-active hover:bg-card-hover',
                           ].join(' ')}
                         >

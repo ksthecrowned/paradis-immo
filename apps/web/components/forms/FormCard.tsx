@@ -19,7 +19,7 @@ export function FormCard({
 }: FormCardProps): React.JSX.Element {
   return (
     <Card className={`overflow-hidden ${className}`}>
-      <div className="border-b-4 border-t-0 border-accent">
+      <div className="border-b-4 border-t-0 border-accent-ink">
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-semibold text-foreground">{title}</h2>

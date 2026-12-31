@@ -124,7 +124,7 @@ export default function InvitationPage(): React.JSX.Element {
               type="button"
               disabled={busy}
               onClick={() => void accept()}
-              className="w-full rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition disabled:opacity-50"
+              className="w-full rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition disabled:opacity-50"
             >
               {busy ? 'Acceptation…' : 'Accepter l’invitation'}
             </button>
@@ -133,13 +133,13 @@ export default function InvitationPage(): React.JSX.Element {
           <div className="grid gap-2 sm:grid-cols-2">
             <a
               href="/login"
-              className="rounded-md border border-border px-4 py-2 text-center text-sm font-semibold text-active hover:border-accent"
+              className="rounded-md border border-border px-4 py-2 text-center text-sm font-semibold text-active hover:border-accent-ink"
             >
               Se connecter
             </a>
             <a
               href="/register"
-              className="rounded-md border border-border px-4 py-2 text-center text-sm font-semibold text-active hover:border-accent"
+              className="rounded-md border border-border px-4 py-2 text-center text-sm font-semibold text-active hover:border-accent-ink"
             >
               Créer un compte
             </a>

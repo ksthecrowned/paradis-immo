@@ -64,7 +64,7 @@ export function PropertyDetailContact({
           <View
             style={[
               styles.logo,
-              { backgroundColor: agency?.logoColor ?? colors.primary },
+              { backgroundColor: agency?.logoColor ?? colors.brandLeaf },
             ]}
           >
             <Text style={styles.logoText}>
@@ -99,7 +99,7 @@ export function PropertyDetailContact({
                 <Ionicons
                   name="call-outline"
                   size={14}
-                  color={colors.primary}
+                  color={colors.primaryInk}
                 />
                 <Text style={styles.phoneLink}>{agencyPhone}</Text>
               </Pressable>
@@ -121,7 +121,7 @@ export function PropertyDetailContact({
           <View
             style={[
               styles.logo,
-              { backgroundColor: agency?.logoColor ?? colors.primary },
+              { backgroundColor: agency?.logoColor ?? colors.brandLeaf },
             ]}
           >
             <Text style={styles.logoText}>{agentInitials}</Text>
@@ -149,7 +149,7 @@ export function PropertyDetailContact({
                 <Ionicons
                   name="call-outline"
                   size={14}
-                  color={colors.primary}
+                  color={colors.primaryInk}
                 />
                 <Text style={styles.phoneLink}>{agentPhone}</Text>
               </Pressable>
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   logoText: {
     fontSize: 14,
     fontWeight: '800',
-    color: colors.surface,
+    color: colors.onMedia,
   },
   cardBody: {
     flex: 1,
@@ -240,13 +240,13 @@ const styles = StyleSheet.create({
   phoneLink: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   agencyLink: {
     marginTop: 2,
     fontSize: 13,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   updated: {
     marginTop: 4,

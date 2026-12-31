@@ -256,7 +256,7 @@ export function NotificationsDropdown({
                             className="group flex w-full cursor-pointer gap-3.5 rounded-lg px-3 py-3 text-start transition-colors duration-300 hover:bg-card-hover"
                             onClick={() => void handleMarkAsRead(notification)}
                           >
-                            <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-search text-muted transition-all duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent">
+                            <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-search text-muted transition-all duration-300 group-hover:border-accent-ink group-hover:bg-accent group-hover:text-on-accent">
                               <DashIcon
                                 icon={notification.icon}
                                 width={20}

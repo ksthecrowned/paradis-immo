@@ -13,6 +13,7 @@ Point d'entrée de la documentation du dépôt. La documentation distingue les f
 | Installer, tester et contribuer | [CONTRIBUTING.md](../CONTRIBUTING.md) |
 | Préparer ou diagnostiquer un environnement | [Runbook](ops/runbook.md) |
 | Signaler un risque de sécurité | [SECURITY.md](../SECURITY.md) |
+| Appliquer la charte graphique (logo, couleurs, typographie) | [Charte « Claustra »](brand/charte.md) |
 | Consulter les décisions structurantes | [ADR](adr/README.md) |
 | Préparer une campagne de validation | [QA et release](qa/README.md) |
 

@@ -1,4 +1,5 @@
 import PDFDocument from 'pdfkit';
+import { drawBrandHeader } from '../../documents/brand-pdf';
 
 export interface ReceiptPdfInput {
   number: string;
@@ -23,25 +24,13 @@ export function renderReceiptPdf(input: ReceiptPdfInput): Promise<Buffer> {
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', (err) => reject(err));
 
-    // Header
-    doc
-      .fontSize(22)
-      .font('Helvetica-Bold')
-      .text('Paradis Immo', { align: 'left' });
-    doc
-      .fontSize(10)
-      .font('Helvetica')
-      .fillColor('#666')
-      .text('Reçu de paiement', { align: 'left' });
-    doc.moveDown(1.5);
-    doc.fillColor('#000');
+    drawBrandHeader(doc, 'Reçu de paiement');
 
-    // Receipt metadata (top-right block)
-    const metaY = doc.y;
+    // Receipt metadata
     doc
       .fontSize(11)
       .font('Helvetica-Bold')
-      .text('Numéro', metaY, metaY, { continued: true })
+      .text('Numéro', { continued: true })
       .font('Helvetica')
       .text(`: ${input.number}`);
     doc
@@ -68,7 +57,7 @@ export function renderReceiptPdf(input: ReceiptPdfInput): Promise<Buffer> {
     // Footer
     doc
       .fontSize(9)
-      .fillColor('#888')
+      .fillColor('#4B6259')
       .text(
         'Ce reçu est généré automatiquement. Pour toute question, contactez contact@paradis-immo.example.',
         { align: 'center' },

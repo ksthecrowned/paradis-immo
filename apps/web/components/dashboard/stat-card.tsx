@@ -73,7 +73,7 @@ export function StatCard({
             <DashIcon
               icon={icon}
               className={
-                iconColor || sparklineColor ? 'text-current' : 'text-accent'
+                iconColor || sparklineColor ? 'text-current' : 'text-accent-ink'
               }
               width={24}
               height={24}

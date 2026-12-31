@@ -99,7 +99,7 @@ export default function LeasesListScreen(): React.JSX.Element {
   if (!ready || loading) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -143,14 +143,14 @@ export default function LeasesListScreen(): React.JSX.Element {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => void onRefresh()}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
+            tintColor={colors.primaryInk}
+            colors={[colors.primaryInk]}
           />
         }
         ListEmptyComponent={
           <View style={styles.empty}>
             <View style={styles.emptyIcon}>
-              <Ionicons name="key-outline" size={28} color={colors.primary} />
+              <Ionicons name="key-outline" size={28} color={colors.primaryInk} />
             </View>
             <Text style={styles.emptyTitle}>Aucun bail</Text>
             <Text style={styles.emptySubtitle}>
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   errorRetry: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   list: {
     paddingHorizontal: spacing.md,
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   rent: {
     fontSize: 12,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   cardTitle: {
     fontSize: 17,
@@ -338,6 +338,6 @@ const styles = StyleSheet.create({
   emptyCtaText: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.surface,
+    color: colors.onPrimary,
   },
 });

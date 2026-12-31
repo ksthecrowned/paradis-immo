@@ -70,7 +70,7 @@ export function SaleAgreementsListPage({
             {inquiriesHref ? (
               <Link
                 href={inquiriesHref}
-                className="text-sm font-medium text-accent hover:underline"
+                className="text-sm font-medium text-accent-ink hover:underline"
               >
                 Demandes
               </Link>
@@ -100,7 +100,7 @@ export function SaleAgreementsListPage({
               <div>
                 <Link
                   href={`${detailBasePath}/${row.id}`}
-                  className="font-medium text-accent hover:underline"
+                  className="font-medium text-accent-ink hover:underline"
                 >
                   {row.propertyTitle}
                 </Link>

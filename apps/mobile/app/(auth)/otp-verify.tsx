@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryMuted,
   },
   otpBoxActive: {
-    borderColor: colors.primary,
+    borderColor: colors.primaryInk,
   },
   otpDigit: {
     fontSize: 24,
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
   resendLink: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   footer: {
     marginTop: 'auto',

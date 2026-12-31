@@ -26,7 +26,7 @@ export function AuthTextInput({
   containerStyle,
   style,
   editable = true,
-  placeholderTextColor = "#4B5563",
+  placeholderTextColor = colors.muted,
   ...inputProps
 }: AuthTextInputProps): React.JSX.Element {
   return (

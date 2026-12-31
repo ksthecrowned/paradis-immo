@@ -236,7 +236,7 @@ export default function DiscoverScreen(): React.JSX.Element {
                 <Ionicons
                   name="home"
                   size={16}
-                  color={active ? colors.onPrimary : colors.primary}
+                  color={active ? colors.onPrimary : colors.primaryInk}
                 />
               </View>
             </Marker>
@@ -250,7 +250,7 @@ export default function DiscoverScreen(): React.JSX.Element {
       >
         <View style={styles.topChipRow}>
           <View style={styles.topChip}>
-            <Ionicons name="map" size={16} color={colors.primary} />
+            <Ionicons name="map" size={16} color={colors.primaryInk} />
             <Text style={styles.topChipText}>{chipLabel}</Text>
           </View>
           {cityFilter ? (
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
   retryText: {
     fontSize: 12,
     fontWeight: '800',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   unmappedBanner: {
     paddingHorizontal: spacing.md,
@@ -454,7 +454,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
     backgroundColor: colors.surface,
     borderWidth: 2,
-    borderColor: colors.primary,
+    borderColor: colors.primaryInk,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',

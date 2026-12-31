@@ -4,16 +4,16 @@ import { LandingStoreBadges } from './landing-store-badges';
 
 export function LandingFooter(): React.JSX.Element {
   return (
-    <footer className="bg-[#12161a] text-(--lp-on-navy)">
+    <footer className="lp-dark bg-[#083227] text-(--lp-on-navy)">
       <div className="landing-container grid gap-12 py-16 md:grid-cols-[1.2fr_0.8fr_0.9fr] md:gap-10 md:py-20">
         <div>
-          <LandingLogo textClassName="!text-(--lp-primary)" />
+          <LandingLogo textClassName="!text-(--lp-on-navy)" />
           <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-(--lp-cool)">
             Immobilier au Congo — location, vente et gestion, du premier clic à
             la clé.
           </p>
           <div className="mt-8">
-            <p className="mb-3 text-[12px] font-semibold tracking-[0.12em] uppercase text-(--lp-primary)">
+            <p className="mb-3 text-[12px] font-semibold tracking-[0.12em] uppercase text-(--lp-primary-ink)">
               Application
             </p>
             <LandingStoreBadges size="md" />
@@ -21,7 +21,7 @@ export function LandingFooter(): React.JSX.Element {
         </div>
 
         <nav aria-label="Explorer">
-          <p className="text-[12px] font-semibold tracking-[0.12em] uppercase text-(--lp-primary)">
+          <p className="text-[12px] font-semibold tracking-[0.12em] uppercase text-(--lp-primary-ink)">
             Explorer
           </p>
           <ul className="mt-4 space-y-3 text-[15px]">
@@ -61,7 +61,7 @@ export function LandingFooter(): React.JSX.Element {
         </nav>
 
         <nav aria-label="Espace professionnel">
-          <p className="text-[12px] font-semibold tracking-[0.12em] uppercase text-(--lp-primary)">
+          <p className="text-[12px] font-semibold tracking-[0.12em] uppercase text-(--lp-primary-ink)">
             Professionnels
           </p>
           <ul className="mt-4 space-y-3 text-[15px]">
@@ -104,7 +104,7 @@ export function LandingFooter(): React.JSX.Element {
       <div className="border-t border-white/10">
         <div className="landing-container flex flex-col gap-2 py-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-(--lp-cool)">
-            ©{new Date().getFullYear()} Paradis Immobilier
+            ©{new Date().getFullYear()} Paradis Immo
           </p>
           <p className="text-sm text-(--lp-cool)">Congo</p>
         </div>

@@ -126,7 +126,7 @@ export function PropertyDetailBody({
                   <Ionicons
                     name={item.icon}
                     size={18}
-                    color={colors.primary}
+                    color={colors.primaryInk}
                   />
                 </View>
                 <Text style={styles.featureItemLabel} numberOfLines={2}>
@@ -157,7 +157,7 @@ export function PropertyDetailBody({
                   <Ionicons
                     name={row.icon}
                     size={16}
-                    color={colors.primary}
+                    color={colors.primaryInk}
                   />
                   <Text style={styles.detailLabel}>{row.label}</Text>
                 </View>
@@ -185,7 +185,7 @@ export function PropertyDetailBody({
                     <Ionicons
                       name={meta.icon}
                       size={18}
-                      color={colors.primary}
+                      color={colors.primaryInk}
                     />
                   </View>
                   <View style={styles.neighborhoodBody}>
@@ -221,7 +221,7 @@ function ConditionRow({
 }): React.JSX.Element {
   return (
     <View style={styles.conditionRow}>
-      <Ionicons name={icon} size={17} color={colors.primary} />
+      <Ionicons name={icon} size={17} color={colors.primaryInk} />
       <Text style={styles.conditionLabel}>{label}</Text>
     </View>
   );
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   descriptionToggle: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   conditionsCard: {
     gap: 12,

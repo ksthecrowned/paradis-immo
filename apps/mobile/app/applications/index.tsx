@@ -102,7 +102,7 @@ export default function RentalApplicationsScreen(): React.JSX.Element {
   if (!ready || loading) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 10,
   },
-  secondaryText: { color: colors.primary, fontWeight: '700', textAlign: 'center' },
+  secondaryText: { color: colors.primaryInk, fontWeight: '700', textAlign: 'center' },
   withdraw: { alignSelf: 'flex-start', paddingVertical: 8 },
   withdrawText: { color: colors.danger, fontWeight: '700' },
   empty: { alignItems: 'center', gap: 10, padding: spacing.lg },
@@ -244,5 +244,5 @@ const styles = StyleSheet.create({
   exploreText: { color: colors.onPrimary, fontWeight: '700' },
   errorBox: { marginHorizontal: spacing.md, padding: 12, borderRadius: radii.md, backgroundColor: colors.surface, gap: 6 },
   errorText: { color: colors.danger, fontSize: 13 },
-  retry: { color: colors.primary, fontWeight: '700' },
+  retry: { color: colors.primaryInk, fontWeight: '700' },
 });

@@ -132,7 +132,7 @@ export default function ActivityScreen(): React.JSX.Element {
   if (!ready || loading) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -175,8 +175,8 @@ export default function ActivityScreen(): React.JSX.Element {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => void onRefresh()}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
+            tintColor={colors.primaryInk}
+            colors={[colors.primaryInk]}
           />
         }
         ListEmptyComponent={
@@ -185,7 +185,7 @@ export default function ActivityScreen(): React.JSX.Element {
               <Ionicons
                 name={emptyCopy.icon}
                 size={28}
-                color={colors.primary}
+                color={colors.primaryInk}
               />
             </View>
             <Text style={styles.emptyTitle}>{emptyCopy.title}</Text>
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   errorRetry: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   list: {
     flex: 1,
@@ -363,6 +363,6 @@ const styles = StyleSheet.create({
   emptyCtaText: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.surface,
+    color: colors.onPrimary,
   },
 });

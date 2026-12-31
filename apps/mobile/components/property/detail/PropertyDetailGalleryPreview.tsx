@@ -55,7 +55,7 @@ function VideoPreviewTile({
     >
       <View style={[StyleSheet.absoluteFill, styles.videoPlaceholder]} />
       <View style={styles.playBadge}>
-        <Ionicons name="play" size={22} color={colors.surface} />
+        <Ionicons name="play" size={22} color={colors.onMedia} />
       </View>
       <Text style={styles.videoHint} numberOfLines={1}>
         Vidéo
@@ -88,7 +88,7 @@ function VideoPlayerModal({
           accessibilityRole="button"
           accessibilityLabel="Fermer"
         >
-          <Ionicons name="close" size={24} color={colors.surface} />
+          <Ionicons name="close" size={24} color={colors.onMedia} />
         </Pressable>
         <VideoView
           style={styles.videoPlayer}
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   },
   galleryMoreOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(16, 10, 85, 0.55)',
+    backgroundColor: 'rgba(8, 39, 31, 0.55)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 6,
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   galleryMoreText: {
     fontSize: 12,
     fontWeight: '700',
-    color: colors.surface,
+    color: colors.onMedia,
     textAlign: 'center',
   },
   videoPlaceholder: {
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     right: 6,
     fontSize: 11,
     fontWeight: '700',
-    color: colors.surface,
+    color: colors.onMedia,
   },
   videoModal: {
     flex: 1,

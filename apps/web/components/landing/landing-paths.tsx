@@ -29,20 +29,16 @@ export function LandingPaths(): React.JSX.Element {
         <div className="mt-14 grid gap-5 lg:grid-cols-2 lg:gap-7">
           <a
             href="#app"
-            className="landing-path-card group relative overflow-hidden rounded-(--lp-radius-xl) bg-[#171c21] p-8 text-(--lp-on-navy) md:p-10"
+            className="landing-path-card lp-dark group relative overflow-hidden rounded-(--lp-radius-xl) bg-(--lp-navy) p-8 text-(--lp-on-navy) md:p-10"
           >
-            <div
-              className="pointer-events-none absolute -end-16 -top-16 size-56 rounded-full bg-(--lp-primary)/15 blur-2xl transition-opacity group-hover:opacity-100"
-              aria-hidden
-            />
             <div className="relative">
               <span className="inline-flex size-12 items-center justify-center rounded-(--lp-radius-md) border border-white/10 bg-white/5">
                 <DashIcon
                   icon="solar:smartphone-2-linear"
-                  className="size-6 text-(--lp-primary)"
+                  className="size-6 text-(--lp-primary-ink)"
                 />
               </span>
-              <p className="mt-8 text-[12px] font-semibold tracking-[0.14em] uppercase text-(--lp-primary)">
+              <p className="mt-8 text-[12px] font-semibold tracking-[0.14em] uppercase text-(--lp-primary-ink)">
                 Locataires &amp; acheteurs
               </p>
               <h3 className="lp-display mt-3 text-[1.75rem] leading-tight md:text-[2rem]">
@@ -52,7 +48,7 @@ export function LandingPaths(): React.JSX.Element {
                 Parcourez les annonces, planifiez une visite, suivez réservations
                 et paiements — tout dans l&apos;app.
               </p>
-              <span className="mt-8 inline-flex items-center gap-2 text-[14px] font-semibold text-(--lp-primary) transition-transform group-hover:translate-x-1">
+              <span className="mt-8 inline-flex items-center gap-2 text-[14px] font-semibold text-(--lp-primary-ink) transition-transform group-hover:translate-x-1">
                 Télécharger l&apos;application
                 <DashIcon
                   icon="solar:arrow-right-linear"
@@ -66,10 +62,6 @@ export function LandingPaths(): React.JSX.Element {
             href="/login"
             className="landing-path-card group relative overflow-hidden rounded-(--lp-radius-xl) border border-(--lp-border) bg-(--lp-surface) p-8 text-(--lp-ink) shadow-(--lp-shadow-card) md:p-10"
           >
-            <div
-              className="pointer-events-none absolute -end-16 -top-16 size-56 rounded-full bg-(--lp-primary)/20 blur-2xl opacity-70 transition-opacity group-hover:opacity-100"
-              aria-hidden
-            />
             <div className="relative">
               <span className="inline-flex size-12 items-center justify-center rounded-(--lp-radius-md) border border-(--lp-border) bg-(--lp-primary-muted)">
                 <DashIcon
@@ -77,7 +69,7 @@ export function LandingPaths(): React.JSX.Element {
                   className="size-6 text-(--lp-ink)"
                 />
               </span>
-              <p className="mt-8 text-[12px] font-semibold tracking-[0.14em] uppercase text-(--lp-primary)">
+              <p className="mt-8 text-[12px] font-semibold tracking-[0.14em] uppercase text-(--lp-primary-ink)">
                 Propriétaires &amp; agents
               </p>
               <h3 className="lp-display mt-3 text-[1.75rem] leading-tight md:text-[2rem]">

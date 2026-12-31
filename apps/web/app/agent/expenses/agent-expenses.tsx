@@ -368,7 +368,7 @@ export function AgentExpensesPage(): React.JSX.Element {
                           type="button"
                           disabled={busy}
                           onClick={() => handleSubmit(expense.id)}
-                          className="text-xs font-medium text-accent hover:underline disabled:opacity-50"
+                          className="text-xs font-medium text-accent-ink hover:underline disabled:opacity-50"
                         >
                           Soumettre
                         </button>

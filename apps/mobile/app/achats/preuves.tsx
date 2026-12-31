@@ -106,7 +106,7 @@ export default function BuyerPaymentProofsScreen(): React.JSX.Element {
       </View>
 
       {!ready || loading ? (
-        <ActivityIndicator style={styles.loader} color={colors.primary} />
+        <ActivityIndicator style={styles.loader} color={colors.primaryInk} />
       ) : (
         <ScrollView
           contentContainerStyle={[

@@ -415,7 +415,7 @@ export function LeaseForm({
               <button
                 type="button"
                 onClick={() => void resolveTenant()}
-                className="mt-2 text-sm font-medium text-accent hover:underline"
+                className="mt-2 text-sm font-medium text-accent-ink hover:underline"
               >
                 Vérifier le compte
               </button>
@@ -430,7 +430,7 @@ export function LeaseForm({
                 <p
                   className={`mt-2 rounded-md border px-3 py-2 text-sm ${
                     accountFound === false
-                      ? 'border-accent/30 bg-accent/10 text-active'
+                      ? 'border-accent-ink/30 bg-accent/10 text-active'
                       : 'border-danger/30 bg-danger/10 text-danger'
                   }`}
                 >

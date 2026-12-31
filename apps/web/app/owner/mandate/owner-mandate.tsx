@@ -142,7 +142,7 @@ export function OwnerMandatePage(): React.JSX.Element {
                 actions={
                   <Link
                     href={ROUTES.owner.mandateDetail(m.id)}
-                    className="text-sm font-medium text-accent hover:underline"
+                    className="text-sm font-medium text-accent-ink hover:underline"
                   >
                     Voir le détail
                   </Link>
@@ -246,8 +246,8 @@ export function OwnerMandatePage(): React.JSX.Element {
                       }
                     />
                   </div>
-                  <div className="flex items-start gap-2 rounded-lg border border-accent/30 bg-accent/5 px-3 py-2 text-sm text-muted">
-                    <Icon icon="mdi:lightbulb-on-outline" className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                  <div className="flex items-start gap-2 rounded-lg border border-accent-ink/30 bg-accent/5 px-3 py-2 text-sm text-muted">
+                    <Icon icon="mdi:lightbulb-on-outline" className="mt-0.5 h-4 w-4 shrink-0 text-accent-ink" />
                     <p>{approvalEffectPreview(item.actionType, item.payload)}</p>
                   </div>
                   <p className="text-sm text-muted">

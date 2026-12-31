@@ -83,14 +83,14 @@ export function LandingNav(): React.JSX.Element {
 
           <Link
             href="/login"
-            className="landing-btn landing-btn-outline hidden px-5 py-2.5 sm:inline-flex"
+            className="landing-btn landing-btn-outline px-5 py-2.5 max-sm:hidden!"
           >
             Espace gestionnaire
           </Link>
 
           <button
             type="button"
-            className="landing-btn-icon lg:hidden"
+            className="landing-btn-icon xl:hidden!"
             aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -106,7 +106,7 @@ export function LandingNav(): React.JSX.Element {
       </div>
 
       {open ? (
-        <div className="border-t border-[var(--lp-border)] bg-[var(--lp-bg)] px-5 py-5 lg:hidden">
+        <div className="border-t border-[var(--lp-border)] bg-[var(--lp-bg)] px-5 py-5 xl:hidden">
           <nav className="flex flex-col gap-1" aria-label="Navigation mobile">
             {LINKS.map((link) => (
               <a

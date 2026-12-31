@@ -67,7 +67,7 @@ export function TenantsListPage({
         render: (_value, row) => (
           <Link
             href={`${tenantBasePath}/${row.id}`}
-            className="font-medium text-accent hover:underline"
+            className="font-medium text-accent-ink hover:underline"
           >
             {row.name?.trim() || 'Sans nom'}
           </Link>

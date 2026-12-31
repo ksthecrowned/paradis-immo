@@ -149,7 +149,7 @@ export function AgentSalesPage(): React.JSX.Element {
         actions={
           <Link
             href={ROUTES.agent.salesAgreements}
-            className="text-sm font-medium text-accent hover:underline"
+            className="text-sm font-medium text-accent-ink hover:underline"
           >
             Dossiers vente
           </Link>

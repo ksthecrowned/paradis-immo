@@ -198,7 +198,7 @@ export function AdminReportDetailPage({
                 ) : null}
                 <Link
                   href={ROUTES.admin.user(report.property.owner.id)}
-                  className="text-sm text-accent underline-offset-2 hover:underline"
+                  className="text-sm text-accent-ink underline-offset-2 hover:underline"
                 >
                   Voir le compte propriétaire
                 </Link>

@@ -128,7 +128,7 @@ export default function ProfileEditScreen(): React.JSX.Element {
   if (!ready || loading) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -149,7 +149,7 @@ export default function ProfileEditScreen(): React.JSX.Element {
           label="Nom complet"
           value={name}
           onChangeText={setName}
-          placeholderTextColor="#4B5563"
+          placeholderTextColor={colors.muted}
           placeholder="Ex. Jean Mbemba"
           autoCapitalize="words"
           autoComplete="name"
@@ -163,7 +163,7 @@ export default function ProfileEditScreen(): React.JSX.Element {
           onChangeText={setEmail}
           placeholder="vous@exemple.com"
           keyboardType="email-address"
-          placeholderTextColor="#4B5563"
+          placeholderTextColor={colors.muted}
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="email"

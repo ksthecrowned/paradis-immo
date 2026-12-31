@@ -114,7 +114,7 @@ export function ManagedDocumentsSection({
                   href={d.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-accent hover:underline"
+                  className="text-accent-ink hover:underline"
                 >
                   Ouvrir
                 </a>

@@ -285,20 +285,20 @@ export default function ProfileScreen(): React.JSX.Element {
               setRefreshing(true);
               void loadUser({ soft: true });
             }}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
+            tintColor={colors.primaryInk}
+            colors={[colors.primaryInk]}
           />
         }
       >
         {loggingOut ? (
           <View style={styles.loggingOutBanner} accessibilityLiveRegion="polite">
-            <ActivityIndicator color={colors.primary} />
+            <ActivityIndicator color={colors.primaryInk} />
             <Text style={styles.loggingOutText}>Déconnexion en cours…</Text>
           </View>
         ) : null}
         {loading ? (
           <View style={styles.headerLoading}>
-            <ActivityIndicator color={colors.primary} />
+            <ActivityIndicator color={colors.primaryInk} />
           </View>
         ) : (
           <Pressable
@@ -339,7 +339,7 @@ export default function ProfileScreen(): React.JSX.Element {
             <Ionicons
               name="cloud-offline-outline"
               size={16}
-              color="#B45309"
+              color={colors.warning}
             />
             <Text style={styles.syncWarnText}>{error} · Réessayer</Text>
           </Pressable>
@@ -439,6 +439,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     fontWeight: '600',
-    color: '#B45309',
+    color: colors.warning,
   },
 });

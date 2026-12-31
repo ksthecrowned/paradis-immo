@@ -37,7 +37,7 @@ export function FormStepper({
                 isActive
                   ? 'bg-accent text-on-accent'
                   : isComplete
-                    ? 'bg-accent/15 text-accent'
+                    ? 'bg-accent/15 text-accent-ink'
                     : 'bg-card-hover text-muted',
                 'cursor-pointer',
               ].join(' ')}

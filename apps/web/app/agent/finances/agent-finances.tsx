@@ -258,11 +258,11 @@ export function AgentFinancesPage(): React.JSX.Element {
       <p className="text-sm text-muted">
         Les honoraires sont calculés automatiquement à chaque validation de
         paiement sur un bien sous mandat. Voir aussi les{' '}
-        <a href={ROUTES.agent.mandates} className="text-accent hover:underline">
+        <a href={ROUTES.agent.mandates} className="text-accent-ink hover:underline">
           mandats
         </a>{' '}
         et les{' '}
-        <a href={ROUTES.agent.expenses} className="text-accent hover:underline">
+        <a href={ROUTES.agent.expenses} className="text-accent-ink hover:underline">
           dépenses
         </a>
         .

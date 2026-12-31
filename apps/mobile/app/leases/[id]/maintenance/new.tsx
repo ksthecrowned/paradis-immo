@@ -149,7 +149,7 @@ export default function NewMaintenanceScreen(): React.JSX.Element {
   if (!ready || loading) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -180,7 +180,7 @@ export default function NewMaintenanceScreen(): React.JSX.Element {
           value={title}
           onChangeText={setTitle}
           placeholder="Ex. Fuite d’eau"
-          placeholderTextColor="#4B5563"
+          placeholderTextColor={colors.muted}
         />
 
         <Text style={styles.label}>Description</Text>
@@ -189,7 +189,7 @@ export default function NewMaintenanceScreen(): React.JSX.Element {
           value={description}
           onChangeText={setDescription}
           placeholder="Décrivez le problème…"
-          placeholderTextColor="#4B5563"
+          placeholderTextColor={colors.muted}
           multiline
           textAlignVertical="top"
         />
@@ -222,7 +222,7 @@ export default function NewMaintenanceScreen(): React.JSX.Element {
           value={availability}
           onChangeText={setAvailability}
           placeholder="Ex. en semaine après 16 h"
-          placeholderTextColor="#4B5563"
+          placeholderTextColor={colors.muted}
           maxLength={500}
         />
 
@@ -236,7 +236,7 @@ export default function NewMaintenanceScreen(): React.JSX.Element {
           <Switch
             value={entryPermission}
             onValueChange={setEntryPermission}
-            trackColor={{ false: colors.border, true: colors.primary }}
+            trackColor={{ false: colors.border, true: colors.primaryInk }}
             thumbColor={colors.onPrimary}
           />
         </View>
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
   },
   chipActive: {
     backgroundColor: colors.primaryMuted,
-    borderColor: colors.primary,
+    borderColor: colors.primaryInk,
   },
   chipText: {
     fontSize: 13,
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   chipTextActive: {
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   permissionRow: {
     flexDirection: 'row',
@@ -380,6 +380,6 @@ const styles = StyleSheet.create({
   submitText: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.surface,
+    color: colors.onPrimary,
   },
 });

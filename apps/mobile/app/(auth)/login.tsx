@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   loginLinkAccent: {
-    color: colors.primary,
+    color: colors.primaryInk,
     fontWeight: '700',
   },
 });

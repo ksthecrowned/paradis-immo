@@ -182,7 +182,7 @@ export function SaleAgreementDetailPage({
       <DashboardPageHeader
         title={row.propertyTitle}
         actions={
-          <Link href={listHref} className="text-sm text-accent hover:underline">
+          <Link href={listHref} className="text-sm text-accent-ink hover:underline">
             ← Dossiers
           </Link>
         }
@@ -290,7 +290,7 @@ export function SaleAgreementDetailPage({
         </ul>
         <p className="text-xs text-muted">
           Mobile Money via l’app acheteur ; espèces enregistrées ici ou dans{' '}
-          <Link href={paymentsHref} className="text-accent underline">
+          <Link href={paymentsHref} className="text-accent-ink underline">
             Paiements
           </Link>
           .

@@ -73,7 +73,7 @@ function listingBadgeClass(property: PublicProperty): string {
       return 'bg-warning text-on-warning';
     case 'SOLD':
     case 'OCCUPIED':
-      return 'bg-muted text-on-accent';
+      return 'bg-muted text-background';
     case 'AVAILABLE_SOON':
       return 'bg-accent text-on-accent';
     default:
@@ -104,7 +104,7 @@ function MarketPropertyCard({
     <Link
       href={href}
       aria-label={`${property.title} — ${price}`}
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-table transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-table transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-accent-ink/40 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-ink"
     >
       <div className="relative aspect-4/3 overflow-hidden bg-muted/15">
         <Image
@@ -129,7 +129,7 @@ function MarketPropertyCard({
         >
           {badge}
         </span>
-        <span className="absolute inset-e-3 top-3">
+        <span className="absolute inset-e-3 top-3 rounded-full bg-card shadow-sm">
           <StatusBadge
             label={propertyStatusLabel(property.status)}
             tone={propertyStatusTone(property.status)}
@@ -141,7 +141,7 @@ function MarketPropertyCard({
         <p className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted">
           <DashIcon
             icon="solar:map-point-bold"
-            className="size-3.5 shrink-0 text-accent"
+            className="size-3.5 shrink-0 text-accent-ink"
           />
           <span className="truncate">{propertyLocationLabel(property)}</span>
         </p>
@@ -152,7 +152,7 @@ function MarketPropertyCard({
 
         <p
           className={`text-lg font-bold tracking-tight ${
-            mutedListing ? 'text-muted' : 'text-accent'
+            mutedListing ? 'text-muted' : 'text-accent-ink'
           }`}
         >
           {price}
@@ -265,7 +265,7 @@ export function DashboardMarketProperties({
         </div>
         <Link
           href={viewAllHref}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-colors hover:text-heading"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-ink transition-colors hover:text-heading"
         >
           Voir tous
           <DashIcon icon="solar:alt-arrow-right-linear" className="size-4" />

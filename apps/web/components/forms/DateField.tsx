@@ -15,7 +15,7 @@ export function DateField({
         'focus:ring-2 focus:outline-none',
         invalid
           ? 'border-danger focus:border-danger focus:ring-danger/30'
-            : 'border-input-border focus:border-input-focus-border focus:ring-accent/30',
+            : 'border-input-border focus:border-input-focus-border focus:ring-accent-ink/30',
         className,
       ].join(' ')}
       {...rest}

@@ -64,7 +64,7 @@ export function LandingManage(): React.JSX.Element {
                     className="size-5 text-(--lp-ink)"
                   />
                 </span>
-                <span className="font-mono text-sm text-(--lp-primary)">
+                <span className="font-mono text-sm text-(--lp-primary-ink)">
                   0{i + 1}
                 </span>
               </div>

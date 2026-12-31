@@ -130,7 +130,7 @@ export default function PortfolioRentHubScreen(): React.JSX.Element {
   if (!ready || loading) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -180,7 +180,7 @@ export default function PortfolioRentHubScreen(): React.JSX.Element {
           <Ionicons
             name="shield-checkmark-outline"
             size={18}
-            color={colors.primary}
+            color={colors.primaryInk}
           />
           <Text style={styles.solvencyLinkText}>Demandes de solvabilité</Text>
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
@@ -258,7 +258,7 @@ export default function PortfolioRentHubScreen(): React.JSX.Element {
                   <Text style={styles.rowTitle}>{d.name}</Text>
                   <Text style={styles.rowMeta}>{tenantDocTypeLabel(d.type)}</Text>
                 </View>
-                <Ionicons name="open-outline" size={18} color={colors.primary} />
+                <Ionicons name="open-outline" size={18} color={colors.primaryInk} />
               </Pressable>
             ))
           )}
@@ -279,7 +279,7 @@ export default function PortfolioRentHubScreen(): React.JSX.Element {
                   <Text style={styles.rowTitle}>{d.name}</Text>
                   <Text style={styles.rowMeta}>{leaseDocTypeLabel(d.type)}</Text>
                 </View>
-                <Ionicons name="open-outline" size={18} color={colors.primary} />
+                <Ionicons name="open-outline" size={18} color={colors.primaryInk} />
               </Pressable>
             ))
           )}
@@ -302,7 +302,7 @@ export default function PortfolioRentHubScreen(): React.JSX.Element {
           onPress={() => router.push(`/portfolio/${id}`)}
         >
           <Text style={styles.historiqueText}>Historique du bien</Text>
-          <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+          <Ionicons name="chevron-forward" size={18} color={colors.primaryInk} />
         </Pressable>
       </ScrollView>
     </View>
@@ -411,7 +411,7 @@ const styles = StyleSheet.create({
   historiqueText: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   missing: {
     fontSize: 16,
@@ -422,6 +422,6 @@ const styles = StyleSheet.create({
   link: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
 });

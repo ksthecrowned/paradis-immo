@@ -4,9 +4,9 @@ import { StyleSheet, Text, View } from 'react-native';
 export type StatusTone = 'success' | 'warning' | 'danger' | 'neutral';
 
 const TONE: Record<StatusTone, { bg: string; fg: string }> = {
-  success: { bg: '#DCFCE7', fg: colors.success },
-  warning: { bg: colors.warningSoft, fg: '#B45309' },
-  danger: { bg: '#FEE2E2', fg: colors.danger },
+  success: { bg: colors.successSoft, fg: colors.success },
+  warning: { bg: colors.warningSoft, fg: colors.warning },
+  danger: { bg: colors.dangerSoft, fg: colors.danger },
   neutral: { bg: colors.primaryMuted, fg: colors.muted },
 };
 

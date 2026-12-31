@@ -41,7 +41,7 @@ export function DetailHeader({
             className="h-16 w-16 shrink-0 rounded-2xl object-cover"
           />
         ) : (
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-xl font-semibold text-accent">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-xl font-semibold text-accent-ink">
             {initials || <Icon icon="mdi:image-outline" className="h-7 w-7" />}
           </div>
         )}

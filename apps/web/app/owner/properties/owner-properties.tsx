@@ -126,7 +126,7 @@ export function OwnerPropertiesPage(): React.JSX.Element {
             <span
               aria-label={row.type}
               title={row.type}
-              className="inline-flex size-10 items-center justify-center rounded-md bg-accent-muted text-accent"
+              className="inline-flex size-10 items-center justify-center rounded-md bg-accent-muted text-accent-ink"
             >
               <Icon
                 icon={propertyTypeIcon(row.type)}
@@ -143,7 +143,7 @@ export function OwnerPropertiesPage(): React.JSX.Element {
         render: (value, row) => (
           <Link
             href={ROUTES.owner.property(row.id)}
-            className="inline-flex items-center gap-2 font-medium text-accent hover:underline"
+            className="inline-flex items-center gap-2 font-medium text-accent-ink hover:underline"
           >
             {String(value)}
             {row.isFeatured ? (

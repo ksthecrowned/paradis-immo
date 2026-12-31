@@ -79,7 +79,7 @@ export default function PurchaseDetailScreen(): React.JSX.Element {
   if (!ready || loading) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -163,7 +163,7 @@ export default function PurchaseDetailScreen(): React.JSX.Element {
                 style={styles.contactBtn}
                 onPress={() => void Linking.openURL(`tel:${phone}`)}
               >
-                <Ionicons name="call-outline" size={18} color={colors.surface} />
+                <Ionicons name="call-outline" size={18} color={colors.onPrimary} />
                 <Text style={styles.contactText}>Contacter</Text>
               </Pressable>
             ) : null}
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   centered: { alignItems: 'center', justifyContent: 'center', gap: 12 },
   missing: { fontSize: 16, fontWeight: '700', color: colors.ink },
-  link: { fontSize: 14, fontWeight: '700', color: colors.primary },
+  link: { fontSize: 14, fontWeight: '700', color: colors.primaryInk },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
-  contactText: { fontSize: 14, fontWeight: '700', color: colors.surface },
+  contactText: { fontSize: 14, fontWeight: '700', color: colors.onPrimary },
   secondaryBtn: {
     minHeight: 48,
     borderRadius: radii.full,

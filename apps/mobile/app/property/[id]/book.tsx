@@ -107,7 +107,7 @@ export default function BookScreen(): React.JSX.Element {
     return (
       <View style={[styles.screen, styles.centered]}>
         {loading ? (
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={colors.primaryInk} />
         ) : (
           <Text style={styles.missing}>Bien introuvable</Text>
         )}
@@ -118,7 +118,7 @@ export default function BookScreen(): React.JSX.Element {
   if (!ready) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -224,7 +224,7 @@ export default function BookScreen(): React.JSX.Element {
           accessibilityLabel="Continuer vers le paiement"
         >
           {submitting ? (
-            <ActivityIndicator color={colors.surface} />
+            <ActivityIndicator color={colors.onPrimary} />
           ) : (
             <Text style={styles.ctaText}>Continuer</Text>
           )}
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
   },
   recapLabel: { fontSize: 13, fontWeight: '600', color: colors.muted },
   recapLine: { fontSize: 15, fontWeight: '700', color: colors.ink },
-  recapTotal: { fontSize: 18, fontWeight: '800', color: colors.primary },
+  recapTotal: { fontSize: 18, fontWeight: '800', color: colors.primaryInk },
   quoteError: {
     marginTop: 4,
     fontSize: 13,
@@ -315,5 +315,5 @@ const styles = StyleSheet.create({
   },
   ctaPressed: { backgroundColor: colors.primaryHover },
   ctaDisabled: { opacity: 0.45 },
-  ctaText: { fontSize: 16, fontWeight: '700', color: colors.surface },
+  ctaText: { fontSize: 16, fontWeight: '700', color: colors.onPrimary },
 });

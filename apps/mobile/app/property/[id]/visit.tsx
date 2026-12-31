@@ -153,7 +153,7 @@ export default function VisitScreen(): React.JSX.Element {
     return (
       <View style={[styles.screen, styles.centered]}>
         {loading ? (
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={colors.primaryInk} />
         ) : (
           <Text style={styles.missing}>Bien introuvable</Text>
         )}
@@ -164,7 +164,7 @@ export default function VisitScreen(): React.JSX.Element {
   if (!ready) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -207,7 +207,7 @@ export default function VisitScreen(): React.JSX.Element {
 
         <Text style={styles.section}>Date</Text>
         {slotsLoading ? (
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={colors.primaryInk} />
         ) : days.length === 0 ? (
           <Text style={styles.empty}>Aucun créneau disponible.</Text>
         ) : (
@@ -259,7 +259,7 @@ export default function VisitScreen(): React.JSX.Element {
                 <Ionicons
                   name={active ? 'radio-button-on' : 'radio-button-off'}
                   size={22}
-                  color={active ? colors.surface : colors.primary}
+                  color={active ? colors.onPrimary : colors.primaryInk}
                 />
               </Pressable>
             );
@@ -287,7 +287,7 @@ export default function VisitScreen(): React.JSX.Element {
           accessibilityLabel="Confirmer la visite"
         >
           {submitting ? (
-            <ActivityIndicator color={colors.surface} />
+            <ActivityIndicator color={colors.onPrimary} />
           ) : (
             <Text style={styles.ctaText}>Confirmer</Text>
           )}
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
     marginTop: -8,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   empty: { fontSize: 14, color: colors.muted },
   slot: {
@@ -349,9 +349,9 @@ const styles = StyleSheet.create({
   },
   slotLeft: { gap: 2 },
   slotTime: { fontSize: 15, fontWeight: '700', color: colors.ink },
-  slotTimeActive: { color: colors.surface },
+  slotTimeActive: { color: colors.onPrimary },
   slotMeta: { fontSize: 13, fontWeight: '500', color: colors.muted },
-  slotMetaActive: { color: 'rgba(255,255,255,0.85)' },
+  slotMetaActive: { color: colors.onPrimary },
   footer: {
     position: 'absolute',
     left: 0,
@@ -369,5 +369,5 @@ const styles = StyleSheet.create({
   },
   ctaPressed: { backgroundColor: colors.primaryHover },
   ctaDisabled: { opacity: 0.45 },
-  ctaText: { fontSize: 16, fontWeight: '700', color: colors.surface },
+  ctaText: { fontSize: 16, fontWeight: '700', color: colors.onPrimary },
 });

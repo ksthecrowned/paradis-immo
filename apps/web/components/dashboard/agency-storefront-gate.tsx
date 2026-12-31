@@ -106,7 +106,7 @@ export function AgencyStorefrontGate({
               setPhase('boot');
               setRetry((value) => value + 1);
             }}
-            className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+            className="mt-4 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent"
           >
             Réessayer
           </button>
@@ -143,7 +143,7 @@ export function AgencyStorefrontGate({
             className="w-full max-w-md rounded-2xl border border-border bg-table p-6 shadow-2xl"
           >
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+              <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent-ink">
                 <DashIcon icon="mdi:storefront-outline" className="size-5" />
               </span>
               <div className="min-w-0 space-y-1">
@@ -165,7 +165,7 @@ export function AgencyStorefrontGate({
             <div className="mt-6 flex justify-end">
               <Link
                 href={STOREFRONT_ROUTE}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent"
               >
                 Configurer la vitrine
                 <DashIcon

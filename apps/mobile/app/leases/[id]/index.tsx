@@ -103,7 +103,7 @@ export default function LeaseDetailScreen(): React.JSX.Element {
   if (!ready || loading) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -344,14 +344,14 @@ const styles = StyleSheet.create({
   payBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.surface,
+    color: colors.onPrimary,
   },
   maintenanceLink: {
     alignSelf: 'flex-start',
     paddingVertical: 8,
   },
   maintenanceLinkText: {
-    color: colors.primary,
+    color: colors.primaryInk,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
   contactText: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.surface,
+    color: colors.onPrimary,
   },
   missing: {
     fontSize: 16,
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   backLinkText: {
-    color: colors.primary,
+    color: colors.primaryInk,
     fontWeight: '700',
   },
 });

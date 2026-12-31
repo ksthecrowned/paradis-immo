@@ -60,7 +60,7 @@ export default function PropertyReportScreen(): React.JSX.Element {
     return (
       <View style={[styles.root, { paddingTop: insets.top + 12 }]}>
         <View style={styles.doneBox}>
-          <Ionicons name="checkmark-circle" size={48} color={colors.primary} />
+          <Ionicons name="checkmark-circle" size={48} color={colors.primaryInk} />
           <Text style={styles.doneTitle}>Signalement envoyé</Text>
           <Text style={styles.doneBody}>
             Merci. Notre équipe examinera cette annonce.
@@ -120,7 +120,7 @@ export default function PropertyReportScreen(): React.JSX.Element {
                 <Ionicons
                   name="checkmark-circle"
                   size={20}
-                  color={colors.primary}
+                  color={colors.primaryInk}
                 />
               ) : (
                 <View style={styles.radio} />
@@ -138,7 +138,7 @@ export default function PropertyReportScreen(): React.JSX.Element {
           value={description}
           onChangeText={setDescription}
           placeholder="Décrivez le problème…"
-          placeholderTextColor="#4B5563"
+          placeholderTextColor={colors.muted}
           maxLength={1000}
         />
 
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   reasonRowSelected: {
-    borderColor: colors.primary,
+    borderColor: colors.primaryInk,
     backgroundColor: colors.primarySoft,
   },
   reasonLabel: {

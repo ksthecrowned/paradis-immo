@@ -801,7 +801,7 @@ export function PropertyForm({
           'placeholder:font-normal placeholder:text-placeholder focus:outline-none focus:ring-2',
           form.errors.title
             ? 'border-danger focus:border-danger focus:ring-danger/30'
-            : 'border-input-border focus:border-accent focus:ring-accent/30',
+            : 'border-input-border focus:border-accent-ink focus:ring-accent-ink/30',
         ].join(' ')}
       />
     </FormField>
@@ -815,7 +815,7 @@ export function PropertyForm({
       content: (
         <div className="space-y-6">
           {isAgentVariant && !propertyId ? (
-            <section className="space-y-4 rounded-xl border border-border bg-muted/30 p-4 sm:p-5">
+            <section className="space-y-4 rounded-xl border border-border bg-card-hover p-4 sm:p-5">
               <p className="text-sm font-medium text-heading">
                 Client propriétaire
               </p>
@@ -843,7 +843,7 @@ export function PropertyForm({
               </FormField>
               <p className="text-xs text-muted">
                 Gérer le portefeuille :{' '}
-                <Link href={ROUTES.agent.clients} className="text-accent underline">
+                <Link href={ROUTES.agent.clients} className="text-accent-ink underline">
                   Clients
                 </Link>
               </p>
@@ -1649,7 +1649,7 @@ export function PropertyForm({
                             href={d.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-accent hover:underline"
+                            className="text-accent-ink hover:underline"
                           >
                             Ouvrir
                           </a>

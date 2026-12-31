@@ -69,6 +69,6 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   textActive: {
-    color: colors.surface,
+    color: colors.onPrimary,
   },
 });

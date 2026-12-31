@@ -93,7 +93,7 @@ export default function SaleInquiryScreen(): React.JSX.Element {
   if (!ready) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -135,7 +135,7 @@ export default function SaleInquiryScreen(): React.JSX.Element {
           value={message}
           onChangeText={setMessage}
           placeholder="Présentez votre projet, vos questions…"
-          placeholderTextColor="#4B5563"
+          placeholderTextColor={colors.muted}
           style={[styles.input, styles.textarea]}
           multiline
           textAlignVertical="top"
@@ -150,7 +150,7 @@ export default function SaleInquiryScreen(): React.JSX.Element {
           value={budget}
           onChangeText={setBudget}
           placeholder="Ex. 60 000 000 FCFA"
-          placeholderTextColor="#4B5563"
+          placeholderTextColor={colors.muted}
           style={styles.input}
           keyboardType="default"
         />
@@ -160,7 +160,7 @@ export default function SaleInquiryScreen(): React.JSX.Element {
           value={phone}
           onChangeText={setPhone}
           placeholder="+242 …"
-          placeholderTextColor="#4B5563"
+          placeholderTextColor={colors.muted}
           style={styles.input}
           keyboardType="phone-pad"
         />
@@ -184,7 +184,7 @@ export default function SaleInquiryScreen(): React.JSX.Element {
           accessibilityLabel="Envoyer la demande"
         >
           {submitting ? (
-            <ActivityIndicator color={colors.surface} />
+            <ActivityIndicator color={colors.onPrimary} />
           ) : (
             <Text style={styles.ctaText}>Envoyer</Text>
           )}
@@ -250,5 +250,5 @@ const styles = StyleSheet.create({
   },
   ctaPressed: { backgroundColor: colors.primaryHover },
   ctaDisabled: { opacity: 0.45 },
-  ctaText: { fontSize: 16, fontWeight: '700', color: colors.surface },
+  ctaText: { fontSize: 16, fontWeight: '700', color: colors.onPrimary },
 });

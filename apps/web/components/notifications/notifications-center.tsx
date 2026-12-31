@@ -225,7 +225,7 @@ function NotificationRow({
 }): React.JSX.Element {
   return (
     <>
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-search text-muted transition-all group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-search text-muted transition-all group-hover:border-accent-ink group-hover:bg-accent group-hover:text-on-accent">
         <DashIcon icon={item.icon} width={20} height={20} />
       </span>
       <div className="min-w-0 flex-1">

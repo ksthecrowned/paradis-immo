@@ -22,7 +22,7 @@ export default function AccountDeletionPage(): React.JSX.Element {
           <LandingLogo />
           <Link
             href="/"
-            className="text-[15px] font-semibold text-(--lp-primary) transition-colors hover:text-(--lp-primary-hover)"
+            className="text-[15px] font-semibold text-(--lp-primary-ink) transition-colors hover:text-(--lp-ink)"
           >
             Retour à l’accueil
           </Link>
@@ -30,7 +30,7 @@ export default function AccountDeletionPage(): React.JSX.Element {
       </header>
 
       <main className="landing-container py-12 md:py-16">
-        <p className="text-sm font-medium text-(--lp-primary)">
+        <p className="text-sm font-medium text-(--lp-primary-ink)">
           Compte et données personnelles
         </p>
         <h1 className="mt-2 text-[32px] font-bold tracking-tight text-(--lp-ink) md:text-[44px]">
@@ -79,7 +79,7 @@ export default function AccountDeletionPage(): React.JSX.Element {
                 : connectez-vous avec le numéro de téléphone du compte sur{' '}
                 <Link
                   href="/login"
-                  className="font-medium text-(--lp-primary) hover:underline"
+                  className="font-medium text-(--lp-primary-ink) hover:underline"
                 >
                   la page de connexion
                 </Link>
@@ -95,7 +95,7 @@ export default function AccountDeletionPage(): React.JSX.Element {
                 : écrivez à{' '}
                 <a
                   href={`mailto:${SUPPORT_EMAIL}?subject=Demande%20de%20suppression%20de%20compte`}
-                  className="font-medium text-(--lp-primary) hover:underline"
+                  className="font-medium text-(--lp-primary-ink) hover:underline"
                 >
                   {SUPPORT_EMAIL}
                 </a>{' '}
@@ -170,7 +170,7 @@ export default function AccountDeletionPage(): React.JSX.Element {
               survivre en partie à la suppression du compte, conformément à{' '}
               <Link
                 href="/privacy"
-                className="font-medium text-(--lp-primary) hover:underline"
+                className="font-medium text-(--lp-primary-ink) hover:underline"
               >
                 notre politique de confidentialité
               </Link>
@@ -185,7 +185,7 @@ export default function AccountDeletionPage(): React.JSX.Element {
               en cours, écrivez à{' '}
               <a
                 href={`mailto:${SUPPORT_EMAIL}`}
-                className="font-medium text-(--lp-primary) hover:underline"
+                className="font-medium text-(--lp-primary-ink) hover:underline"
               >
                 {SUPPORT_EMAIL}
               </a>

@@ -95,9 +95,9 @@ export default function Tour360Screen(): React.JSX.Element {
             />
             <LinearGradient
               colors={[
-                'rgba(16,10,85,0.5)',
+                'rgba(8, 39, 31, 0.5)',
                 'transparent',
-                'rgba(16,10,85,0.7)',
+                'rgba(8, 39, 31, 0.7)',
               ]}
               locations={[0, 0.4, 1]}
               style={StyleSheet.absoluteFill}
@@ -118,7 +118,7 @@ export default function Tour360Screen(): React.JSX.Element {
           <Ionicons name="close" size={22} color={colors.ink} />
         </CircleIconButton>
         <View style={styles.titlePill}>
-          <Ionicons name="globe-outline" size={16} color={colors.surface} />
+          <Ionicons name="globe-outline" size={16} color={colors.onMedia} />
           <Text style={styles.titlePillText}>Visite 360°</Text>
         </View>
         <View style={styles.counter}>
@@ -130,7 +130,7 @@ export default function Tour360Screen(): React.JSX.Element {
 
       <View style={styles.hotspot} pointerEvents="none">
         <View style={styles.hotspotRing}>
-          <Ionicons name="expand-outline" size={18} color={colors.surface} />
+          <Ionicons name="expand-outline" size={18} color={colors.onMedia} />
         </View>
       </View>
 
@@ -141,7 +141,7 @@ export default function Tour360Screen(): React.JSX.Element {
         ]}
       >
         <View style={styles.roomChip}>
-          <Ionicons name="home-outline" size={14} color={colors.surface} />
+          <Ionicons name="home-outline" size={14} color={colors.onMedia} />
           <Text style={styles.roomChipText}>{roomLabel}</Text>
         </View>
 
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   titlePillText: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.surface,
+    color: colors.onMedia,
   },
   counter: {
     minWidth: 54,
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   counterText: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.surface,
+    color: colors.onMedia,
   },
   hotspot: {
     ...StyleSheet.absoluteFillObject,
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
     borderWidth: 2,
     borderColor: 'rgba(255,255,255,0.7)',
-    backgroundColor: 'rgba(112,101,240,0.35)',
+    backgroundColor: 'rgba(255, 182, 39, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   roomChipText: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.surface,
+    color: colors.onMedia,
   },
   infoCard: {
     gap: 6,
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   missingBtnText: {
-    color: colors.surface,
+    color: colors.onPrimary,
     fontWeight: '700',
   },
 });

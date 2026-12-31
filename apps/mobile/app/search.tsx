@@ -267,7 +267,7 @@ export default function SearchScreen(): React.JSX.Element {
             value={query}
             onChangeText={setQuery}
             placeholder="Quartier, type de bien…"
-            placeholderTextColor="#4B5563"
+            placeholderTextColor={colors.muted}
             style={styles.input}
             returnKeyType="search"
             autoCorrect={false}
@@ -333,7 +333,7 @@ export default function SearchScreen(): React.JSX.Element {
             <Ionicons
               name="location-outline"
               size={14}
-              color={colors.primary}
+              color={colors.primaryInk}
             />
             <Text style={styles.activeChipText} numberOfLines={1}>
               {filters.quartierName
@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
   filterBadgeText: {
     fontSize: 10,
     fontWeight: '800',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   activeChip: {
     flexDirection: 'row',
@@ -589,7 +589,7 @@ const styles = StyleSheet.create({
   activeChipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.primary,
+    color: colors.primaryInk,
     flexShrink: 1,
   },
   suggestionsBlock: {
@@ -683,7 +683,7 @@ const styles = StyleSheet.create({
   emptyActionText: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   loadMore: {
     minHeight: 48,
@@ -696,6 +696,6 @@ const styles = StyleSheet.create({
   loadMoreText: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
 });

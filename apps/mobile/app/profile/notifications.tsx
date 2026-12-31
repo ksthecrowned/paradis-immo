@@ -99,7 +99,7 @@ export default function NotificationPreferencesScreen(): React.JSX.Element {
   if (loading && !preferences) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -143,7 +143,7 @@ export default function NotificationPreferencesScreen(): React.JSX.Element {
                 >
                   <Text style={styles.label}>{label}</Text>
                   {pendingCategory === key ? (
-                    <ActivityIndicator color={colors.primary} />
+                    <ActivityIndicator color={colors.primaryInk} />
                   ) : (
                     <Switch
                       value={preference?.push ?? true}
@@ -152,7 +152,7 @@ export default function NotificationPreferencesScreen(): React.JSX.Element {
                       accessibilityLabel={`Notifications push : ${label}`}
                       trackColor={{
                         false: colors.border,
-                        true: colors.primary,
+                        true: colors.primaryInk,
                       }}
                       thumbColor={colors.onPrimary}
                     />
@@ -211,5 +211,5 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   errorText: { color: colors.danger, fontSize: 13 },
-  retry: { color: colors.primary, fontWeight: '700' },
+  retry: { color: colors.primaryInk, fontWeight: '700' },
 });

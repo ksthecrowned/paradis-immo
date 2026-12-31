@@ -136,11 +136,11 @@ export default function HomeScreen(): React.JSX.Element {
           >
             <Text style={styles.locationLabel}>Votre position</Text>
             <View style={styles.locationRow}>
-              <Ionicons name="location" size={16} color={colors.primary} />
+              <Ionicons name="location" size={16} color={colors.primaryInk} />
               {loading ? (
                 <ActivityIndicator
                   size="small"
-                  color={colors.primary}
+                  color={colors.primaryInk}
                   style={styles.locationLoader}
                 />
               ) : (
@@ -192,8 +192,8 @@ export default function HomeScreen(): React.JSX.Element {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => void loadCatalog(true)}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
+            tintColor={colors.primaryInk}
+            colors={[colors.primaryInk]}
           />
         }
         ListEmptyComponent={
@@ -323,7 +323,7 @@ export default function HomeScreen(): React.JSX.Element {
                         <Ionicons
                           name="map-outline"
                           size={20}
-                          color={colors.primary}
+                          color={colors.primaryInk}
                         />
                       </View>
                       <View style={styles.cityBody}>

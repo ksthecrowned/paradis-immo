@@ -51,7 +51,7 @@ export function FilterTabs<T extends string = string>({
               className={
                 'relative inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition-colors ' +
                 (selected
-                  ? 'border-accent text-accent'
+                  ? 'border-accent-ink text-accent-ink'
                   : 'border-transparent text-muted hover:bg-card-hover/60 hover:text-foreground')
               }
             >
@@ -69,7 +69,7 @@ export function FilterTabs<T extends string = string>({
                   className={
                     'rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ' +
                     (selected
-                      ? 'bg-accent/15 text-accent'
+                      ? 'bg-accent/15 text-accent-ink'
                       : 'bg-search text-muted')
                   }
                 >

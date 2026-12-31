@@ -178,7 +178,7 @@ export default function ProfileSettingsScreen(): React.JSX.Element {
             <Ionicons
               name="checkmark-circle"
               size={22}
-              color={colors.primary}
+              color={colors.primaryInk}
             />
           </View>
           <View style={[styles.row, styles.rowDisabled]}>
@@ -206,12 +206,12 @@ export default function ProfileSettingsScreen(): React.JSX.Element {
               >
                 <Text style={styles.rowLabel}>{theme.label}</Text>
                 {applyingTheme && active ? (
-                  <ActivityIndicator size="small" color={colors.primary} />
+                  <ActivityIndicator size="small" color={colors.primaryInk} />
                 ) : active ? (
                   <Ionicons
                     name="checkmark-circle"
                     size={22}
-                    color={colors.primary}
+                    color={colors.primaryInk}
                   />
                 ) : (
                   <View style={styles.radio} />
@@ -229,7 +229,7 @@ export default function ProfileSettingsScreen(): React.JSX.Element {
               value={pushEnabled}
               onValueChange={(value) => void updatePush(value)}
               disabled={updatingPush}
-              trackColor={{ false: colors.border, true: colors.primary }}
+              trackColor={{ false: colors.border, true: colors.primaryInk }}
               thumbColor={colors.onPrimary}
             />
           </View>
@@ -244,7 +244,7 @@ export default function ProfileSettingsScreen(): React.JSX.Element {
             accessibilityRole="button"
           >
             <Text style={styles.preferenceLinkText}>Régler les catégories</Text>
-            <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+            <Ionicons name="chevron-forward" size={18} color={colors.primaryInk} />
           </Pressable>
         </View>
 
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   preferenceLinkText: {
-    color: colors.primary,
+    color: colors.primaryInk,
     fontSize: 13,
     fontWeight: '700',
   },

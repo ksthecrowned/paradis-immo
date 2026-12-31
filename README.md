@@ -242,7 +242,7 @@ pnpm --filter web build
 
 ## App mobile (Expo)
 
-Design : `resources/figma-design.md` (onboarding Figma + kit Estatery). Logo : `resources/logo-paradis-immo.png`.
+Design : `resources/figma-design.md` (onboarding Figma + kit Estatery). Charte graphique et logos : [docs/brand/charte.md](docs/brand/charte.md).
 
 ### Setup
 

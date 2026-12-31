@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   due: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   activity: {
     fontSize: 12,

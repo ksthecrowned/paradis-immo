@@ -168,12 +168,12 @@ export default function AgencyHubScreen(): React.JSX.Element {
               <View style={styles.badgeRow}>
                 {agency.isOfficial ? (
                   <View style={styles.officialBadge}>
-                    <Octicons name="verified" size={12} color={colors.primary} />
+                    <Octicons name="verified" size={12} color={colors.onPrimary} />
                   </View>
                 ) : null}
                 {agency.rating >= 4.8 ? (
                   <View style={styles.topBadge}>
-                    <Ionicons name="star" size={12} color="#B45309" />
+                    <Ionicons name="star" size={12} color={colors.warning} />
                     <Text style={styles.topBadgeText}>Top</Text>
                   </View>
                 ) : null}
@@ -186,7 +186,7 @@ export default function AgencyHubScreen(): React.JSX.Element {
 
           <View style={styles.infoBlock}>
             <View style={styles.infoRow}>
-              <Ionicons name="location-outline" size={16} color={colors.primary} />
+              <Ionicons name="location-outline" size={16} color={colors.primaryInk} />
               <Text style={styles.infoText}>
                 {agency.address}, {agency.city}
               </Text>
@@ -196,13 +196,13 @@ export default function AgencyHubScreen(): React.JSX.Element {
               onPress={handleCallAgency}
               accessibilityRole="button"
             >
-              <Ionicons name="call-outline" size={16} color={colors.primary} />
+              <Ionicons name="call-outline" size={16} color={colors.primaryInk} />
               <Text style={[styles.infoText, styles.infoLink]}>
                 {agency.phone}
               </Text>
             </Pressable>
             <View style={styles.infoRow}>
-              <Ionicons name="briefcase-outline" size={16} color={colors.primary} />
+              <Ionicons name="briefcase-outline" size={16} color={colors.primaryInk} />
               <Text style={styles.infoText}>{agency.tagline}</Text>
             </View>
           </View>
@@ -249,7 +249,7 @@ export default function AgencyHubScreen(): React.JSX.Element {
             accessibilityRole="button"
             accessibilityLabel="Effacer le filtre agent"
           >
-            <Ionicons name="close-circle" size={22} color={colors.primary} />
+            <Ionicons name="close-circle" size={22} color={colors.primaryInk} />
           </Pressable>
         </View>
       ) : null}
@@ -272,7 +272,7 @@ export default function AgencyHubScreen(): React.JSX.Element {
           ListEmptyComponent={
             <View style={styles.empty}>
               <View style={styles.emptyIcon}>
-                <Ionicons name="home-outline" size={28} color={colors.primary} />
+                <Ionicons name="home-outline" size={28} color={colors.primaryInk} />
               </View>
               <Text style={styles.emptyTitle}>Aucun bien</Text>
               <Text style={styles.emptySubtitle}>
@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
   topBadgeText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#B45309',
+    color: colors.warning,
   },
   logo: {
     width: 72,
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
   logoText: {
     fontSize: 28,
     fontWeight: '800',
-    color: colors.surface,
+    color: colors.onMedia,
   },
   infoBlock: {
     gap: 8,
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
   },
   infoLink: {
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   dealBlock: {
     gap: 8,
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
   dealValue: {
     fontSize: 13,
     fontWeight: '800',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   dealTrack: {
     height: 8,
@@ -575,7 +575,7 @@ const styles = StyleSheet.create({
   agentHint: {
     fontSize: 12,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
     paddingLeft: 64,
     marginTop: -4,
     marginBottom: 4,
@@ -605,7 +605,7 @@ const styles = StyleSheet.create({
   reviewAvatarText: {
     fontSize: 14,
     fontWeight: '800',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   reviewBody: {
     flex: 1,
@@ -679,7 +679,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   missingBtnText: {
-    color: colors.surface,
+    color: colors.onPrimary,
     fontWeight: '700',
   },
 });

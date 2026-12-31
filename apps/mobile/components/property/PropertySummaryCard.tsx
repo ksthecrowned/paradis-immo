@@ -88,11 +88,11 @@ const styles = StyleSheet.create({
   agency: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   price: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
 });

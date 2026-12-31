@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   missingBtnText: {
-    color: colors.surface,
+    color: colors.onPrimary,
     fontWeight: '700',
   },
 });

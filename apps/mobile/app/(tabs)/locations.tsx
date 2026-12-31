@@ -107,7 +107,7 @@ export default function LocationsScreen(): React.JSX.Element {
           accessibilityRole="button"
           accessibilityLabel="Ouvrir mon cahier de loyer"
         >
-          <Ionicons name="book-outline" size={18} color={colors.primary} />
+          <Ionicons name="book-outline" size={18} color={colors.primaryInk} />
           <Text style={styles.cahierCtaText}>Mon cahier de loyer</Text>
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Pressable>
@@ -120,7 +120,7 @@ export default function LocationsScreen(): React.JSX.Element {
           accessibilityRole="button"
           accessibilityLabel="Ouvrir mes achats"
         >
-          <Ionicons name="home-outline" size={18} color={colors.primary} />
+          <Ionicons name="home-outline" size={18} color={colors.primaryInk} />
           <Text style={styles.cahierCtaText}>Mes achats (paliers)</Text>
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Pressable>
@@ -128,7 +128,7 @@ export default function LocationsScreen(): React.JSX.Element {
 
       {loading && items.length === 0 ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.primaryInk} />
         </View>
       ) : (
         <FlatList
@@ -146,8 +146,8 @@ export default function LocationsScreen(): React.JSX.Element {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={handleRefresh}
-              tintColor={colors.primary}
-              colors={[colors.primary]}
+              tintColor={colors.primaryInk}
+              colors={[colors.primaryInk]}
             />
           }
           ListEmptyComponent={
@@ -157,7 +157,7 @@ export default function LocationsScreen(): React.JSX.Element {
                   <Ionicons
                     name="alert-circle-outline"
                     size={32}
-                    color={colors.primary}
+                    color={colors.primaryInk}
                   />
                 </View>
                 <Text style={styles.emptyTitle}>Impossible de charger</Text>
@@ -180,7 +180,7 @@ export default function LocationsScreen(): React.JSX.Element {
                   <Ionicons
                     name="business-outline"
                     size={32}
-                    color={colors.primary}
+                    color={colors.primaryInk}
                   />
                 </View>
                 <Text style={styles.emptyTitle}>Pas encore de biens</Text>

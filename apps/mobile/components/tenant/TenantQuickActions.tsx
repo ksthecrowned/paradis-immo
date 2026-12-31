@@ -32,7 +32,7 @@ export function TenantQuickActions({ actions }: Props): React.JSX.Element {
           accessibilityState={{ disabled: Boolean(action.disabled) }}
         >
           <View style={styles.iconWrap}>
-            <Ionicons name={action.icon} size={20} color={colors.primary} />
+            <Ionicons name={action.icon} size={20} color={colors.primaryInk} />
           </View>
           <Text style={styles.label} numberOfLines={2}>
             {action.label}

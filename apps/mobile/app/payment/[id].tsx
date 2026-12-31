@@ -323,7 +323,7 @@ export default function PaymentScreen(): React.JSX.Element {
   ) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -387,7 +387,7 @@ export default function PaymentScreen(): React.JSX.Element {
             <Ionicons
               name={holdRemainingSec > 0 ? 'time-outline' : 'warning-outline'}
               size={18}
-              color={holdRemainingSec > 0 ? colors.primary : '#b91c1c'}
+              color={holdRemainingSec > 0 ? colors.primaryInk : colors.danger}
             />
             <Text
               style={[
@@ -453,7 +453,7 @@ export default function PaymentScreen(): React.JSX.Element {
                 onChangeText={setPhone}
                 keyboardType="phone-pad"
                 placeholder="06 XXX XX XX"
-                placeholderTextColor="#4B5563"
+                placeholderTextColor={colors.muted}
                 autoComplete="tel"
               />
               <Text style={styles.mmHint}>
@@ -560,7 +560,7 @@ export default function PaymentScreen(): React.JSX.Element {
           }
         >
           {submitting ? (
-            <ActivityIndicator color={colors.surface} />
+            <ActivityIndicator color={colors.onPrimary} />
           ) : (
             <Text style={styles.ctaText}>
               {isCheckout ? 'Payer · Mobile Money' : 'Fermer'}
@@ -595,7 +595,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
     backgroundColor: colors.primary,
   },
-  backLinkText: { color: colors.surface, fontWeight: '700' },
+  backLinkText: { color: colors.onPrimary, fontWeight: '700' },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -628,7 +628,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   holdExpiredText: {
-    color: '#b91c1c',
+    color: colors.danger,
     fontWeight: '700' as const,
   },
   amountCard: {
@@ -638,7 +638,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   amountLabel: { fontSize: 13, fontWeight: '600', color: colors.muted },
-  amountValue: { fontSize: 22, fontWeight: '800', color: colors.primary },
+  amountValue: { fontSize: 22, fontWeight: '800', color: colors.primaryInk },
   statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -668,11 +668,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   providerChipActive: {
-    borderColor: colors.primary,
+    borderColor: colors.primaryInk,
     backgroundColor: colors.primaryMuted,
   },
   providerText: { fontSize: 13, fontWeight: '700', color: colors.ink },
-  providerTextActive: { color: colors.primary },
+  providerTextActive: { color: colors.primaryInk },
   phoneInput: {
     minHeight: 48,
     borderRadius: radii.lg,
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
   statusActionText: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   footer: {
     position: 'absolute',
@@ -727,5 +727,5 @@ const styles = StyleSheet.create({
   },
   ctaPressed: { backgroundColor: colors.primaryHover },
   ctaDisabled: { opacity: 0.45 },
-  ctaText: { fontSize: 16, fontWeight: '700', color: colors.surface },
+  ctaText: { fontSize: 16, fontWeight: '700', color: colors.onPrimary },
 });

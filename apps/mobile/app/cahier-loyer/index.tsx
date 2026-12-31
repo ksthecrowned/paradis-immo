@@ -110,7 +110,7 @@ export default function CahierLoyerHubScreen(): React.JSX.Element {
           <Ionicons
             name="shield-checkmark-outline"
             size={20}
-            color={colors.primary}
+            color={colors.primaryInk}
           />
           <Text style={styles.solvencyLinkText}>Demandes de solvabilité</Text>
           {pendingSolvency > 0 ? (
@@ -122,7 +122,7 @@ export default function CahierLoyerHubScreen(): React.JSX.Element {
         </Pressable>
 
         {loading ? (
-          <ActivityIndicator color={colors.primary} style={{ marginTop: 24 }} />
+          <ActivityIndicator color={colors.primaryInk} style={{ marginTop: 24 }} />
         ) : error ? (
           <Text style={styles.error}>{error}</Text>
         ) : rows.length === 0 ? (

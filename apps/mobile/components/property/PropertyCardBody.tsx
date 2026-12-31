@@ -32,7 +32,7 @@ export function PropertyCardBody({
   onToggleFavorite,
 }: Props): React.JSX.Element {
   const grayscale = isGrayscaleCard(property);
-  const muted = grayscale ? '#6B7280' : undefined;
+  const muted = grayscale ? colors.muted : undefined;
   const hasCompactMeta =
     compact &&
     (property.isFeatured || listingStatusCardLabel(property) != null);
@@ -179,13 +179,13 @@ const styles = StyleSheet.create({
   price: {
     fontSize: 20,
     fontWeight: '800',
-    color: colors.primary,
+    color: colors.primaryInk,
     letterSpacing: -0.3,
   },
   priceCompact: {
     fontSize: 15,
     fontWeight: '800',
-    color: colors.primary,
+    color: colors.primaryInk,
     letterSpacing: -0.2,
   },
   title: {

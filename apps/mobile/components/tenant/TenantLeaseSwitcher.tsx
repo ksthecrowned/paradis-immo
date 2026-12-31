@@ -47,7 +47,7 @@ export function TenantLeaseSwitcher({
                 <Ionicons
                   name="home"
                   size={16}
-                  color={selected ? colors.surface : colors.primary}
+                  color={selected ? colors.onPrimary : colors.primaryInk}
                 />
               </View>
               <View style={styles.body}>
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   cardActive: {
-    borderColor: colors.primary,
+    borderColor: colors.primaryInk,
     backgroundColor: colors.primaryMuted,
   },
   iconWrap: {
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   titleActive: {
-    color: colors.navy,
+    color: colors.primaryInk,
   },
   meta: {
     fontSize: 11,
@@ -131,6 +131,6 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   metaActive: {
-    color: colors.primary,
+    color: colors.primaryInk,
   },
 });

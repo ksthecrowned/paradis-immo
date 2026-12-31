@@ -384,7 +384,7 @@ export function AgentClientsPage(): React.JSX.Element {
         actions={(row) => (
           <Link
             href={ROUTES.agent.client(row.id)}
-            className="text-xs font-medium text-accent hover:underline"
+            className="text-xs font-medium text-accent-ink hover:underline"
             onClick={(e) => e.stopPropagation()}
           >
             Voir

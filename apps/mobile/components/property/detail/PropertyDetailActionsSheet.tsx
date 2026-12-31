@@ -85,7 +85,7 @@ export function PropertyDetailActionsSheet({
                 <Ionicons
                   name="home-outline"
                   size={20}
-                  color={colors.primary}
+                  color={colors.primaryInk}
                 />
               </View>
               <Text style={styles.actionLabel}>Faire une demande d’achat</Text>
@@ -105,7 +105,7 @@ export function PropertyDetailActionsSheet({
                 <Ionicons
                   name="document-text-outline"
                   size={20}
-                  color={colors.primary}
+                  color={colors.primaryInk}
                 />
               </View>
               <Text style={styles.actionLabel}>Postuler à cette location</Text>
@@ -125,7 +125,7 @@ export function PropertyDetailActionsSheet({
                 <Ionicons
                   name="calendar-outline"
                   size={20}
-                  color={colors.primary}
+                  color={colors.primaryInk}
                 />
               </View>
               <Text style={styles.actionLabel}>Réserver une visite</Text>
@@ -144,7 +144,7 @@ export function PropertyDetailActionsSheet({
               <Ionicons
                 name="share-social-outline"
                 size={20}
-                color={colors.primary}
+                color={colors.primaryInk}
               />
             </View>
             <Text style={styles.actionLabel}>Partager</Text>
@@ -162,7 +162,7 @@ export function PropertyDetailActionsSheet({
               <Ionicons
                 name={favorited ? 'heart' : 'heart-outline'}
                 size={20}
-                color={favorited ? colors.danger : colors.primary}
+                color={favorited ? colors.danger : colors.primaryInk}
               />
             </View>
             <Text style={styles.actionLabel}>
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   actionsBackdrop: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(16, 10, 85, 0.35)',
+    backgroundColor: 'rgba(8, 39, 31, 0.35)',
   },
   actionsSheet: {
     marginHorizontal: 12,

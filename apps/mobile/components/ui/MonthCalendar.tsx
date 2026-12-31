@@ -219,13 +219,13 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   dayTextSelected: {
-    color: colors.surface,
+    color: colors.onPrimary,
   },
   dayTextDisabled: {
     color: colors.muted,
   },
   dayTextInRange: {
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   dot: {
     position: 'absolute',

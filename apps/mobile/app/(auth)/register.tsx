@@ -139,7 +139,7 @@ export default function RegisterScreen(): React.JSX.Element {
           <Ionicons
             name="checkmark-circle-outline"
             size={16}
-            color={colors.primary}
+            color={colors.primaryInk}
             style={{ marginTop: 2 }}
           />
           <Text style={styles.consentText}>
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   consentLink: {
-    color: colors.primary,
+    color: colors.primaryInk,
     fontWeight: '700',
   },
   consentError: {
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   loginLinkAccent: {
-    color: colors.primary,
+    color: colors.primaryInk,
     fontWeight: '700',
   },
 });

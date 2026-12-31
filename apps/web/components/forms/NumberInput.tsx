@@ -25,10 +25,10 @@ const BASE =
 const STATE = (invalid: boolean) =>
   invalid
     ? 'border-danger focus-within:border-danger focus-within:ring-danger/30'
-    : 'border-input-border focus-within:border-input-focus-border focus-within:ring-accent/30';
+    : 'border-input-border focus-within:border-input-focus-border focus-within:ring-accent-ink/30';
 
 const BTN =
-  'inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-input-border bg-card text-muted shadow-sm transition-colors hover:bg-accent/10 hover:text-accent disabled:pointer-events-none disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-accent/30';
+  'inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-input-border bg-card text-muted shadow-sm transition-colors hover:bg-accent/10 hover:text-accent-ink disabled:pointer-events-none disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-accent-ink/30';
 
 const parse = (raw: string): number | null => {
   if (raw === '') return null;

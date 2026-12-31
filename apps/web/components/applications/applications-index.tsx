@@ -55,7 +55,7 @@ export function ApplicationsIndex({
         render: (value, row) => (
           <Link
             href={routes.applicationsFor(row.id)}
-            className="text-sm font-medium text-foreground hover:text-accent hover:underline"
+            className="text-sm font-medium text-foreground hover:text-accent-ink hover:underline"
           >
             {String(value)}
           </Link>
@@ -95,7 +95,7 @@ export function ApplicationsIndex({
         render: (_value, row) => (
           <Link
             href={routes.applicationsFor(row.id)}
-            className="text-xs font-medium text-accent hover:underline"
+            className="text-xs font-medium text-accent-ink hover:underline"
           >
             Gérer
           </Link>

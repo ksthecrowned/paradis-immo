@@ -148,10 +148,7 @@ export function SidebarUserMenu({
       >
         <span
           className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-semibold text-white shadow-sm"
-          style={{
-            background:
-              'conic-gradient(from 210deg, #d6b77c 0deg, #8fa9b8 90deg, #f1e6d0 180deg, #171c21 270deg, #d6b77c 360deg)',
-          }}
+          style={{ background: '#1f7a55' }}
           aria-hidden
         >
           {avatarUrl ? (

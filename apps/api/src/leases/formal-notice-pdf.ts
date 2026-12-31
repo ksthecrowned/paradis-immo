@@ -1,4 +1,5 @@
 import PDFDocument from 'pdfkit';
+import { drawBrandHeader } from '../documents/brand-pdf';
 
 export interface FormalNoticePdfInput {
   reference: string;
@@ -36,16 +37,7 @@ export function renderFormalNoticePdf(
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', (err) => reject(err));
 
-    doc.fontSize(22).font('Helvetica-Bold').text('Paradis Immo');
-    doc
-      .fontSize(14)
-      .font('Helvetica-Bold')
-      .fillColor('#111')
-      .text('Mise en demeure de payer');
-    doc.fontSize(10).font('Helvetica').fillColor('#666').text(input.agencyName);
-
-    doc.moveDown(1.5);
-    doc.fontSize(11).font('Helvetica').fillColor('#000');
+    drawBrandHeader(doc, 'Mise en demeure de payer', input.agencyName);
 
     drawRow(doc, 'Référence', input.reference);
     drawRow(doc, 'Date d’émission', formatDate(input.issuedAt));
@@ -72,7 +64,7 @@ export function renderFormalNoticePdf(
     doc.text('Solde', 250, doc.y, { continued: true, width: 90 });
     doc.text('Retard', 340, doc.y);
     doc.moveDown(0.3);
-    doc.moveTo(50, doc.y).lineTo(545, doc.y).strokeColor('#ddd').stroke();
+    doc.moveTo(50, doc.y).lineTo(545, doc.y).strokeColor('#DCE8E0').stroke();
     doc.moveDown(0.3);
 
     for (const line of input.overdueLines) {
@@ -96,7 +88,7 @@ export function renderFormalNoticePdf(
     doc.moveDown(2);
     doc
       .fontSize(10)
-      .fillColor('#666')
+      .fillColor('#4B6259')
       .text(
         `Document généré automatiquement par Paradis Immo le ${formatDate(
           input.issuedAt,

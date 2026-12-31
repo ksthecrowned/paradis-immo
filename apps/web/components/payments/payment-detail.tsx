@@ -140,7 +140,7 @@ export function PaymentDetail({
             {error}
           </div>
         ) : null}
-        <Link href={listHref} className="text-sm text-accent">
+        <Link href={listHref} className="text-sm text-accent-ink">
           ← Retour aux paiements
         </Link>
       </section>

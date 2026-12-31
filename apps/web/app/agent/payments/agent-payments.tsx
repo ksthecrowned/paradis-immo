@@ -177,7 +177,7 @@ export function AgentPaymentsPage(): React.JSX.Element {
             onClick={() => setTab(item.key)}
             className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium transition-colors ${
               tab === item.key
-                ? 'border-accent text-accent'
+                ? 'border-accent-ink text-accent-ink'
                 : 'border-transparent text-muted hover:text-active'
             }`}
           >
@@ -210,7 +210,7 @@ export function AgentPaymentsPage(): React.JSX.Element {
             </label>
             <Link
               href={ROUTES.agent.paymentsValidation}
-              className="text-sm font-medium text-accent"
+              className="text-sm font-medium text-accent-ink"
             >
               File de validation →
             </Link>

@@ -109,7 +109,7 @@ export default function AchatsHubScreen(): React.JSX.Element {
 
       {loading && rows.length === 0 ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.primaryInk} />
         </View>
       ) : (
         <FlatList
@@ -127,8 +127,8 @@ export default function AchatsHubScreen(): React.JSX.Element {
                 setRefreshing(true);
                 void load({ soft: true });
               }}
-              tintColor={colors.primary}
-              colors={[colors.primary]}
+              tintColor={colors.primaryInk}
+              colors={[colors.primaryInk]}
             />
           }
           ListEmptyComponent={
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
   },
-  proofLinkText: { color: colors.primary, fontSize: 13, fontWeight: '700' },
+  proofLinkText: { color: colors.primaryInk, fontSize: 13, fontWeight: '700' },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   listEmpty: { flexGrow: 1, justifyContent: 'center' },
@@ -241,5 +241,5 @@ const styles = StyleSheet.create({
   cardBody: { flex: 1, gap: 4 },
   cardTitle: { fontSize: 16, fontWeight: '700', color: colors.ink },
   cardMeta: { fontSize: 14, fontWeight: '600', color: colors.muted },
-  cardNext: { fontSize: 13, color: colors.primary, fontWeight: '600' },
+  cardNext: { fontSize: 13, color: colors.primaryInk, fontWeight: '600' },
 });

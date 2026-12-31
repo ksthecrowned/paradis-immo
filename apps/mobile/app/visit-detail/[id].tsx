@@ -192,7 +192,7 @@ Remboursement estimé : ${quote.refundPercent}% de ${quote.priceAmount ?? 'monta
   if (!ready || loading) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -289,7 +289,7 @@ Remboursement estimé : ${quote.refundPercent}% de ${quote.priceAmount ?? 'monta
                 <Ionicons
                   name="call-outline"
                   size={18}
-                  color={colors.surface}
+                  color={colors.onPrimary}
                 />
                 <Text style={styles.contactText}>Contacter</Text>
               </Pressable>
@@ -304,7 +304,7 @@ Remboursement estimé : ${quote.refundPercent}% de ${quote.priceAmount ?? 'monta
             accessibilityRole="button"
             accessibilityLabel="Ouvrir l’itinéraire"
           >
-            <Ionicons name="navigate-outline" size={18} color={colors.primary} />
+            <Ionicons name="navigate-outline" size={18} color={colors.primaryInk} />
             <Text style={styles.secondaryText}>Itinéraire</Text>
           </Pressable>
         ) : null}
@@ -431,7 +431,7 @@ function ReschedulePicker({
 
       {loadingSlots ? (
         <View style={styles.centered}>
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={colors.primaryInk} />
         </View>
       ) : days.length === 0 ? (
         <View style={styles.centered}>
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
   },
-  contactText: { color: colors.surface, fontWeight: '700', fontSize: 14 },
+  contactText: { color: colors.onPrimary, fontWeight: '700', fontSize: 14 },
   secondaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -574,7 +574,7 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     alignItems: 'center',
   },
-  primaryText: { color: colors.surface, fontWeight: '800', fontSize: 15 },
+  primaryText: { color: colors.onPrimary, fontWeight: '800', fontSize: 15 },
   dangerBtn: {
     borderWidth: 1,
     borderColor: colors.danger,
@@ -586,7 +586,7 @@ const styles = StyleSheet.create({
   dangerText: { color: colors.danger, fontWeight: '800', fontSize: 15 },
   btnDisabled: { opacity: 0.6 },
   missing: { fontSize: 15, color: colors.muted, marginBottom: 10 },
-  link: { fontSize: 14, fontWeight: '700', color: colors.primary },
+  link: { fontSize: 14, fontWeight: '700', color: colors.primaryInk },
   slotList: { gap: 8 },
   slotRow: {
     flexDirection: 'row',

@@ -13,7 +13,7 @@ export default function TabsLayout(): React.JSX.Element {
         headerShadowVisible: false,
         headerTitleStyle: { fontWeight: '700', color: colors.ink },
         headerTintColor: colors.ink,
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.primaryInk,
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
         tabBarStyle: {

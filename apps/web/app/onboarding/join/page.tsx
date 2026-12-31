@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 const fieldClass =
-  'w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-active outline-none focus:border-accent';
+  'w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-active outline-none focus:border-accent-ink';
 
 /** Paste an agency invitation code and land on its validation page. */
 export default function JoinAgencyPage(): React.JSX.Element {
@@ -58,7 +58,7 @@ export default function JoinAgencyPage(): React.JSX.Element {
         ) : null}
         <button
           type="submit"
-          className="w-full rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition"
+          className="w-full rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition"
         >
           Continuer
         </button>

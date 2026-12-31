@@ -1,7 +1,7 @@
 /**
  * Design references — Paradis Immo
  *
- * Logo : `resources/logo-paradis-immo.png` (source brand)
+ * Charte et logos : `docs/brand/charte.md` (source de la marque)
  * Setup mobile : `node apps/mobile/scripts/setup-logo.mjs`
  *
  * Onboarding : https://www.figma.com/design/O7Qjja3hW6GUvYUyO99RkX/Real-Estate-App-Onboarding-Screens--Community-?node-id=8-113&p=f&t=OR6Zf68c66kiRnDP-0

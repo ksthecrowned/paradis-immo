@@ -120,7 +120,7 @@ export function AgentPortfolioPage(): React.JSX.Element {
         render: (_value, row) => (
           <Link
             href={ROUTES.agent.property(row.id)}
-            className="font-medium text-heading hover:text-accent hover:underline"
+            className="font-medium text-heading hover:text-accent-ink hover:underline"
           >
             {row.title}
           </Link>
@@ -208,14 +208,14 @@ export function AgentPortfolioPage(): React.JSX.Element {
           <div className="flex items-center gap-2">
             <Link
               href={ROUTES.agent.property(row.id)}
-              className="text-xs font-medium text-accent hover:underline"
+              className="text-xs font-medium text-accent-ink hover:underline"
               onClick={(e) => e.stopPropagation()}
             >
               Voir
             </Link>
             <Link
               href={ROUTES.agent.propertyEdit(row.id)}
-              className="text-xs font-medium text-muted hover:text-accent hover:underline"
+              className="text-xs font-medium text-muted hover:text-accent-ink hover:underline"
               onClick={(e) => e.stopPropagation()}
             >
               Modifier
@@ -261,7 +261,7 @@ export function AgentPortfolioPage(): React.JSX.Element {
                       <td className="px-2 py-3 text-heading">
                         <Link
                           href={ROUTES.agent.property(m.propertyId)}
-                          className="hover:text-accent hover:underline"
+                          className="hover:text-accent-ink hover:underline"
                         >
                           {title}
                         </Link>

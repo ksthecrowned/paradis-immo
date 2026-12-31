@@ -127,7 +127,7 @@ export function PropertyDetailView({
         <ApiErrorBanner message={error ?? 'Bien introuvable.'} />
         <Link
           href={paths.list}
-          className="inline-flex items-center gap-1 text-sm text-accent hover:underline"
+          className="inline-flex items-center gap-1 text-sm text-accent-ink hover:underline"
         >
           <Icon icon="mdi:arrow-left" className="h-4 w-4" />
           Retour au portefeuille
@@ -202,7 +202,7 @@ export function PropertyDetailView({
               <div className="space-y-3">
                 <Link
                   href={paths.edit(propertyId)}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-accent bg-accent px-3 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-light"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-accent-ink bg-accent px-3 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-light"
                 >
                   <Icon icon="mdi:pencil" className="h-4 w-4" />
                   Modifier
@@ -402,7 +402,7 @@ export function PropertyDetailView({
                     value: property.agent?.phone ? (
                       <a
                         href={`tel:${property.agent.phone.replace(/\s/g, '')}`}
-                        className="font-medium text-accent hover:underline"
+                        className="font-medium text-accent-ink hover:underline"
                       >
                         {property.agent.phone}
                       </a>
@@ -470,7 +470,7 @@ export function PropertyDetailView({
               ) : null}
             </div>
           </div>
-          <p className="shrink-0 text-2xl font-bold text-accent sm:text-right">
+          <p className="shrink-0 text-2xl font-bold text-accent-ink sm:text-right">
             {priceLabel}
           </p>
         </div>
@@ -531,7 +531,7 @@ export function PropertyDetailView({
                         href={d.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-accent hover:underline"
+                        className="text-accent-ink hover:underline"
                       >
                         Ouvrir
                       </a>
@@ -624,7 +624,7 @@ export function PropertyDetailView({
                       >
                         <Icon
                           icon={featureIcon(f)}
-                          className="h-4 w-4 text-accent"
+                          className="h-4 w-4 text-accent-ink"
                         />
                         {featureLabel(f)}
                       </span>
@@ -648,7 +648,7 @@ export function PropertyDetailView({
                       return (
                         <span
                           key={v}
-                          className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/5 px-3 py-1.5 text-sm text-accent"
+                          className="inline-flex items-center gap-2 rounded-full border border-accent-ink/40 bg-accent/5 px-3 py-1.5 text-sm text-accent-ink"
                         >
                           <Icon
                             icon={def?.icon ?? 'mdi:map-outline'}
@@ -656,7 +656,7 @@ export function PropertyDetailView({
                           />
                           {def?.label ?? v}
                           {v === 'tour360' ? (
-                            <span className="rounded-full bg-muted/30 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted">
+                            <span className="rounded-full bg-muted/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted">
                               Bientôt
                             </span>
                           ) : null}

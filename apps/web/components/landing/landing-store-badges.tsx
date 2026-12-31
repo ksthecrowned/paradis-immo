@@ -108,7 +108,7 @@ export function LandingStoreBadges({
         )}
       </div>
       {!ready ? (
-        <p className="text-[14px] font-medium tracking-wide text-(--lp-primary)">
+        <p className="text-[14px] font-medium tracking-wide text-(--lp-primary-ink)">
           Bientôt sur l’App Store et Google Play
         </p>
       ) : null}

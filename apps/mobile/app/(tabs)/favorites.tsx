@@ -75,7 +75,7 @@ export default function FavoritesScreen(): React.JSX.Element {
 
       {loading && properties.length === 0 ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.primaryInk} />
         </View>
       ) : (
         <>
@@ -107,8 +107,8 @@ export default function FavoritesScreen(): React.JSX.Element {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={handleRefresh}
-              tintColor={colors.primary}
-              colors={[colors.primary]}
+              tintColor={colors.primaryInk}
+              colors={[colors.primaryInk]}
             />
           }
           ListEmptyComponent={
@@ -117,7 +117,7 @@ export default function FavoritesScreen(): React.JSX.Element {
                 <Ionicons
                   name={error ? 'cloud-offline-outline' : 'heart-outline'}
                   size={32}
-                  color={colors.primary}
+                  color={colors.primaryInk}
                 />
               </View>
               <Text style={styles.emptyTitle}>
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   retryText: {
     fontSize: 12,
     fontWeight: '800',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   emptyIcon: {
     width: 72,

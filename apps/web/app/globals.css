@@ -4,67 +4,75 @@
 @plugin "@tailwindcss/forms";
 
 /*
- * Paradis Immobilier brand tokens.
- * Palette: charbon #171C21 · champagne #D6B77C · ivoire #F1E6D0 · bleu-gris #8FA9B8 · blanc
+ * Paradis Immo brand tokens — charte « Claustra » (docs/brand/charte.md).
+ * Palette: palmeraie #0C4A3A · mangue #FFB627 · feuille #1F7A55 · embrun #EDF5EF
+ * La mangue est une couleur de fond : pour du texte, une icône ou un contour,
+ * utiliser --accent-ink (palmeraie en clair, mangue en sombre).
  * Toggle via html[data-bs-theme="dark" | "light"].
  */
 :root,
 html[data-bs-theme="dark"] {
-  /* DARK PREMIUM — #171C21 + #D6B77C + #F1E6D0 */
-  --background: #171c21;
-  --foreground: #f1e6d0;
+  /* SOMBRE — palmeraie profonde, mangue, embrun */
+  --background: #08271f;
+  --foreground: #edf5ef;
 
-  --topbar: #1d2329;
-  --sidebar: #1d2329;
-  --table: #1d2329;
-  --card: #242b33;
-  --card-hover: #2a3139;
-  --border: #272f37;
-  --muted: #8fa9b8;
+  --topbar: #0b3128;
+  --sidebar: #0b3128;
+  --table: #0b3128;
+  --card: #103c31;
+  --card-hover: #15473a;
+  --border: #1c4f41;
+  --muted: #a3bdb2;
   --active: #ffffff;
-  --heading: #8fa9b8;
-  --placeholder: #6b7785;
-  --search: #232a31;
-  --input-border: #3a4551;
-  --input-focus-border: #4a5663;
-  --accent: #d6b77c;
-  --accent-light: #e0c794;
-  --accent-muted: rgba(214, 183, 124, 0.18);
-  --on-accent: #171c21;
-  --success: #22c997;
-  --warning: #f5a623;
-  --danger: #ef4444;
-  --scrollbar-thumb: #3a4551;
-  --scrollbar-thumb-hover: #4a5663;
+  --heading: #a3bdb2;
+  --placeholder: #8aa79b;
+  --search: #0f382e;
+  --input-border: #2a5f50;
+  --input-focus-border: #ffb627;
+  --accent: #ffb627;
+  --accent-light: #ffc85c;
+  --accent-muted: rgba(255, 182, 39, 0.18);
+  --on-accent: #0c4a3a;
+  --accent-ink: #ffb627;
+  --brand-mark: #ffffff;
+  --success: #34c98a;
+  --warning: #ff9a4d;
+  --on-warning: #08271f;
+  --danger: #ff6b62;
+  --scrollbar-thumb: #2a5f50;
+  --scrollbar-thumb-hover: #3a7664;
 }
 
 html[data-bs-theme="light"] {
-  /* LIGHT PREMIUM — paper white + charcoal; ivoire as soft accent only */
-  --background: #f7f6f3;
-  --foreground: #171c21;
+  /* CLAIR — papier teinté de vert, texte palmeraie */
+  --background: #f5f9f6;
+  --foreground: #12332a;
 
   --topbar: #ffffff;
   --sidebar: #ffffff;
   --table: #ffffff;
   --card: #ffffff;
-  --card-hover: #f3efe6;
-  --border: #e6e2da;
-  --muted: #5c6670;
-  --active: #171c21;
-  --heading: #3d4650;
-  --placeholder: #8a939c;
-  --search: #f3efe6;
-  --input-border: #e6e2da;
-  --input-focus-border: #d6b77c;
-  --accent: #d6b77c;
-  --accent-light: #e0c794;
-  --accent-muted: rgba(214, 183, 124, 0.18);
-  --on-accent: #171c21;
-  --success: #1abc9c;
-  --warning: #f7b84b;
-  --danger: #f1556c;
-  --scrollbar-thumb: #c8d0db;
-  --scrollbar-thumb-hover: #a8b3c0;
+  --card-hover: #edf5ef;
+  --border: #dce8e0;
+  --muted: #4b6259;
+  --active: #0c4a3a;
+  --heading: #2e5145;
+  --placeholder: #647a71;
+  --search: #edf5ef;
+  --input-border: #dce8e0;
+  --input-focus-border: #0c4a3a;
+  --accent: #ffb627;
+  --accent-light: #ffc85c;
+  --accent-muted: rgba(255, 182, 39, 0.18);
+  --on-accent: #0c4a3a;
+  --accent-ink: #0c4a3a;
+  --brand-mark: #0c4a3a;
+  --success: #1f7a55;
+  --warning: #b45309;
+  --on-warning: #ffffff;
+  --danger: #c62f2f;
+  --scrollbar-thumb: #bfd3c8;
+  --scrollbar-thumb-hover: #9cb8aa;
 }
 
 @theme inline {
@@ -87,20 +95,22 @@ html[data-bs-theme="light"] {
   --color-accent-light: var(--accent-light);
   --color-accent-muted: var(--accent-muted);
   --color-on-accent: var(--on-accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-brand-mark: var(--brand-mark);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-on-warning: var(--on-warning);
   --color-danger: var(--danger);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-brand);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont,
+  font-family: var(--font-brand), system-ui, -apple-system, BlinkMacSystemFont,
     'Segoe UI', sans-serif;
   font-size: 16px;
   line-height: 1.5;
-  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
 }
 
 @layer base {

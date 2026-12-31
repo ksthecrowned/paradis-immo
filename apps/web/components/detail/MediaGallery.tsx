@@ -59,7 +59,7 @@ export function MediaGallery({
             <button
               type="button"
               onClick={() => setActiveIdx(idx)}
-              className="absolute inset-0 focus:outline-none focus:ring-2 focus:ring-accent/40"
+              className="absolute inset-0 focus:outline-none focus:ring-2 focus:ring-accent-ink/40"
               aria-label={`Aperçu ${idx + 1} sur ${items.length}`}
             >
               {item.type === 'VIDEO' ? (

@@ -4,13 +4,13 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { ThemeScript } from '@/components/theme-script';
 import { AppDialogProvider } from '@/components/dialogs/app-dialog-provider';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Bricolage_Grotesque } from 'next/font/google';
 import './globals.css';
 
-const inter = Inter({
-  variable: '--font-inter',
+const brandFont = Bricolage_Grotesque({
+  variable: '--font-brand',
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
 });
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   description: 'Plateforme immobilière hybride — Congo (CG)',
   icons: {
     icon: '/landing/logo.png',
-    apple: '/landing/logo.png',
+    apple: '/brand/apple-icon.png',
   },
 };
 
@@ -35,7 +35,7 @@ export default function RootLayout({
       data-topbar-color="dark"
       data-sidebar-color="dark"
       suppressHydrationWarning
-      className={`${inter.variable} h-full antialiased`}
+      className={`${brandFont.variable} h-full antialiased`}
     >
       <head>
         <ThemeScript />

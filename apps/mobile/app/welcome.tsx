@@ -21,8 +21,8 @@ export default function WelcomeScreen(): React.JSX.Element {
     >
       <LinearGradient
         colors={[
-          'rgba(16, 10, 85, 0.92)',
-          'rgba(16, 10, 85, 0.45)',
+          'rgba(8, 39, 31, 0.92)',
+          'rgba(8, 39, 31, 0.45)',
           'transparent',
         ]}
         locations={[0, 0.45, 1]}
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 40,
     fontWeight: '900',
-    color: colors.onPrimary,
+    color: colors.onMedia,
     lineHeight: 42,
     letterSpacing: -0.6,
   },

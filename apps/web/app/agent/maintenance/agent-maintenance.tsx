@@ -127,7 +127,7 @@ export function AgentMaintenancePage(): React.JSX.Element {
         render: (_value, row) => (
           <Link
             href={ROUTES.agent.maintenanceTicket(row.id)}
-            className="font-medium text-heading hover:text-accent hover:underline"
+            className="font-medium text-heading hover:text-accent-ink hover:underline"
           >
             {row.title}
           </Link>
@@ -140,7 +140,7 @@ export function AgentMaintenancePage(): React.JSX.Element {
         render: (value) => (
           <Link
             href={ROUTES.agent.property(String(value))}
-            className="font-mono text-xs text-muted hover:text-accent hover:underline"
+            className="font-mono text-xs text-muted hover:text-accent-ink hover:underline"
           >
             {String(value).slice(0, 8)}…
           </Link>

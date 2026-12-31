@@ -89,7 +89,7 @@ export default function NeighborhoodScreen(): React.JSX.Element {
           <Marker
             coordinate={{ latitude: property.lat, longitude: property.lng }}
             title={property.title}
-            pinColor={colors.primary}
+            pinColor={colors.primaryInk}
             onPress={focusProperty}
           />
           {places.map((place) => (
@@ -98,7 +98,7 @@ export default function NeighborhoodScreen(): React.JSX.Element {
               coordinate={{ latitude: place.lat, longitude: place.lng }}
               title={place.name}
               description={`${formatDistance(place.distanceMeters)} · ${formatWalkTime(place.walkMinutes)}`}
-              pinColor={selectedId === place.id ? colors.primary : '#6C727F'}
+              pinColor={selectedId === place.id ? colors.primaryInk : '#6C727F'}
               onPress={() => focusPlace(place)}
             />
           ))}
@@ -115,7 +115,7 @@ export default function NeighborhoodScreen(): React.JSX.Element {
             <Ionicons name="chevron-back" size={24} color={colors.ink} />
           </CircleIconButton>
           <View style={styles.titlePill}>
-            <Ionicons name="map-outline" size={16} color={colors.primary} />
+            <Ionicons name="map-outline" size={16} color={colors.primaryInk} />
             <Text style={styles.titlePillText}>Voisinage</Text>
           </View>
           <CircleIconButton
@@ -168,7 +168,7 @@ export default function NeighborhoodScreen(): React.JSX.Element {
                   <Ionicons
                     name={meta.icon}
                     size={16}
-                    color={active ? colors.surface : colors.primary}
+                    color={active ? colors.onPrimary : colors.primaryInk}
                   />
                 </View>
                 <Text
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   placeIconActive: {
-    backgroundColor: 'rgba(255,255,255,0.22)',
+    backgroundColor: 'rgba(255,255,255,0.45)',
   },
   placeName: {
     fontSize: 13,
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   placeNameActive: {
-    color: colors.surface,
+    color: colors.onPrimary,
   },
   placeMeta: {
     fontSize: 12,
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   placeMetaActive: {
-    color: 'rgba(255,255,255,0.85)',
+    color: colors.onPrimary,
   },
   missing: {
     fontSize: 17,
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   missingBtnText: {
-    color: colors.surface,
+    color: colors.onPrimary,
     fontWeight: '700',
   },
 });

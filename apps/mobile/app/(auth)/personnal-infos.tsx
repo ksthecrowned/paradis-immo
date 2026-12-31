@@ -122,7 +122,7 @@ export default function PersonnalInfosScreen(): React.JSX.Element {
           value={name}
           onChangeText={setName}
           placeholder="Ex. Jean Mbemba"
-          placeholderTextColor="#4B5563"
+          placeholderTextColor={colors.muted}
           autoCapitalize="words"
           autoComplete="name"
           textContentType="name"

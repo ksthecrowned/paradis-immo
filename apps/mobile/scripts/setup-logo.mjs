@@ -15,7 +15,6 @@ const destMobile = join(mobileAssets, 'logo-paradis-immo.png');
 const destResources = join(resourcesDir, 'logo-paradis-immo.png');
 
 const sources = [
-  join(repoRoot, 'apps', 'web', 'public', 'landing', 'logo.png'),
   join(resourcesDir, 'logo-paradis-immo.png'),
   'C:\\Users\\pc\\Downloads\\logo-paradis-immo.png',
   join(process.env.USERPROFILE ?? '', 'Downloads', 'logo-paradis-immo.png'),
@@ -28,7 +27,7 @@ let copied = false;
 for (const src of sources) {
   if (!src || !existsSync(src)) continue;
   copyFileSync(src, destMobile);
-  copyFileSync(src, destResources);
+  if (src !== destResources) copyFileSync(src, destResources);
   console.log(`✓ Logo copied from ${src}`);
   console.log(`  → ${destMobile}`);
   copied = true;

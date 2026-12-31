@@ -66,7 +66,7 @@ export function PhoneInput({
           'flex overflow-hidden rounded-lg border bg-search ' +
           (showError
             ? 'border-danger ring-2 ring-danger/20'
-            : 'border-input-border focus-within:border-input-focus-border focus-within:ring-2 focus-within:ring-accent/30')
+            : 'border-input-border focus-within:border-input-focus-border focus-within:ring-2 focus-within:ring-accent-ink/30')
         }
       >
         <select

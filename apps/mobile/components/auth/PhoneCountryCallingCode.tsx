@@ -50,7 +50,7 @@ type Props = {
 function buildPickerTheme() {
   const isDark = getBootColorScheme() === 'dark';
   return {
-    primaryColor: colors.primary,
+    primaryColor: colors.primaryInk,
     primaryColorVariant: isDark ? colors.primarySoft : colors.primaryMuted,
     backgroundColor: colors.bg,
     onBackgroundTextColor: colors.ink,
@@ -140,9 +140,9 @@ export function PhoneCountryCallingCode({
           visible={visible}
           filterProps={{
             placeholder: 'Rechercher un pays',
-            placeholderTextColor: "#4B5563",
+            placeholderTextColor: colors.muted,
             autoFocus: true,
-            selectionColor: colors.primary,
+            selectionColor: colors.primaryInk,
             autoCorrect: false,
             clearButtonMode: 'while-editing',
           }}
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   dialDisabled: {
-    color: "#4B5563",
+    color: colors.muted,
   },
   chevron: {
     marginLeft: -2,

@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   eyebrow: {
     fontSize: 12,
     fontWeight: '700',
-    color: 'rgba(255,255,255,0.75)',
+    color: colors.onPrimary,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
@@ -72,18 +72,18 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.surface,
+    color: colors.onPrimary,
   },
   amount: {
     fontSize: 26,
     fontWeight: '800',
-    color: colors.surface,
+    color: colors.onPrimary,
     letterSpacing: -0.4,
   },
   due: {
     fontSize: 13,
     fontWeight: '500',
-    color: 'rgba(255,255,255,0.8)',
+    color: colors.onPrimary,
     marginBottom: 4,
   },
   payBtn: {
@@ -100,6 +100,6 @@ const styles = StyleSheet.create({
   payText: {
     fontSize: 16,
     fontWeight: '800',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
 });

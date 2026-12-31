@@ -126,7 +126,7 @@ export function ProfileSecurity(): React.JSX.Element {
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="shrink-0 text-accent hover:bg-transparent hover:text-accent-light"
+                className="shrink-0 text-accent-ink hover:bg-transparent hover:text-accent-light"
                 onClick={() => void handleLogout()}
               >
                 {row.actionLabel}

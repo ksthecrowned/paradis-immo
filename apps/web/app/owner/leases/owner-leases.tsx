@@ -75,7 +75,7 @@ export function OwnerLeasesPage(): React.JSX.Element {
         render: (value) => (
           <Link
             href={ROUTES.owner.property(String(value))}
-            className="font-mono text-xs text-muted hover:text-accent hover:underline"
+            className="font-mono text-xs text-muted hover:text-accent-ink hover:underline"
           >
             {String(value).slice(0, 8)}…
           </Link>
@@ -93,7 +93,7 @@ export function OwnerLeasesPage(): React.JSX.Element {
               <span className="ml-1 font-mono text-muted">{row.tenantPhone}</span>
             ) : null}
             {!row.tenantId ? (
-              <span className="ml-1 rounded bg-accent/15 px-1.5 py-0.5 text-[10px] text-accent">
+              <span className="ml-1 rounded bg-accent/15 px-1.5 py-0.5 text-[10px] text-accent-ink">
                 invité
               </span>
             ) : null}

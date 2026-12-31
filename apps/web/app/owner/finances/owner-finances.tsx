@@ -397,7 +397,7 @@ export function OwnerFinancesPage(): React.JSX.Element {
                     href={statement.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm font-medium text-accent hover:underline"
+                    className="text-sm font-medium text-accent-ink hover:underline"
                   >
                     Télécharger le PDF
                   </a>
@@ -413,7 +413,7 @@ export function OwnerFinancesPage(): React.JSX.Element {
       <p className="text-sm text-muted">
         Les relevés mensuels sont aussi générés automatiquement le 5 de chaque
         mois. Retour aux{' '}
-        <a href={ROUTES.owner.mandate} className="text-accent hover:underline">
+        <a href={ROUTES.owner.mandate} className="text-accent-ink hover:underline">
           mes mandats
         </a>
         .

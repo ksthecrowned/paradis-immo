@@ -164,7 +164,7 @@ export default function DeleteAccountScreen(): React.JSX.Element {
           accessibilityState={{ disabled: !canSubmit, busy: submitting }}
         >
           {submitting ? (
-            <ActivityIndicator color={colors.surface} />
+            <ActivityIndicator color={colors.onMedia} />
           ) : (
             <Text style={styles.submitText}>Demander la suppression</Text>
           )}
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   blockerBullet: { color: colors.danger, fontSize: 14, lineHeight: 20 },
   blockerText: { flex: 1, color: colors.ink, fontSize: 14, lineHeight: 20 },
   retry: {
-    color: colors.primary,
+    color: colors.primaryInk,
     fontSize: 14,
     fontWeight: '700',
   },
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
   submitText: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.surface,
+    color: colors.onMedia,
   },
   cancel: { alignItems: 'center', paddingVertical: spacing.sm },
   cancelText: { color: colors.muted, fontSize: 14, fontWeight: '600' },

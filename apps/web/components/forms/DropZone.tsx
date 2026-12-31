@@ -110,8 +110,8 @@ export function DropZone({
         className={[
           'flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors',
           dragOver
-            ? 'border-accent bg-accent/10 text-active'
-            : 'border-input-border bg-search/40 text-muted hover:border-accent/50 hover:text-active',
+            ? 'border-accent-ink bg-accent/10 text-active'
+            : 'border-input-border bg-search/40 text-muted hover:border-accent-ink/50 hover:text-active',
           disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
         ].join(' ')}
       >

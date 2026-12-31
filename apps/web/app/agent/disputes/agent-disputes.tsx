@@ -107,7 +107,7 @@ export function AgentDisputesPage(): React.JSX.Element {
         render: (value) => (
           <Link
             href={ROUTES.agent.payment(String(value))}
-            className="text-accent hover:underline"
+            className="text-accent-ink hover:underline"
           >
             {String(value).slice(0, 10)}…
           </Link>

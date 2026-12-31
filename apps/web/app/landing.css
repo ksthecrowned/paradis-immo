@@ -1,47 +1,46 @@
-/* Landing — Paradis Immobilier brand tokens
- * Charbon #171C21 · Champagne #D6B77C · Ivoire #F1E6D0 · Bleu-gris #8FA9B8
+/* Landing — charte « Claustra » (docs/brand/charte.md)
+ * Palmeraie #0C4A3A · Mangue #FFB627 · Feuille #1F7A55 · Embrun #EDF5EF
  *
- * Light: near-white paper + charcoal ink. Ivoire is a soft band accent,
- * not a full-page wash (avoids muddy cream + cool gray clash).
+ * --lp-primary : fonds et boutons. --lp-primary-ink : textes, icônes, contours.
+ * Sur un fond palmeraie, poser la classe .lp-dark.
  */
 
 .landing {
-  --lp-primary: #d6b77c;
-  --lp-primary-hover: #c4a56a;
-  --lp-primary-soft: #efe4cf;
-  --lp-primary-muted: #f3efe6;
-  --lp-navy: #171c21;
-  --lp-ink: #171c21;
-  /* Slate from charcoal — readable on white; bleu-gris kept for cool accents */
-  --lp-muted: #5c6670;
-  --lp-cool: #8fa9b8;
-  --lp-border: #e6e2da;
+  --lp-primary: #ffb627;
+  --lp-primary-ink: #0c4a3a;
+  --lp-primary-hover: #f2a512;
+  --lp-primary-soft: #ffe9bc;
+  --lp-primary-muted: #edf5ef;
+  --lp-navy: #0c4a3a;
+  --lp-ink: #12332a;
+  --lp-muted: #4b6259;
+  --lp-cool: #c3dbcf;
+  --lp-border: #dce8e0;
   --lp-surface: #ffffff;
-  --lp-bg: #f7f6f3;
-  --lp-bg-soft: #f1e6d0;
-  --lp-bg-hero: #171c21;
+  --lp-bg: #f5f9f6;
+  --lp-bg-soft: #edf5ef;
+  --lp-bg-hero: #0c4a3a;
   --lp-search: #ffffff;
-  --lp-on-primary: #171c21;
-  --lp-on-navy: #f1e6d0;
-  --lp-danger: #dc2626;
-  --lp-success: #16a34a;
-  --lp-warning: #f5a623;
+  --lp-on-primary: #0c4a3a;
+  --lp-on-navy: #ffffff;
+  --lp-danger: #c62f2f;
+  --lp-success: #1f7a55;
+  --lp-warning: #b45309;
   /* Alignés sur apps/mobile/constants/theme.ts */
   --lp-radius-sm: 8px;
   --lp-radius-md: 12px;
   --lp-radius-lg: 16px;
   --lp-radius-xl: 20px;
   --lp-radius-full: 9999px;
-  --lp-shadow-card: 0 1px 2px rgba(23, 28, 33, 0.04),
-    0 8px 28px rgba(23, 28, 33, 0.06);
-  --lp-shadow-float: 0 18px 48px rgba(23, 28, 33, 0.12);
+  --lp-shadow-card: 0 1px 2px rgba(12, 74, 58, 0.04),
+    0 8px 28px rgba(12, 74, 58, 0.06);
+  --lp-shadow-float: 0 18px 48px rgba(12, 74, 58, 0.12);
   --lp-container: 1180px;
   --lp-pad-x: 40px;
 
   color: var(--lp-ink);
   background: var(--lp-bg);
-  font-family: var(--font-lp-sans), system-ui, sans-serif;
-  font-feature-settings: 'ss01' on;
+  font-family: var(--font-brand), system-ui, sans-serif;
   color-scheme: light;
   transition:
     background-color 0.2s ease,
@@ -49,28 +48,36 @@
 }
 
 html[data-bs-theme='dark'] .landing {
-  --lp-primary: #d6b77c;
-  --lp-primary-hover: #c4a56a;
-  --lp-primary-soft: rgba(214, 183, 124, 0.22);
-  --lp-primary-muted: rgba(214, 183, 124, 0.12);
-  --lp-navy: #171c21;
-  --lp-ink: #f1e6d0;
-  --lp-muted: #8fa9b8;
-  --lp-cool: #8fa9b8;
-  --lp-border: #2a323a;
-  --lp-surface: #1d2329;
-  --lp-bg: #171c21;
-  --lp-bg-soft: #1a2026;
-  --lp-bg-hero: #171c21;
-  --lp-search: #232a31;
-  --lp-on-primary: #171c21;
-  --lp-on-navy: #f1e6d0;
-  --lp-danger: #ef4444;
-  --lp-success: #22c997;
-  --lp-warning: #f5a623;
+  --lp-primary: #ffb627;
+  --lp-primary-ink: #ffb627;
+  --lp-primary-hover: #ffc85c;
+  --lp-primary-soft: rgba(255, 182, 39, 0.22);
+  --lp-primary-muted: rgba(255, 182, 39, 0.12);
+  --lp-navy: #0c4a3a;
+  --lp-ink: #edf5ef;
+  --lp-muted: #a3bdb2;
+  --lp-cool: #c3dbcf;
+  --lp-border: #1c4f41;
+  --lp-surface: #103c31;
+  --lp-bg: #08271f;
+  --lp-bg-soft: #0b3128;
+  --lp-bg-hero: #0c4a3a;
+  --lp-search: #0f382e;
+  --lp-on-primary: #0c4a3a;
+  --lp-on-navy: #ffffff;
+  --lp-danger: #ff6b62;
+  --lp-success: #34c98a;
+  --lp-warning: #ff9a4d;
   --lp-shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
   --lp-shadow-float: 0 18px 48px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
+}
+
+/* Surfaces palmeraie : la mangue redevient lisible en texte, le logo passe en blanc. */
+.landing .lp-dark,
+.landing .landing-header-on-hero {
+  --lp-primary-ink: var(--lp-primary);
+  --brand-mark: #ffffff;
 }
 
 .landing * {
@@ -81,9 +88,9 @@ html[data-bs-theme='dark'] .landing {
 .landing h2,
 .landing h3,
 .landing .lp-display {
-  font-family: var(--font-lp-display), Georgia, 'Times New Roman', serif;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  font-family: var(--font-brand), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.04em;
 }
 
 .landing-container {
@@ -105,7 +112,7 @@ html[data-bs-theme='dark'] .landing {
   justify-content: center;
   gap: 0.5rem;
   border-radius: var(--lp-radius-sm);
-  font-family: var(--font-lp-sans), system-ui, sans-serif;
+  font-family: var(--font-brand), system-ui, sans-serif;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
@@ -119,7 +126,7 @@ html[data-bs-theme='dark'] .landing {
 }
 
 .landing-btn:focus-visible {
-  outline: 2px solid var(--lp-primary);
+  outline: 2px solid var(--lp-primary-ink);
   outline-offset: 3px;
 }
 
@@ -181,8 +188,8 @@ html[data-bs-theme='dark'] .landing {
 
 /* Over dark hero: keep a dark frosted bar so light-mode ink never washes out */
 .landing-header-on-hero.landing-header-scrolled {
-  background: color-mix(in srgb, #171c21 86%, transparent);
-  border-bottom-color: rgba(241, 230, 208, 0.1);
+  background: color-mix(in srgb, #0c4a3a 86%, transparent);
+  border-bottom-color: rgba(255, 255, 255, 0.12);
 }
 
 .landing-header-on-hero {
@@ -195,11 +202,11 @@ html[data-bs-theme='dark'] .landing {
 }
 
 .landing-header-on-hero .landing-nav-link:hover {
-  color: var(--lp-primary);
+  color: var(--lp-primary-ink);
 }
 
 .landing-header-on-hero .landing-logo-mark span {
-  color: var(--lp-primary) !important;
+  color: var(--lp-on-navy) !important;
 }
 
 .landing-nav-link {
@@ -212,11 +219,11 @@ html[data-bs-theme='dark'] .landing {
 }
 
 .landing-nav-link:hover {
-  color: var(--lp-primary);
+  color: var(--lp-primary-ink);
 }
 
 .landing-nav-link:focus-visible {
-  outline: 2px solid var(--lp-primary);
+  outline: 2px solid var(--lp-primary-ink);
   outline-offset: 4px;
   border-radius: 2px;
 }
@@ -238,12 +245,12 @@ html[data-bs-theme='dark'] .landing {
 }
 
 .landing-btn-icon:hover {
-  border-color: var(--lp-primary);
+  border-color: var(--lp-primary-ink);
   color: var(--lp-ink);
 }
 
 .landing-btn-icon:focus-visible {
-  outline: 2px solid var(--lp-primary);
+  outline: 2px solid var(--lp-primary-ink);
   outline-offset: 2px;
 }
 
@@ -265,7 +272,7 @@ html[data-bs-theme='dark'] .landing {
 
 .landing-header-on-hero .landing-btn-outline:hover {
   border-color: var(--lp-primary);
-  color: var(--lp-primary);
+  color: var(--lp-primary-ink);
   background: transparent;
 }
 
@@ -324,12 +331,12 @@ html[data-bs-theme='dark'] .landing article > div:first-child {
 
 .lp-eyebrow {
   display: inline-block;
-  font-family: var(--font-lp-sans), system-ui, sans-serif;
+  font-family: var(--font-brand), system-ui, sans-serif;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--lp-primary);
+  color: var(--lp-primary-ink);
 }
 
 /* Subtle film grain on dark stages */
@@ -348,7 +355,7 @@ html[data-bs-theme='dark'] .landing article > div:first-child {
   position: relative;
   border-radius: 36px;
   padding: 10px;
-  background: linear-gradient(160deg, #2a323a 0%, #12161a 55%, #1a2026 100%);
+  background: linear-gradient(160deg, #1b5a47 0%, #06251d 55%, #0f3d30 100%);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.08),
     0 28px 60px rgba(0, 0, 0, 0.45),
@@ -372,7 +379,7 @@ html[data-bs-theme='dark'] .landing article > div:first-child {
   width: 96px;
   transform: translateX(-50%);
   border-radius: 999px;
-  background: #0a0c0e;
+  background: #041a14;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
@@ -382,7 +389,7 @@ html[data-bs-theme='dark'] .landing article > div:first-child {
   flex-direction: column;
   overflow: hidden;
   border-radius: 28px;
-  background: #171c21;
+  background: #0c4a3a;
   min-height: 560px;
   aspect-ratio: 9 / 19.2;
 }

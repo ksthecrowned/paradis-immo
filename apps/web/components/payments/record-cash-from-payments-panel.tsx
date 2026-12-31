@@ -228,7 +228,7 @@ export function RecordCashFromPaymentsPanel({
               className={[
                 'rounded-md px-3 py-1.5 border',
                 kind === 'rent'
-                  ? 'border-accent bg-accent/10 text-accent'
+                  ? 'border-accent-ink bg-accent/10 text-accent-ink'
                   : 'border-border text-muted',
               ].join(' ')}
               onClick={() => {
@@ -243,7 +243,7 @@ export function RecordCashFromPaymentsPanel({
               className={[
                 'rounded-md px-3 py-1.5 border',
                 kind === 'sale'
-                  ? 'border-accent bg-accent/10 text-accent'
+                  ? 'border-accent-ink bg-accent/10 text-accent-ink'
                   : 'border-border text-muted',
               ].join(' ')}
               onClick={() => {

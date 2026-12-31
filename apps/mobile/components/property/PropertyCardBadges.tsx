@@ -106,7 +106,7 @@ function CompactMeta({
           <Ionicons
             name="sparkles"
             size={10}
-            color={grayscale ? '#FEFEFE' : colors.primary}
+            color={grayscale ? '#FEFEFE' : colors.primaryInk}
           />
           {/* Label only when there is room (no status competing). */}
           {!status ? (
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     borderStyle: 'solid',
     borderTopWidth: 10,
     borderLeftWidth: 10,
-    borderTopColor: '#4338CA',
+    borderTopColor: '#C98A0B',
     borderLeftColor: 'transparent',
   },
   compactMeta: {
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   compactFeaturedText: {
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   compactStatusText: {
     color: colors.onPrimary,

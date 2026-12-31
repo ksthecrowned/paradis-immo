@@ -15,13 +15,13 @@ export function LandingEditorial(): React.JSX.Element {
           <div className="relative min-h-[300px] lg:min-h-[460px]">
             <Image
               src="/landing/welcome-bg.png"
-              alt="Intérieur résidentiel — Paradis Immobilier"
+              alt="Intérieur résidentiel — Paradis Immo"
               fill
               className="object-cover"
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
           </div>
-          <div className="flex flex-col justify-center bg-[#171c21] px-8 py-14 text-(--lp-on-navy) md:px-12 md:py-16">
+          <div className="flex flex-col lp-dark justify-center bg-(--lp-navy) px-8 py-14 text-(--lp-on-navy) md:px-12 md:py-16">
             <p className="lp-eyebrow">Patrimoine</p>
             <h2
               id="editorial-heading"

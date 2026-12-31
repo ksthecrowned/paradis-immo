@@ -13,7 +13,7 @@ import {
 } from '@/lib/me';
 import { resolveDashboardPath } from '@/lib/web-account';
 import { useSession } from 'next-auth/react';
-import Image from 'next/image';
+import { BrandGlyph } from '@/components/brand-glyph';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -64,29 +64,14 @@ export function CancelDeletionScreen(): React.JSX.Element {
 
   return (
     <main className="relative flex min-h-screen flex-col bg-background">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <div className="absolute -top-32 left-1/2 h-105 w-180 -translate-x-1/2 rounded-full bg-accent/15 blur-3xl" />
-        <div className="absolute bottom-0 right-0 h-70 w-70 translate-x-1/4 translate-y-1/4 rounded-full bg-accent/10 blur-3xl" />
-      </div>
-
       <header className="relative z-10 flex items-center justify-between px-4 py-5 sm:px-8">
         <Link
           href="/"
           className="inline-flex items-center gap-2.5 text-foreground"
         >
-          <Image
-            src="/landing/logo.png"
-            alt=""
-            width={36}
-            height={36}
-            className="size-9"
-            priority
-          />
-          <span className="text-lg font-semibold tracking-tight">
-            Paradis Immobilier
+          <BrandGlyph size={36} />
+          <span className="text-lg font-extrabold tracking-[-0.04em]">
+            Paradis Immo
           </span>
         </Link>
         <button

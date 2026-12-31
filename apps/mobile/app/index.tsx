@@ -34,7 +34,7 @@ export default function IndexScreen(): React.JSX.Element {
       <View style={[styles.boot, { paddingBottom: insets.bottom + 16 }]}>
         <View style={styles.logoContainer}>
           <Image
-            source={require('@/assets/logo-paradis-immo.png')}
+            source={require('@/assets/logo-paradis-immo-white.png')}
             style={styles.logo}
             resizeMode="contain"
           />
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.bg,
+    backgroundColor: colors.brand,
   },
   logoContainer: {
     flex: 1,

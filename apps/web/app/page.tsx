@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Fraunces, Manrope } from 'next/font/google';
 import {
   LandingApp,
   LandingEditorial,
@@ -12,30 +11,16 @@ import {
 } from '@/components/landing';
 import './landing.css';
 
-const display = Fraunces({
-  subsets: ['latin'],
-  variable: '--font-lp-display',
-  display: 'swap',
-  weight: ['400', '500', '600'],
-});
-
-const sans = Manrope({
-  subsets: ['latin'],
-  variable: '--font-lp-sans',
-  display: 'swap',
-  weight: ['400', '500', '600', '700'],
-});
-
 export const metadata: Metadata = {
-  title: 'Paradis Immobilier — Découvrir, louer, gérer',
+  title: 'Paradis Immo — Découvrir, louer, gérer',
   description:
     'Trouvez un bien au Congo. Visites et suivi dans l’application. Gérez votre patrimoine en ligne.',
   icons: {
     icon: '/landing/logo.png',
-    apple: '/landing/logo.png',
+    apple: '/brand/apple-icon.png',
   },
   openGraph: {
-    title: 'Paradis Immobilier',
+    title: 'Paradis Immo',
     description:
       'Location, vente et gestion immobilière — des biens disponibles, maintenant.',
     locale: 'fr_CG',
@@ -46,16 +31,14 @@ export const metadata: Metadata = {
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'RealEstateAgent',
-  name: 'Paradis Immobilier',
+  name: 'Paradis Immo',
   description: 'Location, vente et gestion immobilière au Congo.',
   areaServed: { '@type': 'Country', name: 'Congo' },
 };
 
 export default function HomePage(): React.JSX.Element {
   return (
-    <div
-      className={`landing min-h-screen antialiased ${display.variable} ${sans.variable}`}
-    >
+    <div className="landing min-h-screen antialiased">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

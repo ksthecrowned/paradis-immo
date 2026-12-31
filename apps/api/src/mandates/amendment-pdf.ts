@@ -1,4 +1,5 @@
 import PDFDocument from 'pdfkit';
+import { drawBrandHeader } from '../documents/brand-pdf';
 
 export interface AmendmentPdfInput {
   propertyTitle: string;
@@ -22,15 +23,7 @@ export function renderAmendmentPdf(input: AmendmentPdfInput): Promise<Buffer> {
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', (err) => reject(err));
 
-    doc.fontSize(20).font('Helvetica-Bold').text('Paradis Immo');
-    doc.moveDown(0.3);
-    doc
-      .fontSize(16)
-      .font('Helvetica-Bold')
-      .text('Avenant de bail — réduction de loyer');
-    doc.moveDown(1);
-
-    doc.fontSize(11).font('Helvetica');
+    drawBrandHeader(doc, 'Avenant de bail : réduction de loyer');
     doc.text(`Bien : ${input.propertyTitle}`);
     doc.text(
       `Loyer précédent : ${input.previousRent || '—'} ${input.currency}`,
@@ -43,7 +36,7 @@ export function renderAmendmentPdf(input: AmendmentPdfInput): Promise<Buffer> {
     doc.moveDown(2);
     doc
       .fontSize(9)
-      .fillColor('#666666')
+      .fillColor('#4B6259')
       .text(
         'Document généré automatiquement par Paradis Immo suite à l’approbation du propriétaire.',
         { align: 'left' },

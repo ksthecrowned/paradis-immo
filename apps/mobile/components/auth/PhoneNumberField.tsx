@@ -67,7 +67,7 @@ export function PhoneNumberField({
             onChange(formatNationalInput(text, countryCode))
           }
           placeholder={getNationalPlaceholder(countryCode)}
-          placeholderTextColor="#4B5563"
+          placeholderTextColor={colors.muted}
           keyboardType="phone-pad"
           textContentType="telephoneNumber"
           autoComplete="tel"
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     paddingRight: spacing.sm,
   },
   inputDisabled: {
-    color: "#4B5563",
+    color: colors.muted,
   },
   inputRowDisabled: {
     

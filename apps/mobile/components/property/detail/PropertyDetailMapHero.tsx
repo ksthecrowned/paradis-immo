@@ -57,8 +57,8 @@ export function PropertyDetailMapHero({
 
         <LinearGradient
           colors={[
-            'rgba(247, 247, 253, 0.25)',
-            'rgba(247, 247, 253, 0.25)',
+            'rgba(245, 249, 246, 0.25)',
+            'rgba(245, 249, 246, 0.25)',
             colors.bg,
           ]}
           locations={[0, 0.45, 1]}
@@ -101,7 +101,7 @@ export function PropertyDetailMapHero({
                     <Ionicons
                       name={meta.icon}
                       size={15}
-                      color={active ? colors.ink : colors.surface}
+                      color={active ? colors.ink : colors.onMedia}
                     />
                     <Text
                       style={[
@@ -126,7 +126,7 @@ export function PropertyDetailMapHero({
             {property.title}
           </Text>
           <View style={styles.locationRow}>
-            <Ionicons name="location" size={15} color={colors.primary} />
+            <Ionicons name="location" size={15} color={colors.primaryInk} />
             <Text style={styles.location} numberOfLines={1}>
               {property.location ?? 'Congo'}
             </Text>
@@ -166,7 +166,7 @@ export function PropertyDetailMapHero({
           <View style={styles.featureRow}>
             {amenities.map((item) => (
               <View key={item.label} style={styles.featureCard}>
-                <Ionicons name={item.icon} size={20} color={colors.primary} />
+                <Ionicons name={item.icon} size={20} color={colors.primaryInk} />
                 <Text style={styles.featureLabel}>{item.label}</Text>
               </View>
             ))}
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   mapViewChipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.surface,
+    color: colors.onMedia,
   },
   mapViewChipTextActive: {
     color: colors.ink,
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   price: {
     fontSize: 26,
     fontWeight: '800',
-    color: colors.primary,
+    color: colors.primaryInk,
     letterSpacing: -0.5,
   },
   title: {
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     color: colors.onPrimary,
   },
   indispoBadge: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.dangerSoft,
     paddingHorizontal: 16,
     paddingVertical: 7,
     borderRadius: radii.full,

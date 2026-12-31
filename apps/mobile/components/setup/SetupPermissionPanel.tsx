@@ -18,7 +18,7 @@ export function SetupPermissionPanel({
   return (
     <View style={styles.card}>
       <View style={styles.iconWrap}>
-        <Ionicons name={icon} size={28} color={colors.primary} />
+        <Ionicons name={icon} size={28} color={colors.primaryInk} />
       </View>
       <Text style={styles.heading}>{heading}</Text>
       <Text style={styles.body}>{body}</Text>

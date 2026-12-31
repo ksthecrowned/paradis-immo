@@ -35,7 +35,7 @@ export const DASH_ICONS = {
   sales: 'solar:tag-price-linear',
 } as const;
 
-/** Bold icons for KPI stat cards — on champagne accent tile. */
+/** Bold icons for KPI stat cards — on mango accent tile. */
 export const DASH_STAT_ICONS = {
   buildings: 'solar:buildings-2-bold',
   document: 'solar:document-text-bold',
@@ -48,7 +48,7 @@ export const DASH_STAT_ICONS = {
   bag: 'solar:bag-4-bold',
   chart: 'solar:pie-chart-2-bold',
   user: 'solar:user-bold',
-  bills: 'solar:bills-bold',
+  bills: 'solar:bill-list-bold',
   handshake: 'solar:hand-shake-bold',
   flag: 'solar:flag-bold',
   clock: 'solar:clock-circle-bold',
@@ -60,11 +60,11 @@ export const DASH_STAT_ICONS = {
 
 /** Chart / sparkline / KPI icon hex colors aligned with brand tokens. */
 export const DASH_CHART_COLORS = {
-  purple: '#d6b77c',
-  green: '#22c997',
-  amber: '#f5a623',
-  violet: '#8fa9b8',
-  blue: '#5b8def',
+  purple: '#ffb627',
+  green: '#2e9b6c',
+  amber: '#f58a3c',
+  violet: '#8cc9a8',
+  blue: '#4a90c2',
   rose: '#e05a5a',
   teal: '#2bb8a8',
   slate: '#6b7c8a',

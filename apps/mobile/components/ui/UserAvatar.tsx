@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   initials: {
-    color: colors.primary,
+    color: colors.primaryInk,
     fontWeight: '700',
   },
 });

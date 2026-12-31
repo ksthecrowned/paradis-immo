@@ -53,8 +53,8 @@ function StatsRow({
           {available}
         </p>
       </div>
-      <div className="rounded-md border border-accent/20 bg-accent/5 px-3 py-2">
-        <p className="text-[10px] font-medium uppercase tracking-wider text-accent">
+      <div className="rounded-md border border-accent-ink/20 bg-accent/5 px-3 py-2">
+        <p className="text-[10px] font-medium uppercase tracking-wider text-accent-ink">
           Réservés
         </p>
         <p className="mt-0.5 text-lg font-semibold text-foreground">
@@ -97,7 +97,7 @@ function PropertyCard({
         ) : (
           <span
             aria-hidden
-            className="flex size-14 shrink-0 items-center justify-center rounded-md bg-accent-muted text-accent"
+            className="flex size-14 shrink-0 items-center justify-center rounded-md bg-accent-muted text-accent-ink"
           >
             <Icon icon={propertyTypeIcon(property.type)} className="size-6" />
           </span>
@@ -105,7 +105,7 @@ function PropertyCard({
         <div className="min-w-0 flex-1">
           <Link
             href={ROUTES.owner.property(property.id)}
-            className="block truncate text-sm font-semibold text-foreground hover:text-accent"
+            className="block truncate text-sm font-semibold text-foreground hover:text-accent-ink"
           >
             {property.title}
           </Link>
@@ -228,7 +228,7 @@ export function OwnerVisitSlotsIndexPage(): React.JSX.Element {
       ) : rows.length === 0 ? (
         <div className="flex flex-col items-center gap-4 rounded-md border border-dashed border-border bg-card py-14 text-center">
           <Icon
-            icon="solar:calendar-minus-linear"
+            icon="solar:calendar-minimalistic-linear"
             className="size-12 text-muted"
           />
           <div>

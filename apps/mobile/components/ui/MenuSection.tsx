@@ -50,7 +50,7 @@ export function MenuSection({
                 <Ionicons
                   name={item.icon}
                   size={20}
-                  color={item.iconColor ?? colors.primary}
+                  color={item.iconColor ?? colors.primaryInk}
                 />
               </View>
               <Text

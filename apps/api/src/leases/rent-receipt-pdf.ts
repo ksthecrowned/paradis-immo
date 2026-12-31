@@ -1,4 +1,5 @@
 import PDFDocument from 'pdfkit';
+import { drawBrandHeader } from '../documents/brand-pdf';
 
 export interface RentReceiptPdfInput {
   number: string;
@@ -31,23 +32,14 @@ export function renderRentReceiptPdf(
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', (err) => reject(err));
 
-    doc.fontSize(22).font('Helvetica-Bold').text('Paradis Immo');
-    doc
-      .fontSize(14)
-      .font('Helvetica-Bold')
-      .fillColor('#111')
-      .text('Quittance de loyer');
-    doc.fontSize(10).font('Helvetica').fillColor('#666').text(input.agencyName);
-
-    doc.moveDown(1.5);
-    doc.fillColor('#000').fontSize(11);
+    drawBrandHeader(doc, 'Quittance de loyer', input.agencyName);
 
     drawRow(doc, 'Numéro', input.number);
     drawRow(doc, 'Date d’émission', formatDate(input.issuedAt));
     drawRow(
       doc,
       'Période',
-      `${formatDate(input.periodStart)} → ${formatDate(input.periodEnd)}`,
+      `${formatDate(input.periodStart)} au ${formatDate(input.periodEnd)}`,
     );
 
     doc.moveDown(1.5);
@@ -70,7 +62,7 @@ export function renderRentReceiptPdf(
     doc.moveDown(2);
     doc
       .fontSize(9)
-      .fillColor('#666')
+      .fillColor('#4B6259')
       .text(
         'La presente quittance atteste du bon paiement du loyer et des charges ci-dessus.',
         { align: 'left' },

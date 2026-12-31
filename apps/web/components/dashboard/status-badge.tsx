@@ -5,7 +5,7 @@ const TONE_STYLES = {
   warning: 'bg-warning/10 text-warning',
   danger: 'bg-danger/10 text-danger',
   neutral: 'bg-muted/10 text-muted',
-  accent: 'bg-accent/10 text-accent',
+  accent: 'bg-accent/10 text-accent-ink',
 } as const;
 
 const TONE_ICONS = {

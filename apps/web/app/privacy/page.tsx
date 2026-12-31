@@ -19,7 +19,7 @@ export default function PrivacyPage(): React.JSX.Element {
           <LandingLogo />
           <Link
             href="/"
-            className="text-[15px] font-semibold text-(--lp-primary) transition-colors hover:text-(--lp-primary-hover)"
+            className="text-[15px] font-semibold text-(--lp-primary-ink) transition-colors hover:text-(--lp-ink)"
           >
             Retour à l’accueil
           </Link>
@@ -27,7 +27,7 @@ export default function PrivacyPage(): React.JSX.Element {
       </header>
 
       <main className="landing-container py-12 md:py-16">
-        <p className="text-sm font-medium text-(--lp-primary)">
+        <p className="text-sm font-medium text-(--lp-primary-ink)">
           Mentions légales
         </p>
         <h1 className="mt-2 text-[32px] font-bold tracking-tight text-(--lp-ink) md:text-[44px]">
@@ -53,7 +53,7 @@ export default function PrivacyPage(): React.JSX.Element {
               Pour toute question relative à vos données :{' '}
               <a
                 href="mailto:privacy@paradis-immo.com"
-                className="font-medium text-(--lp-primary) hover:underline"
+                className="font-medium text-(--lp-primary-ink) hover:underline"
               >
                 privacy@paradis-immo.com
               </a>
@@ -180,7 +180,7 @@ export default function PrivacyPage(): React.JSX.Element {
               Pour exercer ces droits, contactez{' '}
               <a
                 href="mailto:privacy@paradis-immo.com"
-                className="font-medium text-(--lp-primary) hover:underline"
+                className="font-medium text-(--lp-primary-ink) hover:underline"
               >
                 privacy@paradis-immo.com
               </a>{' '}
@@ -191,7 +191,7 @@ export default function PrivacyPage(): React.JSX.Element {
               la page dédiée{' '}
               <Link
                 href="/account/delete"
-                className="font-medium text-(--lp-primary) hover:underline"
+                className="font-medium text-(--lp-primary-ink) hover:underline"
               >
                 Supprimer votre compte
               </Link>

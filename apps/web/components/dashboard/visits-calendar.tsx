@@ -122,10 +122,10 @@ function VisitsDayButton({
       type="button"
       className={[
         'relative flex size-10 items-center justify-center rounded-md text-sm transition-colors',
-        'hover:bg-card-hover focus:outline-none focus:ring-2 focus:ring-accent/40',
+        'hover:bg-card-hover focus:outline-none focus:ring-2 focus:ring-accent-ink/40',
         isOutside ? 'text-muted/40' : 'text-active',
-        isToday ? 'ring-1 ring-accent/40' : '',
-        isSelected ? 'bg-accent-muted! text-accent! font-semibold' : '',
+        isToday ? 'ring-1 ring-accent-ink/40' : '',
+        isSelected ? 'bg-accent-muted! text-accent-ink! font-semibold' : '',
         'disabled:pointer-events-none disabled:opacity-50',
       ].join(' ')}
     >
@@ -340,6 +340,7 @@ export function VisitsCalendar({
             }}
             locale={fr}
             showOutsideDays
+            hideNavigation
             weekStartsOn={1}
             classNames={{
               root: 'rdp-root w-full text-sm',
@@ -415,7 +416,7 @@ export function VisitsCalendar({
                   <div className="flex items-center gap-2 text-sm font-semibold text-active">
                     <Icon
                       icon="solar:clock-circle-linear"
-                      className="size-4 text-accent"
+                      className="size-4 text-accent-ink"
                     />
                     {TIME_LABEL.format(start)} → {TIME_LABEL.format(end)}
                   </div>

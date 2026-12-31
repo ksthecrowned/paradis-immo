@@ -71,7 +71,7 @@ export default function ProfileDocumentsScreen(): React.JSX.Element {
   if (!ready || loading) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -90,8 +90,8 @@ export default function ProfileDocumentsScreen(): React.JSX.Element {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => void onRefresh()}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
+            tintColor={colors.primaryInk}
+            colors={[colors.primaryInk]}
           />
         }
       >
@@ -131,7 +131,7 @@ export default function ProfileDocumentsScreen(): React.JSX.Element {
                   <Ionicons
                     name="document-outline"
                     size={20}
-                    color={colors.primary}
+                    color={colors.primaryInk}
                   />
                 </View>
                 <View style={styles.rowBody}>
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   errorRetry: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   empty: {
     paddingVertical: 40,

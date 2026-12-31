@@ -85,7 +85,7 @@ export default function MaintenanceListScreen(): React.JSX.Element {
   if (!ready || loading) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -177,7 +177,7 @@ export default function MaintenanceListScreen(): React.JSX.Element {
         )}
         ListFooterComponent={
           loadingMore ? (
-            <ActivityIndicator color={colors.primary} />
+            <ActivityIndicator color={colors.primaryInk} />
           ) : rows.length > 0 && rows.length < total ? (
             <Pressable
               style={styles.more}
@@ -234,6 +234,6 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   errorText: { color: colors.danger, fontSize: 13 },
-  retry: { color: colors.primary, fontWeight: '700' },
+  retry: { color: colors.primaryInk, fontWeight: '700' },
   more: { alignItems: 'center', padding: spacing.md },
 });

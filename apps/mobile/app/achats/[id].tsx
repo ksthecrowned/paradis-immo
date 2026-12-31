@@ -88,7 +88,7 @@ export default function AchatDetailScreen(): React.JSX.Element {
   if (!ready || loading) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: radii.md,
   },
-  payBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  payBtnText: { color: colors.onPrimary, fontWeight: '700', fontSize: 13 },
   missing: {
     color: colors.danger,
     fontSize: 15,
@@ -242,5 +242,5 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   backLink: { padding: spacing.sm },
-  backLinkText: { color: colors.primary, fontWeight: '600' },
+  backLinkText: { color: colors.primaryInk, fontWeight: '600' },
 });

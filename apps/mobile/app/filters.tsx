@@ -472,7 +472,7 @@ export default function FiltersScreen(): React.JSX.Element {
                   <Ionicons
                     name={quartiersExpanded ? 'chevron-up' : 'chevron-down'}
                     size={16}
-                    color={colors.primary}
+                    color={colors.primaryInk}
                   />
                 </Pressable>
               ) : null}
@@ -531,7 +531,7 @@ export default function FiltersScreen(): React.JSX.Element {
           <Ionicons
             name={advancedOpen ? 'chevron-up' : 'chevron-down'}
             size={18}
-            color={colors.primary}
+            color={colors.primaryInk}
           />
         </Pressable>
 
@@ -664,7 +664,7 @@ const styles = StyleSheet.create({
   reset: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
     minWidth: 54,
     textAlign: 'right',
   },
@@ -717,7 +717,7 @@ const styles = StyleSheet.create({
   showMoreText: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   chip: {
     flexDirection: 'row',
@@ -758,7 +758,7 @@ const styles = StyleSheet.create({
   advancedToggleText: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   advancedBadge: {
     minWidth: 20,
@@ -772,7 +772,7 @@ const styles = StyleSheet.create({
   advancedBadgeText: {
     fontSize: 11,
     fontWeight: '800',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   footer: {
     position: 'absolute',

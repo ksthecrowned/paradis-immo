@@ -43,7 +43,7 @@ export function PropertyTimeline({
               <Ionicons
                 name={KIND_ICON[event.kind]}
                 size={18}
-                color={colors.primary}
+                color={colors.primaryInk}
               />
             </View>
             <View style={styles.body}>
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   date: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.primary,
+    color: colors.primaryInk,
   },
   meta: {
     fontSize: 12,

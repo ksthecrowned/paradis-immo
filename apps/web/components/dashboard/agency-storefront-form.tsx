@@ -215,7 +215,7 @@ export function AgencyStorefrontForm({
   };
 
   const inputClass =
-    'mt-1 block w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-active outline-none focus:border-primary focus:ring-2 focus:ring-primary/20';
+    'mt-1 block w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-active outline-none focus:border-accent-ink focus:ring-2 focus:ring-accent-ink/20';
   const labelClass = 'block text-sm font-medium text-heading';
 
   return (
@@ -385,7 +385,7 @@ export function AgencyStorefrontForm({
             <button
               type="submit"
               disabled={saving || loading || !organizationId}
-              className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving ? 'Enregistrement…' : submitLabel}
             </button>

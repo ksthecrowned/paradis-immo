@@ -146,7 +146,7 @@ export default function MaintenanceDetailScreen(): React.JSX.Element {
   if (!ready || loading) {
     return (
       <View style={[styles.screen, styles.centered]}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryInk} />
       </View>
     );
   }
@@ -393,5 +393,5 @@ const styles = StyleSheet.create({
   },
   disabled: { opacity: 0.5 },
   errorText: { color: colors.danger, textAlign: 'center' },
-  link: { color: colors.primary, fontWeight: '700' },
+  link: { color: colors.primaryInk, fontWeight: '700' },
 });

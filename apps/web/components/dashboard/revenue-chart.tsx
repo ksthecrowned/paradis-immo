@@ -53,8 +53,8 @@ function ChartRangeToggle({
 
 function chartPalette(theme: ThemeMode): { muted: string; border: string } {
   return theme === 'light'
-    ? { muted: '#8391a2', border: '#e7e9ef' }
-    : { muted: '#afb9cf', border: '#272f37' };
+    ? { muted: '#4b6259', border: '#dce8e0' }
+    : { muted: '#a3bdb2', border: '#1c4f41' };
 }
 
 function buildComboOptions(

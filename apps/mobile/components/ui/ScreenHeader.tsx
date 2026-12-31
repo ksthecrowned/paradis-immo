@@ -38,7 +38,7 @@ export function ScreenHeader({
     trailing ??
     (icon ? (
       <View style={styles.iconBadge}>
-        <Ionicons name={icon} size={20} color={colors.primary} />
+        <Ionicons name={icon} size={20} color={colors.primaryInk} />
       </View>
     ) : (
       <View style={styles.spacer} />

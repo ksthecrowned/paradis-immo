@@ -44,7 +44,7 @@ export default function RegisterPage(): React.JSX.Element {
               Si l&apos;adresse est valide, un lien a été envoyé à{' '}
               <strong className="text-foreground">{email}</strong>.
             </p>
-            <Link href="/login" className="font-semibold text-accent hover:underline">
+            <Link href="/login" className="font-semibold text-accent-ink hover:underline">
               Retour à la connexion
             </Link>
           </div>
@@ -74,7 +74,7 @@ export default function RegisterPage(): React.JSX.Element {
 
         <p className="mt-6 text-center text-sm text-muted">
           Déjà un compte ?{' '}
-          <Link href="/login" className="font-semibold text-accent hover:underline">
+          <Link href="/login" className="font-semibold text-accent-ink hover:underline">
             Se connecter
           </Link>
         </p>

@@ -83,7 +83,7 @@ export function MaintenanceTicketDetail({
         <ApiErrorBanner message={error ?? 'Ticket introuvable.'} />
         <Link
           href={paths.list}
-          className="inline-flex items-center gap-1 text-base text-accent hover:underline"
+          className="inline-flex items-center gap-1 text-base text-accent-ink hover:underline"
         >
           <Icon icon="mdi:arrow-left" className="h-4 w-4" />
           Retour à la maintenance
@@ -156,7 +156,7 @@ export function MaintenanceTicketDetail({
               value={
                 <Link
                   href={paths.property(ticket.propertyId)}
-                  className="font-mono text-accent hover:underline"
+                  className="font-mono text-accent-ink hover:underline"
                 >
                   {ticket.propertyId}
                 </Link>

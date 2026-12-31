@@ -235,12 +235,12 @@ const styles = StyleSheet.create({
   btnText: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.surface,
+    color: colors.onPrimary,
   },
   btnTextCancel: {
     color: colors.ink,
   },
   btnTextDestructive: {
-    color: colors.surface,
+    color: colors.onMedia,
   },
 });

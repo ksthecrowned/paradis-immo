@@ -79,7 +79,7 @@ export function TipBox({ tips }: { tips: FormSidebarTip[] }): React.JSX.Element 
         <li key={idx} className="flex gap-3">
           <Icon
             icon={t.icon ?? 'mdi:lightbulb-on-outline'}
-            className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent"
+            className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent-ink"
           />
           <div className="min-w-0">
             <p className="text-sm font-medium text-muted">{t.title}</p>
@@ -115,7 +115,7 @@ export function ActionList({
         return 'border-transparent text-muted hover:bg-card-hover hover:text-active';
       case 'primary':
       default:
-        return 'border-accent bg-accent text-on-accent hover:bg-accent-light';
+        return 'border-accent-ink bg-accent text-on-accent hover:bg-accent-light';
     }
   };
   return (
@@ -154,7 +154,7 @@ export type StatusBadgeTone =
 
 const TONE: Record<StatusBadgeTone, string> = {
   neutral: 'border-border bg-card-hover text-muted',
-  accent: 'border-accent/30 bg-accent/15 text-accent',
+  accent: 'border-accent-ink/30 bg-accent/15 text-accent-ink',
   success: 'border-success/30 bg-success/15 text-success',
   warning: 'border-warning/30 bg-warning/15 text-warning',
   danger: 'border-danger/30 bg-danger/15 text-danger',

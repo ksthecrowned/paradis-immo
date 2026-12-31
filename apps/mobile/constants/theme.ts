@@ -1,53 +1,70 @@
-/**
- * Paradis Immo mobile tokens.
- * Brand palette aligned with web (`apps/web/app/globals.css` / `landing.css`).
- * Charbon #171C21 · Champagne #D6B77C · Ivoire #F1E6D0 · Bleu-gris #8FA9B8
- * Active scheme comes from bootstrap (`global.__PARADIS_THEME__`) set before
- * expo-router loads, so StyleSheets pick the right palette.
- */
-export const lightColors = {
-  /** Champagne sable — signature */
-  primary: '#D6B77C',
-  primaryHover: '#C4A56A',
-  primarySoft: '#EFE4CF',
-  primaryMuted: '#F5EDD9',
-  navy: '#FFFFFF',
-  /** Charbon profond */
-  ink: '#171C21',
-  /** Bleu-gris désaturé */
-  muted: '#8FA9B8',
-  border: '#E5D9C4',
-  surface: '#FFFFFF',
-  /** Ivoire chaud */
-  bg: '#F1E6D0',
-  search: '#FFFFFF',
-  onPrimary: '#171C21',
-  danger: '#DC2626',
-  success: '#16A34A',
-  warning: '#F5A623',
-  warningSoft: '#FEF3C7',
-} as const;
-
-/** Dark Premium — charbon + champagne + ivoire */
-export const darkColors = {
-  primary: '#D6B77C',
-  primaryHover: '#C4A56A',
-  primarySoft: 'rgba(214, 183, 124, 0.22)',
-  primaryMuted: 'rgba(214, 183, 124, 0.15)',
-  navy: '#1D2329',
-  ink: '#F1E6D0',
-  muted: '#8FA9B8',
-  border: '#272F37',
-  surface: '#242B33',
-  bg: '#171C21',
-  search: '#232A31',
-  onPrimary: '#171C21',
-  danger: '#EF4444',
-  success: '#22C997',
-  warning: '#F5A623',
-  warningSoft: 'rgba(245, 166, 35, 0.18)',
-} as const;
-
+/**
+ * Paradis Immo mobile tokens — charte « Claustra » (docs/brand/charte.md).
+ * Alignés sur le web (`apps/web/app/globals.css` / `landing.css`).
+ * Palmeraie #0C4A3A · Mangue #FFB627 · Feuille #1F7A55 · Embrun #EDF5EF
+ *
+ * `primary` (mangue) est une couleur de FOND, avec `onPrimary` par-dessus.
+ * Pour un texte, une icône ou un contour, utiliser `primaryInk`.
+ *
+ * Active scheme comes from bootstrap (`global.__PARADIS_THEME__`) set before
+ * expo-router loads, so StyleSheets pick the right palette.
+ */
+export const lightColors = {
+  /** Mangue — boutons, badges, sélection */
+  primary: '#FFB627',
+  primaryHover: '#F2A512',
+  primarySoft: '#FFE9BC',
+  primaryMuted: '#EDF5EF',
+  /** Texte, icônes et contours d'accent */
+  primaryInk: '#0C4A3A',
+  navy: '#FFFFFF',
+  ink: '#12332A',
+  muted: '#4B6259',
+  border: '#DCE8E0',
+  surface: '#FFFFFF',
+  bg: '#F5F9F6',
+  search: '#FFFFFF',
+  onPrimary: '#0C4A3A',
+  /** Texte posé sur une photo, un voile sombre ou une couleur pleine */
+  onMedia: '#FFFFFF',
+  /** Fond de marque (démarrage), identique dans les deux thèmes */
+  brand: '#0C4A3A',
+  /** Pastille d'agence sans couleur propre */
+  brandLeaf: '#1F7A55',
+  danger: '#C62F2F',
+  success: '#1F7A55',
+  warning: '#B45309',
+  warningSoft: '#FFEFC9',
+  dangerSoft: '#FEE2E2',
+  successSoft: '#DCF1E6',
+} as const;
+
+/** Sombre — palmeraie profonde, mangue, embrun */
+export const darkColors = {
+  primary: '#FFB627',
+  primaryHover: '#FFC85C',
+  primarySoft: 'rgba(255, 182, 39, 0.22)',
+  primaryMuted: 'rgba(255, 182, 39, 0.14)',
+  primaryInk: '#FFB627',
+  navy: '#0B3128',
+  ink: '#EDF5EF',
+  muted: '#A3BDB2',
+  border: '#1C4F41',
+  surface: '#103C31',
+  bg: '#08271F',
+  search: '#0F382E',
+  onPrimary: '#0C4A3A',
+  onMedia: '#FFFFFF',
+  brand: '#0C4A3A',
+  brandLeaf: '#1F7A55',
+  danger: '#FF6B62',
+  success: '#34C98A',
+  warning: '#FF9A4D',
+  warningSoft: 'rgba(255, 154, 77, 0.18)',
+  dangerSoft: '#3A2A26',
+  successSoft: '#14493A',
+} as const;
+
 export type ThemeColors = {
   -readonly [K in keyof typeof darkColors]: string;
 };

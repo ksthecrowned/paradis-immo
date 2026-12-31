@@ -15,7 +15,7 @@
         }
       },
       "adaptiveIcon": {
-        "backgroundColor": "#171C21",
+        "backgroundColor": "#0C4A3A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -51,8 +51,8 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/logo-paradis-immo.png",
-          "color": "#D6B77C",
+          "icon": "./assets/notification-icon.png",
+          "color": "#0C4A3A",
           "defaultChannel": "default"
         }
       ],
@@ -63,9 +63,8 @@
         {
           "image": "./assets/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#F1E6D0",
-          "width": 250,
-          "height": 250
+          "backgroundColor": "#0C4A3A",
+          "imageWidth": 250
         }
       ],
       [
