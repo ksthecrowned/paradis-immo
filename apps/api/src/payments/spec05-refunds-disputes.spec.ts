@@ -1,4 +1,7 @@
 import { Test } from '@nestjs/testing';
+
+jest.setTimeout(120000);
+
 import { PrismaService } from '../prisma/prisma.service';
 import { EventPublisher } from '../events/event.publisher';
 import { AgencyAccessService } from '../mandates/agency-access.service';

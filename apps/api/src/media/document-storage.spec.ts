@@ -72,6 +72,7 @@ describe('Private tenant and lease documents', () => {
         findUnique: jest.fn(async () => ({
           tenantId,
           propertyId: 'property-1',
+          coTenants: [],
         })),
       },
       leaseDocument: {

@@ -7,6 +7,7 @@ import { AuthService } from '../auth/auth.service';
 import { EmailService } from '../auth/email.service';
 import { InfobipOtpService } from '../auth/infobip-otp.service';
 import { MagicLinkStore } from '../auth/magic-link.store';
+import { AgencyAccessService } from '../mandates/agency-access.service';
 import { UsersService } from './users.service';
 
 describe('UsersService', () => {
@@ -26,6 +27,7 @@ describe('UsersService', () => {
         EmailService,
         PrismaService,
         InfobipOtpService,
+        AgencyAccessService,
         UsersService,
         {
           provide: JwtService,

@@ -392,8 +392,8 @@ describe('BookingsService — short-term', () => {
   });
 
   it('cancels a booking and removes its AvailabilityBlock', async () => {
-    const start = new Date('2026-11-01T00:00:00Z');
-    const end = new Date('2026-11-04T00:00:00Z');
+    const start = new Date(Date.now() + 22 * 24 * 60 * 60 * 1000);
+    const end = new Date(Date.now() + 25 * 24 * 60 * 60 * 1000);
 
     const booking = await bookings.createBooking(tenantUserId, {
       propertyId: shortPropertyId,

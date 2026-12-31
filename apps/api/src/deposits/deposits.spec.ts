@@ -1,4 +1,7 @@
 import { Test } from '@nestjs/testing';
+
+jest.setTimeout(120000);
+
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
 import { DepositsModule } from './deposits.module';

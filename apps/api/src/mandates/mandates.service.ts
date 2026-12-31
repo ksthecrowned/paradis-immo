@@ -104,7 +104,7 @@ export class MandatesService {
 
   /**
    * Owner proposes a mandate to an agency org (spec 03 — US 1). The mandate
-   * starts PROPOSED and grants the agency **no access** until `accept`.
+   * starts PROPOSED; ADR-0001 grants the agency provisional access immediately.
    */
   async createMandate(
     userId: string,

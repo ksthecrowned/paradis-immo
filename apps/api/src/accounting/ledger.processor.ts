@@ -203,25 +203,34 @@ export class LedgerProcessor {
           select: { id: true },
         });
         if (!existingIncome) {
-          await tx.ledgerEntry.create({
-            data: {
-              propertyId: group.propertyId,
-              mandateId: mandate?.id ?? null,
-              ownerOrgId: group.organizationId,
-              agencyOrgId: mandate?.organizationId ?? null,
-              type: group.incomeType,
-              amount: group.amount,
-              currency: payment.currency,
-              sourceType: 'PAYMENT',
-              sourceId: paymentId,
-              label:
-                group.incomeType === 'DEPOSIT_IN'
-                  ? `Caution encaissée — ${group.title}`
-                  : `Loyer encaissé — ${group.title}`,
-              occurredAt,
-            },
-          });
-          written += 1;
+          const created = await tx.ledgerEntry
+            .create({
+              data: {
+                propertyId: group.propertyId,
+                mandateId: mandate?.id ?? null,
+                ownerOrgId: group.organizationId,
+                agencyOrgId: mandate?.organizationId ?? null,
+                type: group.incomeType,
+                amount: group.amount,
+                currency: payment.currency,
+                sourceType: 'PAYMENT',
+                sourceId: paymentId,
+                label:
+                  group.incomeType === 'DEPOSIT_IN'
+                    ? `Caution encaissée — ${group.title}`
+                    : `Loyer encaissé — ${group.title}`,
+                occurredAt,
+              },
+            })
+            .catch((e: unknown) => {
+              if (
+                e instanceof Prisma.PrismaClientKnownRequestError &&
+                e.code === 'P2002'
+              )
+                return null;
+              throw e;
+            });
+          if (created) written += 1;
         }
 
         if (group.incomeType === 'RENT_IN' && mandate?.managementFeeRate) {
@@ -233,22 +242,31 @@ export class LedgerProcessor {
               select: { id: true },
             });
             if (!existingFee) {
-              await tx.ledgerEntry.create({
-                data: {
-                  propertyId: group.propertyId,
-                  mandateId: mandate.id,
-                  ownerOrgId: group.organizationId,
-                  agencyOrgId: mandate.organizationId,
-                  type: 'FEE',
-                  amount: fee.neg(),
-                  currency: payment.currency,
-                  sourceType: 'PAYMENT',
-                  sourceId: paymentId,
-                  label: `Honoraires de gestion (${rate.mul(100).toNumber()} %)`,
-                  occurredAt,
-                },
-              });
-              written += 1;
+              const createdFee = await tx.ledgerEntry
+                .create({
+                  data: {
+                    propertyId: group.propertyId,
+                    mandateId: mandate.id,
+                    ownerOrgId: group.organizationId,
+                    agencyOrgId: mandate.organizationId,
+                    type: 'FEE',
+                    amount: fee.neg(),
+                    currency: payment.currency,
+                    sourceType: 'PAYMENT',
+                    sourceId: paymentId,
+                    label: `Honoraires de gestion (${rate.mul(100).toNumber()} %)`,
+                    occurredAt,
+                  },
+                })
+                .catch((e: unknown) => {
+                  if (
+                    e instanceof Prisma.PrismaClientKnownRequestError &&
+                    e.code === 'P2002'
+                  )
+                    return null;
+                  throw e;
+                });
+              if (createdFee) written += 1;
             }
           }
         }

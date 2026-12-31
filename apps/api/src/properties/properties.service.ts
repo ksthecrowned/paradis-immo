@@ -273,20 +273,20 @@ export class PropertiesService {
     });
 
     if (onBehalf) {
-      // ADR-0001: agency-initiated mandate starts PROPOSED with provisional access.
-      // External (no account) → paper document review PENDING.
+      // ADR-0001: external (no account) → PROPOSED + PENDING for paper doc review.
+      // Owner has account → ACTIVE immediately (agent acts with owner's delegation).
       const isExternal = !onBehalf.ownerId;
       const mandate = await this.prisma.mandate.create({
         data: {
           propertyId: created.id,
           organizationId: onBehalf.agencyOrganizationId,
-          status: MandateStatus.PROPOSED,
+          status: isExternal ? MandateStatus.PROPOSED : MandateStatus.ACTIVE,
           initiator: MandateInitiator.AGENCY,
           assignedAgentId: onBehalf.assignedAgentId,
           proposedById: userId,
-          documentReviewStatus: isExternal
-            ? MandateDocumentReviewStatus.PENDING
-            : MandateDocumentReviewStatus.NOT_APPLICABLE,
+          ...(isExternal
+            ? { documentReviewStatus: MandateDocumentReviewStatus.PENDING }
+            : {}),
         },
       });
       await this.events.emit(DOMAIN_EVENTS.MANDATE_PROPOSED, {

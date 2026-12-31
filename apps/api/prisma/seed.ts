@@ -5,6 +5,7 @@ import {
   ListingStatus,
   MediaType,
   MandateStatus,
+  MemberStatus,
   OrgMemberRole,
   OrganizationType,
   PaymentMethod,
@@ -157,7 +158,7 @@ async function upsertOrgMember(
   await prisma.organizationMember.upsert({
     where: { userId_organizationId: { userId, organizationId } },
     create: { userId, organizationId, role },
-    update: { role },
+    update: { role, status: MemberStatus.ACTIVE },
   });
 }
 

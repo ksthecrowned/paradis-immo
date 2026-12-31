@@ -188,9 +188,9 @@ describe('Mandate delegation + owner approval', () => {
     expect(m.organizationId).toBe(agentOrgId);
     expect(m.managementFeeRate).toBe('0.08');
 
-    // Spec 03 acceptance: no access for the agency before `accept`.
+    // ADR-0001: PROPOSED + NOT_APPLICABLE grants provisional access immediately.
     expect(await access.canOperateOnProperty(agentUserId, propertyId)).toBe(
-      false,
+      true,
     );
 
     // Initial version snapshot recorded.

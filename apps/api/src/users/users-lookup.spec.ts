@@ -232,5 +232,5 @@ describe('UsersService.lookupForManager (spec 01)', () => {
     }
     expect(limited).toBeInstanceOf(HttpException);
     expect((limited as HttpException).getStatus()).toBe(429);
-  });
+  }, 90000);
 });

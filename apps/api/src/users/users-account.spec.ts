@@ -5,6 +5,7 @@ import { EmailService } from '../auth/email.service';
 import { InfobipOtpService } from '../auth/infobip-otp.service';
 import { MagicLinkStore } from '../auth/magic-link.store';
 import { OtpStore } from '../auth/otp.store';
+import { AgencyAccessService } from '../mandates/agency-access.service';
 import { UsersService } from './users.service';
 
 describe('UsersService account security (spec 01 — P1/P2)', () => {
@@ -30,6 +31,7 @@ describe('UsersService account security (spec 01 — P1/P2)', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         UsersService,
+        AgencyAccessService,
         PrismaService,
         OtpStore,
         MagicLinkStore,
