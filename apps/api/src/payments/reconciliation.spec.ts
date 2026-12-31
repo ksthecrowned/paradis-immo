@@ -1,5 +1,6 @@
 import { Test } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service';
+import { AuditLogService } from '../common/audit-log.service';
 import { R2Service } from '../media/r2.service';
 import { ReconciliationService } from './reconciliation.service';
 
@@ -37,6 +38,7 @@ describe('ReconciliationService — spec 05 P2 (rapprochement)', () => {
       providers: [
         ReconciliationService,
         PrismaService,
+        AuditLogService,
         { provide: R2Service, useValue: { uploadPrivateFile: uploadMock } },
       ],
     }).compile();
@@ -198,6 +200,29 @@ describe('ReconciliationService — spec 05 P2 (rapprochement)', () => {
     expect(fetched.id).toBe(run.id);
     expect(fetched.lines).toHaveLength(3);
     expect(fetched.lines.every((l) => l.resolved === false)).toBe(true);
+  });
+
+  it('lit un export français et ne mélange pas les opérateurs', async () => {
+    const run = await reconciliation.importRun(
+      {
+        provider: 'MOMO',
+        csv: `Référence;montant;date\n"${refs.ghost}";"99 900,00";01/10/2026`,
+        periodStart: new Date(Date.now() - 3600_000),
+        periodEnd: new Date(),
+      },
+      userId,
+    );
+    // Les paiements Airtel de la période ne manquent pas au relevé MTN.
+    const ours = [pMatchId, pDbOnlyId, pMismatchId];
+    expect(run.lines.some((l) => ours.includes(l.paymentId ?? ''))).toBe(false);
+    const ghost = run.lines.find((l) => l.providerRef === refs.ghost)!;
+    expect(ghost.amountProvider).toBe('99900');
+
+    await reconciliation.resolveLine(ghost.id, true, userId);
+    const listed = (await reconciliation.listRuns()).find(
+      (r) => r.id === run.id,
+    )!;
+    expect(listed.open).toBe(run.lines.length - 1);
   });
 
   it('404 sur un run inexistant et période invalide', async () => {

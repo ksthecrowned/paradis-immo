@@ -1,6 +1,14 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { Type } from 'class-transformer';
-import { IsDate, IsEnum, IsString } from 'class-validator';
+import { IsBoolean, IsDate, IsEnum, IsString } from 'class-validator';
 import { PaymentProvider } from '@prisma/client';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AppAuthGuard } from '../common/guards/auth.guard';
@@ -32,6 +40,11 @@ class ImportReconciliationDto {
   periodEnd!: Date;
 }
 
+class ResolveLineDto {
+  @IsBoolean()
+  resolved!: boolean;
+}
+
 @ApiTags('Admin')
 @ApiBearerAuth()
 @Controller('admin/reconciliation')
@@ -48,6 +61,24 @@ export class ReconciliationController {
     @Body() dto: ImportReconciliationDto,
   ) {
     return this.reconciliation.importRun(dto, current.userId);
+  }
+
+  @Get()
+  @AdminPermission('finance.read')
+  @ApiOperation({ summary: 'Relevés importés' })
+  list() {
+    return this.reconciliation.listRuns();
+  }
+
+  @Patch('lines/:id')
+  @AdminPermission('finance.reconcile')
+  @ApiOperation({ summary: 'Marquer un écart comme réglé' })
+  resolveLine(
+    @CurrentUser() current: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() dto: ResolveLineDto,
+  ) {
+    return this.reconciliation.resolveLine(id, dto.resolved, current.userId);
   }
 
   @Get(':id')

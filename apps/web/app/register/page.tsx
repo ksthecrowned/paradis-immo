@@ -3,7 +3,7 @@
 import { AuthShell } from '@/components/auth-shell';
 import { registerWeb } from '@/lib/auth';
 import Link from 'next/link';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 
 const inputClass =
   'block w-full rounded-lg border border-input-border bg-card px-3.5 py-3 text-sm text-active placeholder:text-placeholder focus:border-input-focus-border focus:ring-input-focus-border';
@@ -16,6 +16,12 @@ export default function RegisterPage(): React.JSX.Element {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Adresse d'une invitation, déjà connue.
+  useEffect(() => {
+    const invited = new URLSearchParams(window.location.search).get('email');
+    if (invited) void Promise.resolve().then(() => setEmail(invited));
+  }, []);
 
   async function onSubmit(e: FormEvent): Promise<void> {
     e.preventDefault();

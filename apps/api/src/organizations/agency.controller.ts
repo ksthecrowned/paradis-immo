@@ -202,6 +202,28 @@ export class AgencyController {
     return this.agency.uploadLogo(me.userId, orgId, file!);
   }
 
+  @Get(':orgId/service-areas')
+  @UseGuards(AppAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Quartiers couverts (membre) — spec 02' })
+  listServiceAreas(
+    @CurrentUser() me: AuthenticatedUser,
+    @Param('orgId') orgId: string,
+  ) {
+    return this.agency.getServiceAreas(me.userId, orgId);
+  }
+
+  @Get(':orgId/reviews/all')
+  @UseGuards(AppAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Avis de l’agence, tous statuts (gérant)' })
+  listOwnReviews(
+    @CurrentUser() me: AuthenticatedUser,
+    @Param('orgId') orgId: string,
+  ) {
+    return this.agency.listOwnReviews(me.userId, orgId);
+  }
+
   @Put(':orgId/service-areas')
   @UseGuards(AppAuthGuard, OrgContextGuard)
   @OrganizationContext({ roles: [OrgMemberRole.OWNER, OrgMemberRole.ADMIN] })

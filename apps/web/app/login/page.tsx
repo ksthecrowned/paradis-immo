@@ -5,6 +5,7 @@ import { DashIcon } from '@/components/dash-icon';
 import { useTheme } from '@/components/theme-provider';
 import { loginWithPassword } from '@/lib/auth';
 import { DASH_ICONS } from '@/lib/dash-icons';
+import { safeReturnPath } from '@/lib/return-path';
 import { signIn, signOut, useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -25,6 +26,7 @@ const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === 'true';
 function LoginForm(): React.JSX.Element {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const next = safeReturnPath(searchParams.get('callbackUrl'));
   const { data: session, status } = useSession();
   const { theme, toggleTheme } = useTheme();
   const [email, setEmail] = useState('');
@@ -41,8 +43,8 @@ function LoginForm(): React.JSX.Element {
       void signOut({ redirect: false });
       return;
     }
-    router.replace('/auth/continue');
-  }, [status, session, router]);
+    router.replace(next);
+  }, [status, session, router, next]);
 
   useEffect(() => {
     const code = searchParams.get('error');
@@ -72,10 +74,8 @@ function LoginForm(): React.JSX.Element {
         setError(result.error);
         return;
       }
-      const { getSession } = await import('next-auth/react');
-      const next = await getSession();
       router.refresh();
-      router.replace('/auth/continue');
+      router.replace(next);
     } catch {
       setError('Connexion impossible');
     } finally {
@@ -111,7 +111,7 @@ function LoginForm(): React.JSX.Element {
                   disabled={busy}
                   className={btnSecondaryClass}
                   onClick={() =>
-                    void signIn('google', { callbackUrl: '/auth/continue' })
+                    void signIn('google', { callbackUrl: next })
                   }
                 >
                   <Image

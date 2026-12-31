@@ -14,7 +14,8 @@ export class PayoutCronProcessor {
 
   constructor(private readonly payouts: PayoutsService) {}
 
-  @Cron('30 6 10 * * *', { timeZone: 'Africa/Brazzaville' })
+  // 6 champs : seconde, minute, heure, jour du mois.
+  @Cron('0 30 6 10 * *', { timeZone: 'Africa/Brazzaville' })
   async handleCron(): Promise<void> {
     const result = await this.runMonthly();
     if (result.created > 0) {

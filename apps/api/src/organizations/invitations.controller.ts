@@ -8,7 +8,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { IsString, MaxLength, MinLength } from 'class-validator';
+import { IsIn, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  AdminPermission,
+  AdminPermissionGuard,
+} from '../admin/admin-permission.guard';
+import { Roles } from '../common/decorators/roles.decorator';
+import { RolesGuard } from '../common/guards/roles.guard';
 import { AppAuthGuard } from '../common/guards/auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/decorators/current-user.decorator';
@@ -82,6 +88,39 @@ export class ReviewsController {
     @Param('reviewId') reviewId: string,
   ) {
     return this.agency.flagReview(me.userId, reviewId);
+  }
+}
+
+class ModerateReviewDto {
+  @IsIn(['PUBLISHED', 'HIDDEN'])
+  status!: 'PUBLISHED' | 'HIDDEN';
+}
+
+@ApiTags('Admin')
+@ApiBearerAuth()
+@Controller('admin/reviews')
+@UseGuards(AppAuthGuard, RolesGuard, AdminPermissionGuard)
+@Roles('PLATFORM_ADMIN')
+export class AdminReviewsController {
+  constructor(private readonly agency: AgencyService) {}
+
+  @Get()
+  @AdminPermission('moderation')
+  @ApiOperation({ summary: 'Avis à modérer' })
+  list() {
+    return this.agency.listReviewsToModerate();
+  }
+
+  @Post(':id/moderate')
+  @HttpCode(200)
+  @AdminPermission('moderation')
+  @ApiOperation({ summary: 'Publier ou masquer un avis' })
+  moderate(
+    @CurrentUser() me: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() dto: ModerateReviewDto,
+  ) {
+    return this.agency.moderateReview(me.userId, id, dto.status);
   }
 }
 

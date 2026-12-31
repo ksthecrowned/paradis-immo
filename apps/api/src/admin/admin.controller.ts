@@ -397,10 +397,11 @@ export class AdminController {
     return { statusCode: 200, data: { id, status: 'ACTIVE' } };
   }
 
+  // Chaque administrateur gère son propre second facteur, quel que soit son
+  // rôle : sans lui, un profil FINANCE n'atteint aucune route finance.
   // Spec 15 B2 — TOTP setup/verify chain ; setup = provision (generate secret,
   // return base32), verify = confirm avec un code => active l'admin + log audit.
   @Get('security/totp')
-  @AdminPermission('admins.manage')
   @ApiOperation({ summary: 'Current TOTP status of the admin user' })
   async getTotpState(@CurrentUser() current: AuthenticatedUser) {
     const profile = await this.prisma.adminProfile.findUnique({
@@ -424,7 +425,6 @@ export class AdminController {
 
   @Post('security/totp/setup')
   @HttpCode(201)
-  @AdminPermission('admins.manage')
   @ApiOperation({
     summary: 'Provision a TOTP secret for the admin (returns base32 secret)',
   })
@@ -480,7 +480,6 @@ export class AdminController {
 
   @Patch('security/totp/setup')
   @HttpCode(200)
-  @AdminPermission('admins.manage')
   @ApiOperation({
     summary: 'Activate TOTP after verifying the first code (setup → verify)',
   })
@@ -538,7 +537,6 @@ export class AdminController {
 
   @Post('security/totp/verify')
   @HttpCode(200)
-  @AdminPermission('admins.manage')
   @ApiOperation({
     summary:
       'Verify a TOTP code for the admin (used before sensitive finance actions in tests)',

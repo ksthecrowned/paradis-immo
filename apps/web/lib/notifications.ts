@@ -253,8 +253,8 @@ const TEXTS: Record<string, readonly [title: string, body: string]> = {
   MESSAGE_RECEIVED: ['Nouveau message', 'Vous avez un nouveau message.'],
   NEW_MESSAGE: ['Nouveau message', 'Vous avez un nouveau message.'],
   AGENT_REMOVED: [
-    'Accès retiré',
-    'Vous ne faites plus partie de cette agence.',
+    'Un membre a quitté l’équipe',
+    'Ses mandats sont à confier à un autre agent.',
   ],
   AGENCY_CLIENT_CRM_ADDED: [
     'Ajout à une agence',
@@ -354,6 +354,11 @@ export function resolveNotificationHref(
   type: string,
   payload: Record<string, unknown>,
 ): string | null {
+  if (type === 'AGENT_REMOVED' && role === 'agent') return ROUTES.agent.team;
+  if (type.startsWith('PAYOUT_') && role === 'owner') {
+    return `${ROUTES.owner.payments}?tab=payouts`;
+  }
+
   const conversationId = stringField(payload, 'conversationId');
   if (conversationId && role !== 'admin') {
     return ROUTES[role].conversation(conversationId);

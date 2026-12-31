@@ -1,14 +1,24 @@
 # Refonte visuelle : où reprendre
 
-État au 31 décembre 2026. La charte « Claustra » est dans les commits `4a16407` et `95a561e` ; la refonte des écrans est dans `99d306a` ; le lot 2 est dans `ac5542a`. Tout est en local sur `main` : **rien n'est poussé**.
+État au 1er janvier 2027. La charte « Claustra » est dans les commits `4a16407` et `95a561e` ; la refonte des écrans est dans `99d306a` ; le lot 2 est dans `ac5542a`, le lot 3 dans `c5c66ff`. Tout est en local sur `main` : **rien n'est poussé**.
 
 ## Où le travail s'est arrêté
 
-Les lots 1 (refonte visuelle), 2 (messagerie et offres d'achat) et 3 (bail, états des lieux, séjours, avis) sont livrés. **Le lot 4 n'a pas commencé.** Pour reprendre :
+Les lots 1 à 4 sont livrés. **Le lot 5 n'a pas commencé.** Pour reprendre :
 
-1. **Regarder le résultat.** Relancer `pnpm --filter api prisma:seed-demo` : il ajoute un dépôt versé, un état des lieux d'entrée et deux séjours. Dans l'app : « Mon bail », puis « Mon dossier ». Sur le site : un bail, puis « États des lieux » et « Dépôt de garantie » ; un bien loué à la nuit, puis « Régler le séjour ».
+1. **Regarder le résultat.** Relancer `pnpm --filter api prisma:seed-demo` : il ajoute les écritures de loyer, un compte et un reversement. Côté gérant : le groupe « Agence » du menu. Côté propriétaire : « Paiements, Reversements ». Côté administration : « Versements et relevés » et « Avis à modérer ».
 2. **Faire les contrôles restants** de la section « Vérifié ».
-3. **Commencer le lot 4**, décrit dans « Reste à faire ».
+3. **Commencer le lot 5**, décrit dans « Reste à faire ».
+
+## Lot 4 : équipe, zones, avis, reversements et rapprochement
+
+- **Agence** : `/agent/settings/team` (membres, rôles, suspension, retrait, invitations et nouveau lien), `/agent/settings/service-areas`, `/agent/reviews` (répondre, signaler).
+- **Propriétaire** : solde disponible avec ce qui est retenu, demande de reversement, état de vérification du compte.
+- **Administration** : `/admin/finances` (virements à faire, comptes à vérifier, relevés d'opérateurs) et `/admin/reviews`. Les pages d'argent demandent un code à 6 chiffres ; son activation se fait sur place.
+- **Invitation** : la page garde l'invitation pendant la connexion ou la création du compte, permet de refuser et de changer de compte.
+- **Reversements** : aucun virement automatique n'est branché. Hors simulation (`PAYOUT_SIMULATION`, par défaut `false` en production), une demande reste « En attente » jusqu'à ce que l'équipe finance vire et saisisse la référence.
+- **Défauts corrigés dans l'API** : le reversement « mensuel » partait tous les jours ; un propriétaire pouvait voir et retirer le solde de tous les clients de son agence, et gérer ses comptes ; deux demandes simultanées pouvaient reverser la même somme ; relancer un échec pouvait payer deux fois ; les dépôts de garantie encore gardés étaient reversés ; tout reversement était marqué versé sans virement ; un relevé d'un opérateur signalait les paiements de l'autre comme manquants ; le secret du code à 6 chiffres venait d'un générateur prévisible ; un administrateur finance ne pouvait pas activer ce code, et le navigateur ne pouvait pas l'envoyer ; tout avis contenant « con » (« conforme », « contrat ») était retenu ; une agence masquait un avis en le signalant ; le numéro d'un client sans nom devenait public ; une invitation acceptée renvoyait vers une page inexistante.
+- **Pas fait** : virement automatique (Airtel, MTN, banque), onglets Paiements, Remboursements, Litiges et Rapports de l'administration, logo et horaires de l'agence, QR code pour l'application d'authentification.
 
 ## Lot 3 : bail, états des lieux, séjours et avis
 
@@ -46,6 +56,7 @@ Les lots 1 (refonte visuelle), 2 (messagerie et offres d'achat) et 3 (bail, éta
 
 | Partie | Résultat |
 |---|---|
+| Lot 4 | Parcours joués dans un navigateur : invitation, création du compte, acceptation, départ, retrait, zones, réponse et signalement d'un avis, modération, demande de reversement, confirmation du virement, vérification d'un compte, import d'un relevé. API : 797 tests réussis sur 798, même échec que le lot 2. Mobile : 132 sur 132 |
 | Lot 3 | Parcours joués dans un navigateur : congé donné et annulé, état des lieux rempli, signé et réservé, retenue contestée, dépôt soldé et rendu, contestation de paiement et réponse, réglages d'un séjour puis consignes d'arrivée, avis, signature d'un bail par code. API : 793 tests réussis sur 794, même échec que le lot 2. Mobile : 131 sur 132, même échec de fuseau horaire |
 | Lot 2 | Parcours complet joué dans un navigateur : message, réponse, offre, transmission, contre-offre, acceptation, compromis, annulation. API : 787 tests réussis sur 788 ; l'échec vient du dossier `scripts` absent de la copie |
 | Web | Build réussi, types et lint sans erreur. Pages principales regardées en clair, en sombre et en largeur téléphone. Rappel, confirmation de visite et relance testés jusqu'à l'API |
@@ -60,8 +71,6 @@ Ordre proposé, pas encore validé. L'API existe déjà pour ces fonctions ; vé
 
 | Lot | Écrans à créer | Point de départ |
 |---|---|---|
-| 4 | Membres de l'équipe, invitations, zones de service | [Spec 02](../specs/02-organisations-equipes.md), `apps/api/src/organizations` |
-| 4 | Versements et rapprochement côté administration | [Spec 05](../specs/05-paiements-remboursements-reversements.md), `apps/api/src/payouts` |
 | 5 | Vérification d'identité, double authentification, appareils connectés, changement de numéro | [Spec 01](../specs/01-compte-securite-conformite.md) |
 
 Hors lots : remplacer les photos de démonstration, petites et nord-américaines, par des photos de Pointe-Noire.

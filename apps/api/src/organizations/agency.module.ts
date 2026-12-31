@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { MediaModule } from '../media/media.module';
+import { AuditLogModule } from '../common/audit-log.module';
 import { PrismaModule } from '../prisma/prisma.module';
 import {
   AdminOrganizationRequestsController,
@@ -9,6 +10,7 @@ import {
 import { AgencyService } from './agency.service';
 import { AdminPermissionGuard } from '../admin/admin-permission.guard';
 import {
+  AdminReviewsController,
   InvitationsController,
   ReviewEligibilityController,
   ReviewsController,
@@ -22,12 +24,13 @@ import {
  * cycle through the global organizations provider.
  */
 @Module({
-  imports: [PrismaModule, AuthModule, MediaModule],
+  imports: [PrismaModule, AuthModule, MediaModule, AuditLogModule],
   controllers: [
     AgencyController,
     AdminOrganizationRequestsController,
     InvitationsController,
     ReviewsController,
+    AdminReviewsController,
     ReviewEligibilityController,
   ],
   providers: [AgencyService, AdminPermissionGuard],

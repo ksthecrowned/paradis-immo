@@ -186,7 +186,7 @@ describe('location and price filters', () => {
       bathrooms: 1,
       bedrooms: 2,
       category: 'house',
-      yearBuilt: 2024,
+      yearBuilt: new Date().getFullYear() - 2,
     },
     {
       id: 'p2',
@@ -208,7 +208,7 @@ describe('location and price filters', () => {
       bathrooms: 2,
       bedrooms: 3,
       category: 'apartment',
-      yearBuilt: 2010,
+      yearBuilt: new Date().getFullYear() - 16,
     },
   ];
 

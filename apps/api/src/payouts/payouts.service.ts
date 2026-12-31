@@ -8,15 +8,36 @@ import {
 import { randomUUID } from 'node:crypto';
 import {
   MemberStatus,
+  OrganizationType,
   OrgMemberRole,
   PayoutAccount,
   PaymentProvider,
+  PaymentStatus,
   Prisma,
   PayoutStatus,
+  RentScheduleKind,
 } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { AuditLogService } from '../common/audit-log.service';
 import { EventPublisher } from '../events/event.publisher';
 import { DOMAIN_EVENTS } from '../events/event.types';
+
+/**
+ * Les virements sont simulés en développement et dans les tests seulement.
+ * `PAYOUT_SIMULATION=true|false` force le choix.
+ */
+export function payoutSimulated(): boolean {
+  const forced = process.env.PAYOUT_SIMULATION;
+  if (forced) return forced === 'true';
+  return process.env.NODE_ENV !== 'production';
+}
+
+export interface PayoutSettingsPublic {
+  payoutFrequency: string;
+  minPayoutAmount: string;
+  /** Qui vérifie un compte : un code saisi (simulation) ou la plateforme. */
+  verification: 'CODE' | 'PLATFORM';
+}
 
 export interface RequestPayoutInput {
   payoutAccountId?: string;
@@ -113,87 +134,295 @@ export class PayoutsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly events: EventPublisher,
+    private readonly audit: AuditLogService,
   ) {}
 
   // -------------------------------------------------------------------------
   // Solde
   // -------------------------------------------------------------------------
 
-  /** Organisations propriétaires de l'utilisateur (via ses biens). */
+  /**
+   * Organisations dont l'utilisateur peut recevoir l'argent : seulement des
+   * organisations de propriétaire. Un bien créé par une agence vit dans
+   * l'organisation de l'agence, à côté des biens d'autres clients : en être
+   * propriétaire ne donne aucun droit sur le solde de l'agence.
+   */
   async ownerOrgIds(userId: string): Promise<string[]> {
-    const props = await this.prisma.property.findMany({
-      where: { ownerId: userId },
-      select: { organizationId: true },
-      distinct: ['organizationId'],
+    const rows = await this.prisma.organization.findMany({
+      where: {
+        type: OrganizationType.OWNER,
+        OR: [
+          {
+            members: {
+              some: {
+                userId,
+                status: MemberStatus.ACTIVE,
+                role: { in: [OrgMemberRole.OWNER, OrgMemberRole.ADMIN] },
+              },
+            },
+          },
+          { properties: { some: { ownerId: userId } } },
+        ],
+      },
+      select: { id: true },
+      orderBy: { createdAt: 'asc' },
       take: 500,
     });
-    return [...new Set(props.map((p) => p.organizationId))];
+    return rows.map((r) => r.id);
   }
 
   /**
-   * Solde net du ledger hors montants en litige et hors reversements déjà
-   * engagés (acceptation spec 05 : « Un reversement mensuel = solde du
-   * ledger hors montants en litige »).
+   * Biens dont les revenus reviennent à ces organisations : les leurs, plus
+   * ceux que leur propriétaire possède dans une organisation d'agence. Ces
+   * derniers comptent une seule fois, dans sa plus ancienne organisation.
+   */
+  private async payableProperties(orgIds: string[]): Promise<string[]> {
+    const owners = await this.prisma.organizationMember.findMany({
+      where: {
+        organizationId: { in: orgIds },
+        role: OrgMemberRole.OWNER,
+        status: MemberStatus.ACTIVE,
+        organization: { type: OrganizationType.OWNER },
+      },
+      select: { userId: true },
+    });
+    const primary: string[] = [];
+    for (const userId of new Set(owners.map((o) => o.userId))) {
+      const first = (await this.ownerOrgIds(userId))[0];
+      if (first && orgIds.includes(first)) primary.push(userId);
+    }
+    const rows = await this.prisma.property.findMany({
+      where: {
+        OR: [
+          {
+            organizationId: { in: orgIds },
+            organization: { type: OrganizationType.OWNER },
+          },
+          {
+            ownerId: { in: primary },
+            organization: { type: { not: OrganizationType.OWNER } },
+          },
+        ],
+      },
+      select: { id: true },
+    });
+    return rows.map((r) => r.id);
+  }
+
+  /**
+   * Solde net du ledger, hors montants en litige, hors dépôts de garantie
+   * encore détenus pour un locataire et hors reversements déjà engagés.
    */
   async availableBalance(ownerOrgIds: string[]): Promise<{
     balance: Prisma.Decimal;
     currency: string;
     disputedAmount: Prisma.Decimal;
+    heldDeposits: Prisma.Decimal;
   }> {
-    if (ownerOrgIds.length === 0) {
+    const zero = new Prisma.Decimal(0);
+    const propertyIds =
+      ownerOrgIds.length > 0 ? await this.payableProperties(ownerOrgIds) : [];
+    if (propertyIds.length === 0) {
       return {
-        balance: new Prisma.Decimal(0),
+        balance: zero,
         currency: 'XAF',
-        disputedAmount: new Prisma.Decimal(0),
+        disputedAmount: zero,
+        heldDeposits: zero,
       };
     }
 
-    const disputed = await this.prisma.payment.findMany({
-      where: {
-        disputes: {
-          some: { status: { in: ['OPEN', 'AWAITING_MANAGER', 'ESCALATED'] } },
-        },
-      },
-      select: { id: true, amount: true },
-    });
-    const disputedIds = disputed.map((d) => d.id);
-    const disputedAmount = disputed.reduce(
-      (acc, d) => acc.add(d.amount),
-      new Prisma.Decimal(0),
-    );
-
     const rows = await this.prisma.ledgerEntry.findMany({
-      where: {
-        ownerOrgId: { in: ownerOrgIds },
-        ...(disputedIds.length > 0
-          ? {
-              NOT: {
-                sourceType: 'PAYMENT',
-                sourceId: { in: disputedIds },
-              },
-            }
-          : {}),
+      where: { propertyId: { in: propertyIds } },
+      select: {
+        amount: true,
+        currency: true,
+        type: true,
+        sourceType: true,
+        sourceId: true,
       },
-      select: { amount: true, currency: true },
       orderBy: { occurredAt: 'desc' },
     });
+    const paymentIds = [
+      ...new Set(
+        rows.filter((r) => r.sourceType === 'PAYMENT').map((r) => r.sourceId),
+      ),
+    ];
+    const disputedIds = new Set(
+      (
+        await this.prisma.payment.findMany({
+          where: {
+            id: { in: paymentIds },
+            OR: [
+              // Litige accepté : le remboursement n'est pas encore parti.
+              { status: PaymentStatus.DISPUTED },
+              {
+                disputes: {
+                  some: {
+                    status: { in: ['OPEN', 'AWAITING_MANAGER', 'ESCALATED'] },
+                  },
+                },
+              },
+            ],
+          },
+          select: { id: true },
+        })
+      ).map((p) => p.id),
+    );
 
-    let balance = new Prisma.Decimal(0);
-    const currency = rows[0]?.currency ?? 'XAF';
+    let balance = zero;
+    let disputedAmount = zero;
     for (const row of rows) {
-      balance = balance.add(row.amount);
+      if (row.sourceType === 'PAYMENT' && disputedIds.has(row.sourceId)) {
+        disputedAmount = disputedAmount.add(row.amount);
+      } else {
+        balance = balance.add(row.amount);
+      }
     }
+
+    const held = await this.prisma.paymentAllocation.aggregate({
+      where: {
+        paymentId: {
+          in: rows
+            .filter(
+              (r) => r.type === 'DEPOSIT_IN' && !disputedIds.has(r.sourceId),
+            )
+            .map((r) => r.sourceId),
+        },
+        rentSchedule: {
+          kind: RentScheduleKind.DEPOSIT,
+          lease: {
+            propertyId: { in: propertyIds },
+            depositSettlement: { is: null },
+          },
+        },
+      },
+      _sum: { amount: true },
+    });
+    const heldDeposits = held._sum.amount ?? zero;
 
     const engaged = await this.prisma.payout.aggregate({
       where: {
         organizationId: { in: ownerOrgIds },
-        status: { in: ['PENDING', 'PROCESSING', 'PAID'] },
+        status: {
+          in: [
+            PayoutStatus.PENDING,
+            PayoutStatus.PROCESSING,
+            PayoutStatus.PAID,
+          ],
+        },
       },
       _sum: { amount: true },
     });
-    balance = balance.sub(engaged._sum.amount ?? new Prisma.Decimal(0));
+    balance = balance.sub(heldDeposits).sub(engaged._sum.amount ?? zero);
 
-    return { balance, currency, disputedAmount };
+    return {
+      balance,
+      currency: rows[0]?.currency ?? 'XAF',
+      disputedAmount,
+      heldDeposits,
+    };
+  }
+
+  /** GET payouts/balance — ce que le propriétaire peut recevoir, et pourquoi. */
+  async myBalance(userId: string): Promise<{
+    organizationId: string | null;
+    balance: string;
+    currency: string;
+    disputedAmount: string;
+    heldDeposits: string;
+    pendingAmount: string;
+    minPayoutAmount: string;
+    payoutFrequency: string;
+    hasVerifiedAccount: boolean;
+  }> {
+    const orgIds = await this.ownerOrgIds(userId);
+    // Même choix que `requestPayout` : l'organisation du compte utilisé.
+    const account = await this.findPayoutAccount(orgIds);
+    const orgId = account?.organizationId ?? orgIds[0] ?? null;
+    const [solde, org, pending] = await Promise.all([
+      this.availableBalance(orgId ? [orgId] : []),
+      orgId
+        ? this.prisma.organization.findUnique({
+            where: { id: orgId },
+            select: { minPayoutAmount: true, payoutFrequency: true },
+          })
+        : null,
+      this.prisma.payout.aggregate({
+        where: {
+          organizationId: orgId ?? '',
+          status: { in: [PayoutStatus.PENDING, PayoutStatus.PROCESSING] },
+        },
+        _sum: { amount: true },
+      }),
+    ]);
+    return {
+      organizationId: orgId,
+      balance: solde.balance.toString(),
+      currency: solde.currency,
+      disputedAmount: solde.disputedAmount.toString(),
+      heldDeposits: solde.heldDeposits.toString(),
+      pendingAmount: (pending._sum.amount ?? 0).toString(),
+      minPayoutAmount: (org?.minPayoutAmount ?? 0).toString(),
+      payoutFrequency: org?.payoutFrequency ?? 'MONTHLY',
+      hasVerifiedAccount: account !== null,
+    };
+  }
+
+  private findPayoutAccount(orgIds: string[]): Promise<PayoutAccount | null> {
+    return this.prisma.payoutAccount.findFirst({
+      where: { organizationId: { in: orgIds }, verifiedAt: { not: null } },
+      orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
+    });
+  }
+
+  /**
+   * Engage tout le solde disponible, sous verrou : deux demandes simultanées
+   * ne peuvent pas reverser la même somme.
+   */
+  private async engageBalance(
+    organizationId: string,
+    payoutAccountId: string,
+  ): Promise<
+    | { payout: PayoutWithAccount }
+    | { refused: 'IN_PROGRESS' }
+    | { refused: 'BELOW_MINIMUM'; balance: string; min: string }
+  > {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Organization" WHERE id = ${organizationId} FOR UPDATE`;
+      const open = await tx.payout.count({
+        where: {
+          organizationId,
+          status: { in: [PayoutStatus.PENDING, PayoutStatus.PROCESSING] },
+        },
+      });
+      if (open > 0) return { refused: 'IN_PROGRESS' };
+      const org = await tx.organization.findUniqueOrThrow({
+        where: { id: organizationId },
+        select: { minPayoutAmount: true },
+      });
+      const { balance, currency } = await this.availableBalance([
+        organizationId,
+      ]);
+      if (balance.lte(0) || balance.lt(org.minPayoutAmount)) {
+        return {
+          refused: 'BELOW_MINIMUM',
+          balance: balance.toString(),
+          min: org.minPayoutAmount.toString(),
+        };
+      }
+      const payout = await tx.payout.create({
+        data: {
+          organizationId,
+          payoutAccountId,
+          amount: balance,
+          currency,
+          kind: 'OWNER_NET',
+          status: PayoutStatus.PENDING,
+        },
+        include: { payoutAccount: true },
+      });
+      return { payout };
+    });
   }
 
   // -------------------------------------------------------------------------
@@ -230,13 +459,7 @@ export class PayoutsService {
         });
       }
     } else {
-      account = await this.prisma.payoutAccount.findFirst({
-        where: {
-          organizationId: { in: orgIds },
-          verifiedAt: { not: null },
-        },
-        orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
-      });
+      account = await this.findPayoutAccount(orgIds);
       if (!account) {
         throw new BadRequestException({
           code: 'NO_VERIFIED_PAYOUT_ACCOUNT',
@@ -245,48 +468,20 @@ export class PayoutsService {
       }
     }
 
-    const open = await this.prisma.payout.count({
-      where: {
-        organizationId: account.organizationId,
-        status: { in: ['PENDING', 'PROCESSING'] },
-      },
-    });
-    if (open > 0) {
+    const result = await this.engageBalance(account.organizationId, account.id);
+    if ('payout' in result) return this.executePayout(result.payout);
+    if (result.refused === 'IN_PROGRESS') {
       throw new ConflictException({
         code: 'PAYOUT_IN_PROGRESS',
-        message: 'A payout is already in progress for this organization',
+        message: 'Un reversement est déjà en cours.',
       });
     }
-
-    const org = await this.prisma.organization.findUnique({
-      where: { id: account.organizationId },
-      select: { minPayoutAmount: true },
+    throw new BadRequestException({
+      code: 'MINIMUM_PAYOUT_NOT_REACHED',
+      message: 'Le solde disponible est inférieur au montant minimum.',
+      balance: result.balance,
+      minPayoutAmount: result.min,
     });
-    const min = new Prisma.Decimal(org?.minPayoutAmount ?? 0);
-    const { balance, currency } = await this.availableBalance([
-      account.organizationId,
-    ]);
-    if (balance.lte(0) || balance.lt(min)) {
-      throw new BadRequestException({
-        code: 'MINIMUM_PAYOUT_NOT_REACHED',
-        message: 'Available balance is below the minimum payout amount',
-        balance: balance.toString(),
-        minPayoutAmount: min.toString(),
-      });
-    }
-
-    const payout = await this.prisma.payout.create({
-      data: {
-        organizationId: account.organizationId,
-        payoutAccountId: account.id,
-        amount: balance,
-        currency,
-        kind: 'OWNER_NET',
-        status: PayoutStatus.PENDING,
-      },
-      include: { payoutAccount: true },
-    });
-    return this.executePayout(payout);
   }
 
   /**
@@ -295,6 +490,10 @@ export class PayoutsService {
    * 0000) échoue : l'échec n'est jamais retenté automatiquement.
    */
   async executePayout(payout: PayoutWithAccount): Promise<PayoutPublic> {
+    // Aucun virement automatique n'est branché. Hors simulation, le
+    // reversement attend : l'équipe finance vire, puis confirme avec la
+    // référence. Rien n'est jamais marqué « versé » sans mouvement d'argent.
+    if (!payoutSimulated()) return this.toPublic(payout);
     const processing = await this.prisma.payout.update({
       where: { id: payout.id },
       data: { status: PayoutStatus.PROCESSING },
@@ -389,7 +588,9 @@ export class PayoutsService {
   }
 
   async listAdmin(query: ListPayoutsQuery): Promise<{
-    data: PayoutPublic[];
+    data: Array<
+      PayoutPublic & { organizationName: string; destination: string | null }
+    >;
     meta: { total: number; page: number; pageSize: number; totalPages: number };
   }> {
     const page = Math.max(1, query.page ?? 1);
@@ -401,14 +602,22 @@ export class PayoutsService {
       this.prisma.payout.count({ where }),
       this.prisma.payout.findMany({
         where,
-        include: { payoutAccount: true },
+        include: {
+          payoutAccount: true,
+          organization: { select: { name: true } },
+        },
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * pageSize,
         take: pageSize,
       }),
     ]);
     return {
-      data: rows.map((r) => this.toPublic(r)),
+      data: rows.map((r) => ({
+        ...this.toPublic(r),
+        organizationName: r.organization.name,
+        // Numéro complet : c'est lui qu'il faut saisir pour virer.
+        destination: r.payoutAccount.phone ?? r.payoutAccount.accountNumber,
+      })),
       meta: {
         total,
         page,
@@ -416,6 +625,134 @@ export class PayoutsService {
         totalPages: Math.max(1, Math.ceil(total / pageSize) || 1),
       },
     };
+  }
+
+  /** POST admin/payouts/:id/confirm — le virement est parti, avec sa référence. */
+  async confirmPayout(
+    payoutId: string,
+    adminId: string,
+    reference: string,
+  ): Promise<PayoutPublic> {
+    const paid = await this.closePayout(payoutId, adminId, {
+      status: PayoutStatus.PAID,
+      paidAt: new Date(),
+      providerRef: reference.trim(),
+      failureReason: null,
+    });
+    await this.events.emit(DOMAIN_EVENTS.PAYOUT_PAID, {
+      payoutId: paid.id,
+      organizationId: paid.organizationId,
+      amount: paid.amount.toString(),
+      currency: paid.currency,
+      reason: null,
+    });
+    return this.toPublic(paid);
+  }
+
+  /** POST admin/payouts/:id/fail — le virement est impossible, avec le motif. */
+  async failPayout(
+    payoutId: string,
+    adminId: string,
+    reason: string,
+  ): Promise<PayoutPublic> {
+    const failed = await this.closePayout(payoutId, adminId, {
+      status: PayoutStatus.FAILED,
+      failureReason: reason.trim(),
+    });
+    await this.events.emit(DOMAIN_EVENTS.PAYOUT_FAILED, {
+      payoutId: failed.id,
+      organizationId: failed.organizationId,
+      amount: failed.amount.toString(),
+      currency: failed.currency,
+      reason: failed.failureReason,
+    });
+    return this.toPublic(failed);
+  }
+
+  private async closePayout(
+    payoutId: string,
+    adminId: string,
+    data: {
+      status: PayoutStatus;
+      paidAt?: Date;
+      providerRef?: string;
+      failureReason: string | null;
+    },
+  ): Promise<PayoutWithAccount> {
+    return this.prisma.$transaction(async (tx) => {
+      // Garde sur le statut : deux confirmations n'en font qu'une.
+      const { count } = await tx.payout.updateMany({
+        where: {
+          id: payoutId,
+          status: { in: [PayoutStatus.PENDING, PayoutStatus.PROCESSING] },
+        },
+        data,
+      });
+      if (count === 0) {
+        throw new ConflictException({
+          code: 'PAYOUT_NOT_PENDING',
+          message: 'Ce reversement n’est plus en attente.',
+        });
+      }
+      await this.audit.recordIn(tx, {
+        actorId: adminId,
+        action: `payout.${data.status.toLowerCase()}`,
+        targetType: 'Payout',
+        targetId: payoutId,
+        after: {
+          status: data.status,
+          providerRef: data.providerRef ?? null,
+          failureReason: data.failureReason,
+        },
+      });
+      return tx.payout.findUniqueOrThrow({
+        where: { id: payoutId },
+        include: { payoutAccount: true },
+      });
+    });
+  }
+
+  /** GET admin/payout-accounts — comptes que la plateforme doit vérifier. */
+  async listUnverifiedAccounts(): Promise<
+    Array<PayoutAccountPublic & { organizationName: string }>
+  > {
+    const rows = await this.prisma.payoutAccount.findMany({
+      where: { verifiedAt: null },
+      include: { organization: { select: { name: true } } },
+      orderBy: { createdAt: 'asc' },
+      take: 200,
+    });
+    return rows.map((r) => ({
+      ...this.toPublicAccount(r),
+      organizationName: r.organization.name,
+    }));
+  }
+
+  /** POST admin/payout-accounts/:id/verify — titulaire et numéro contrôlés. */
+  async adminVerifyAccount(
+    accountId: string,
+    adminId: string,
+  ): Promise<PayoutAccountPublic> {
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.payoutAccount.updateMany({
+        where: { id: accountId, verifiedAt: null },
+        data: { verifiedAt: new Date() },
+      });
+      if (count === 0) {
+        throw new ConflictException({
+          code: 'PAYOUT_ACCOUNT_NOT_PENDING',
+          message: 'Ce compte n’est plus à vérifier.',
+        });
+      }
+      await this.audit.recordIn(tx, {
+        actorId: adminId,
+        action: 'payout_account.verify',
+        targetType: 'PayoutAccount',
+        targetId: accountId,
+      });
+      return tx.payoutAccount.findUniqueOrThrow({ where: { id: accountId } });
+    });
+    return this.toPublicAccount(updated);
   }
 
   /** POST admin/payouts/:id/retry — relance manuelle d'un reversement. */
@@ -433,7 +770,16 @@ export class PayoutsService {
     if (payout.status !== PayoutStatus.FAILED) {
       throw new BadRequestException({
         code: 'PAYOUT_NOT_RETRYABLE',
-        message: 'Only a failed payout can be retried',
+        message: 'Seul un reversement échoué peut être relancé.',
+      });
+    }
+    // Entre-temps, un autre reversement a pu verser la même somme.
+    const { balance } = await this.availableBalance([payout.organizationId]);
+    if (balance.lt(payout.amount)) {
+      throw new ConflictException({
+        code: 'PAYOUT_ALREADY_COVERED',
+        message:
+          'Le solde ne couvre plus ce reversement : la somme a déjà été versée ou n’est plus due.',
       });
     }
     const reset = await this.prisma.payout.update({
@@ -461,48 +807,24 @@ export class PayoutsService {
   }> {
     const orgs = await this.prisma.organization.findMany({
       where: {
+        type: OrganizationType.OWNER,
         payoutFrequency: 'MONTHLY',
         ...(scope && scope.length > 0 ? { id: { in: scope } } : {}),
       },
-      select: { id: true, minPayoutAmount: true },
+      select: { id: true },
     });
     let created = 0;
     let paid = 0;
     let failed = 0;
     for (const org of orgs) {
-      const open = await this.prisma.payout.count({
-        where: {
-          organizationId: org.id,
-          status: { in: ['PENDING', 'PROCESSING'] },
-        },
-      });
-      if (open > 0) continue;
-
-      const account = await this.prisma.payoutAccount.findFirst({
-        where: { organizationId: org.id, verifiedAt: { not: null } },
-        orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
-      });
+      const account = await this.findPayoutAccount([org.id]);
       if (!account) continue;
-
-      const min = new Prisma.Decimal(org.minPayoutAmount);
-      const { balance, currency } = await this.availableBalance([org.id]);
-      if (balance.lte(0) || balance.lt(min)) continue;
-
-      const payout = await this.prisma.payout.create({
-        data: {
-          organizationId: org.id,
-          payoutAccountId: account.id,
-          amount: balance,
-          currency,
-          kind: 'OWNER_NET',
-          status: PayoutStatus.PENDING,
-        },
-        include: { payoutAccount: true },
-      });
+      const result = await this.engageBalance(org.id, account.id);
+      if (!('payout' in result)) continue;
       created += 1;
-      const result = await this.executePayout(payout);
-      if (result.status === 'PAID') paid += 1;
-      else failed += 1;
+      const { status } = await this.executePayout(result.payout);
+      if (status === 'PAID') paid += 1;
+      else if (status === 'FAILED') failed += 1;
     }
     return { orgs: orgs.length, created, paid, failed };
   }
@@ -605,7 +927,13 @@ export class PayoutsService {
             ? { isDefault: input.isDefault }
             : {}),
           ...(input.holderName !== undefined
-            ? { holderName: input.holderName }
+            ? {
+                holderName: input.holderName,
+                // Un autre titulaire est un autre compte à contrôler.
+                ...(input.holderName !== account.holderName
+                  ? { verifiedAt: null }
+                  : {}),
+              }
             : {}),
         },
       });
@@ -633,10 +961,16 @@ export class PayoutsService {
         message: 'Payout account not found',
       });
     }
+    if (!payoutSimulated()) {
+      throw new BadRequestException({
+        code: 'PAYOUT_VERIFICATION_BY_PLATFORM',
+        message: 'Paradis Immo vérifie ce compte. Vous n’avez rien à saisir.',
+      });
+    }
     if (code !== '1' && code !== '000000') {
       throw new BadRequestException({
         code: 'INVALID_VERIFICATION_CODE',
-        message: 'Wrong verification code (sandbox: 1 or 000000)',
+        message: 'Code de vérification faux.',
       });
     }
     const updated = await this.prisma.payoutAccount.update({
@@ -677,7 +1011,7 @@ export class PayoutsService {
   async getSettings(
     userId: string,
     orgId: string,
-  ): Promise<{ payoutFrequency: string; minPayoutAmount: string }> {
+  ): Promise<PayoutSettingsPublic> {
     await this.assertCanManageAccounts(userId, orgId);
     const org = await this.prisma.organization.findUniqueOrThrow({
       where: { id: orgId },
@@ -686,6 +1020,7 @@ export class PayoutsService {
     return {
       payoutFrequency: org.payoutFrequency,
       minPayoutAmount: new Prisma.Decimal(org.minPayoutAmount).toString(),
+      verification: payoutSimulated() ? 'CODE' : 'PLATFORM',
     };
   }
 
@@ -697,7 +1032,7 @@ export class PayoutsService {
       payoutFrequency?: 'MONTHLY' | 'ON_DEMAND';
       minPayoutAmount?: number;
     },
-  ): Promise<{ payoutFrequency: string; minPayoutAmount: string }> {
+  ): Promise<PayoutSettingsPublic> {
     await this.assertCanManageAccounts(userId, orgId);
     const org = await this.prisma.organization.update({
       where: { id: orgId },
@@ -714,6 +1049,7 @@ export class PayoutsService {
     return {
       payoutFrequency: org.payoutFrequency,
       minPayoutAmount: new Prisma.Decimal(org.minPayoutAmount).toString(),
+      verification: payoutSimulated() ? 'CODE' : 'PLATFORM',
     };
   }
 
@@ -742,13 +1078,17 @@ export class PayoutsService {
       return;
     }
     const owned = await this.prisma.property.findFirst({
-      where: { organizationId: orgId, ownerId: userId },
+      where: {
+        organizationId: orgId,
+        ownerId: userId,
+        organization: { type: OrganizationType.OWNER },
+      },
       select: { id: true },
     });
     if (owned) return;
     throw new ForbiddenException({
       code: 'PAYOUT_ACCOUNT_FORBIDDEN',
-      message: 'You are not allowed to manage payout accounts',
+      message: 'Vous ne pouvez pas gérer ces comptes de reversement.',
     });
   }
 

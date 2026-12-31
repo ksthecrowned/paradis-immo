@@ -11,11 +11,13 @@ import {
   InvitationStatus,
   MemberStatus,
   OrgMemberRole,
+  OrganizationReview,
   OrganizationType,
   Prisma,
   ReviewSourceType,
 } from '@prisma/client';
 import * as crypto from 'node:crypto';
+import { AuditLogService } from '../common/audit-log.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { EmailService } from '../auth/email.service';
 import { InfobipOtpService } from '../auth/infobip-otp.service';
@@ -41,6 +43,9 @@ export interface PublicMember {
   userId: string;
   name: string | null;
   phone: string | null;
+  email: string | null;
+  /** Mandats qui reviendront au gérant si ce membre part. */
+  mandates: number;
   role: string;
   status: string;
   joinedAt: string;
@@ -59,6 +64,23 @@ export interface PublicInvitation {
 
 /** Auto-moderation: reviews containing these never go public as PUBLISHED. */
 const BLOCKED_WORDS = ['arnaque', 'escroc', 'fou', 'con', 'idiot'];
+
+/** Mots entiers seulement : « conforme » ou « contrat » ne sont pas visés. */
+export function hasBlockedWord(text: string): boolean {
+  const words = text.toLowerCase().split(/[^\p{L}]+/u);
+  return words.some((w) => BLOCKED_WORDS.includes(w.replace(/s$/, '')));
+}
+
+/** Avis visibles du public : un signalement n'efface rien avant décision. */
+export const PUBLIC_REVIEW_STATUSES = ['PUBLISHED', 'REPORTED'];
+
+export type ReviewStatus = 'PUBLISHED' | 'REPORTED' | 'FLAGGED' | 'HIDDEN';
+
+const ROLE_LABELS: Record<OrgMemberRole, string> = {
+  OWNER: 'propriétaire',
+  ADMIN: 'gérant',
+  AGENT: 'agent',
+};
 
 function sha256(value: string): string {
   return crypto.createHash('sha256').update(value).digest('hex');
@@ -87,6 +109,7 @@ export class AgencyService {
     private readonly email: EmailService,
     private readonly infobip: InfobipOtpService,
     private readonly r2: R2Service,
+    private readonly audit: AuditLogService,
   ) {}
 
   /**
@@ -287,7 +310,6 @@ export class AgencyService {
       role,
       email: request.email,
       invitedById: adminId,
-      targetName: request.name,
     });
 
     await this.prisma.organizationRequest.update({
@@ -312,19 +334,48 @@ export class AgencyService {
 
   async listMembers(viewerId: string, orgId: string): Promise<PublicMember[]> {
     await this.requireMember(viewerId, orgId);
-    const rows = await this.prisma.organizationMember.findMany({
-      where: { organizationId: orgId },
-      include: { user: { select: { name: true, phone: true } } },
-      orderBy: { joinedAt: 'asc' },
-    });
-    return rows.map((m) => ({
-      userId: m.userId,
-      name: m.user.name,
-      phone: m.user.phone ?? null,
-      role: m.role,
-      status: m.status,
-      joinedAt: m.joinedAt.toISOString(),
-    }));
+    const [rows, mandates] = await Promise.all([
+      this.prisma.organizationMember.findMany({
+        where: { organizationId: orgId },
+        include: { user: { select: { name: true, phone: true, email: true } } },
+        orderBy: { joinedAt: 'asc' },
+      }),
+      this.prisma.mandate.groupBy({
+        by: ['assignedAgentId'],
+        where: {
+          organizationId: orgId,
+          assignedAgentId: { not: null },
+          status: { in: ['PROPOSED', 'ACTIVE', 'TERMINATING'] },
+        },
+        _count: { _all: true },
+      }),
+    ]);
+    const counts = new Map(
+      mandates.map((m) => [m.assignedAgentId, m._count._all]),
+    );
+    return rows.map((m) => this.toMember(m, counts.get(m.userId) ?? 0));
+  }
+
+  private toMember(
+    member: {
+      userId: string;
+      role: OrgMemberRole;
+      status: MemberStatus;
+      joinedAt: Date;
+      user: { name: string | null; phone: string | null; email: string | null };
+    },
+    mandates: number,
+  ): PublicMember {
+    return {
+      userId: member.userId,
+      name: member.user.name,
+      phone: member.user.phone ?? null,
+      email: member.user.email ?? null,
+      mandates,
+      role: member.role,
+      status: member.status,
+      joinedAt: member.joinedAt.toISOString(),
+    };
   }
 
   /** Change a member's role or disable them (spec 02 — P1). */
@@ -347,6 +398,18 @@ export class AgencyService {
       });
     }
 
+    // Le propriétaire d'une organisation la possède : il ne se rétrograde pas,
+    // et personne ne devient propriétaire par ce chemin.
+    if (
+      target.role === OrgMemberRole.OWNER ||
+      input.role === OrgMemberRole.OWNER
+    ) {
+      throw new BadRequestException({
+        code: 'MEMBER_ROLE_INVALID',
+        message: 'Un membre est soit gérant, soit agent.',
+      });
+    }
+
     const losesAdmin =
       (input.role !== undefined && input.role !== OrgMemberRole.ADMIN) ||
       (input.status !== undefined && input.status !== MemberStatus.ACTIVE);
@@ -354,25 +417,44 @@ export class AgencyService {
       await this.assertNotLastAdmin(orgId, targetUserId);
     }
 
-    await this.prisma.organizationMember.update({
+    const updated = await this.prisma.organizationMember.update({
       where: { id: target.id },
       data: {
         ...(input.role !== undefined ? { role: input.role } : {}),
         ...(input.status !== undefined ? { status: input.status } : {}),
       },
+      include: { user: { select: { name: true, phone: true, email: true } } },
     });
-    const updated = await this.prisma.organizationMember.findUniqueOrThrow({
-      where: { id: target.id },
-      include: { user: { select: { name: true, phone: true } } },
+    // Un compte désactivé ne peut plus suivre ses mandats.
+    const mandates =
+      input.status === MemberStatus.DISABLED
+        ? await this.releaseMandates(orgId, targetUserId)
+        : 0;
+    if (mandates > 0) await this.notifyManagers(orgId, targetUserId, mandates);
+    return this.toMember(
+      updated,
+      input.status === MemberStatus.DISABLED
+        ? 0
+        : await this.prisma.mandate.count({
+            where: {
+              organizationId: orgId,
+              assignedAgentId: targetUserId,
+              status: { in: ['PROPOSED', 'ACTIVE', 'TERMINATING'] },
+            },
+          }),
+    );
+  }
+
+  /** Rend au gérant les mandats confiés à un membre. */
+  private async releaseMandates(
+    orgId: string,
+    userId: string,
+  ): Promise<number> {
+    const { count } = await this.prisma.mandate.updateMany({
+      where: { assignedAgentId: userId, organizationId: orgId },
+      data: { assignedAgentId: null },
     });
-    return {
-      userId: updated.userId,
-      name: updated.user.name,
-      phone: updated.user.phone ?? null,
-      role: updated.role,
-      status: updated.status,
-      joinedAt: updated.joinedAt.toISOString(),
-    };
+    return count;
   }
 
   /** Remove a member. Their assigned mandates return to the manager. */
@@ -415,21 +497,20 @@ export class AgencyService {
         message: 'Ce membre ne fait pas partie de l’organisation.',
       });
     }
+    if (target.role === OrgMemberRole.OWNER) {
+      throw new ConflictException({
+        code: 'OWNER_CANNOT_LEAVE',
+        message: 'Le propriétaire ne peut pas quitter son organisation.',
+      });
+    }
     if (target.role === OrgMemberRole.ADMIN) {
       await this.assertNotLastAdmin(orgId, targetUserId);
     }
 
     await this.prisma.organizationMember.delete({ where: { id: target.id } });
 
-    let mandatesReassigned = 0;
-    if (target.role === OrgMemberRole.AGENT) {
-      const reset = await this.prisma.mandate.updateMany({
-        where: { assignedAgentId: targetUserId, organizationId: orgId },
-        data: { assignedAgentId: null },
-      });
-      mandatesReassigned = reset.count;
-      await this.notifyManagers(orgId, targetUserId, mandatesReassigned);
-    }
+    const mandatesReassigned = await this.releaseMandates(orgId, targetUserId);
+    await this.notifyManagers(orgId, targetUserId, mandatesReassigned);
     this.logger.log(
       `Member ${targetUserId} removed from ${orgId} (${mandatesReassigned} mandate(s) reassigned)`,
     );
@@ -591,10 +672,13 @@ export class AgencyService {
     phone?: string | null;
     email?: string | null;
     invitedById: string;
-    targetName?: string;
   }): Promise<PublicInvitation> {
     const phone = params.phone?.trim() || null;
     const email = params.email?.trim().toLowerCase() || null;
+    const org = await this.prisma.organization.findUniqueOrThrow({
+      where: { id: params.organizationId },
+      select: { name: true },
+    });
     const rawToken = crypto.randomBytes(32).toString('base64url');
     const expiresAt = new Date(
       Date.now() + INVITATION_TTL_DAYS * 24 * 60 * 60 * 1000,
@@ -616,13 +700,13 @@ export class AgencyService {
       if (phone) {
         await this.infobip.sendText({
           to: phone,
-          text: `Paradis Immo — on vous invite à rejoindre une organisation (${params.role}). Ouvrez : ${inviteUrl}`,
+          text: `Paradis Immo — ${org.name} vous invite comme ${ROLE_LABELS[params.role]}. Ouvrez : ${inviteUrl}`,
         });
       } else if (email) {
         await this.email.sendText(
           email,
           'Votre lien d’invitation Paradis Immo',
-          `Votre compte ${params.targetName ?? ''} vous attend. Ouvrez ce lien pour vous connecter (e-mail + mot de passe ou Google) et finaliser : ${inviteUrl}`,
+          `${org.name} vous invite sur Paradis Immo comme ${ROLE_LABELS[params.role]}. Ouvrez ce lien sous ${INVITATION_TTL_DAYS} jours pour vous connecter ou créer votre compte : ${inviteUrl}`,
         );
       }
     } catch (err) {
@@ -641,6 +725,7 @@ export class AgencyService {
     const rows = await this.prisma.organizationInvitation.findMany({
       where: { organizationId: orgId },
       orderBy: { createdAt: 'desc' },
+      take: 100,
     });
     return rows.map((r) => this.toInvitation(r));
   }
@@ -698,23 +783,7 @@ export class AgencyService {
   /** Accept an invitation: the caller joins with the invited role. */
   async acceptInvitation(userId: string, token: string) {
     const invitation = await this.loadUsableInvitation(token);
-    const user = await this.prisma.user.findUniqueOrThrow({
-      where: { id: userId },
-      select: { phone: true, email: true },
-    });
-
-    if (invitation.phone && user.phone !== invitation.phone) {
-      throw new ForbiddenException({
-        code: 'INVITATION_TARGET_MISMATCH',
-        message: 'Cette invitation est adressée à un autre numéro.',
-      });
-    }
-    if (invitation.email && user.email !== invitation.email) {
-      throw new ForbiddenException({
-        code: 'INVITATION_TARGET_MISMATCH',
-        message: 'Cette invitation est adressée à une autre adresse.',
-      });
-    }
+    await this.assertInvitee(userId, invitation);
 
     const existing = await this.prisma.organizationMember.findUnique({
       where: {
@@ -732,18 +801,21 @@ export class AgencyService {
       });
     }
 
-    await this.prisma.organizationMember.create({
-      data: {
-        userId,
-        organizationId: invitation.organizationId,
-        role: invitation.role,
-        status: MemberStatus.ACTIVE,
-        invitedBy: invitation.invitedById,
-      },
-    });
-    await this.prisma.organizationInvitation.update({
-      where: { id: invitation.id },
-      data: { status: InvitationStatus.ACCEPTED, acceptedById: userId },
+    await this.prisma.$transaction(async (tx) => {
+      // Usage unique : le premier qui passe consomme l'invitation.
+      await this.consumeInvitation(tx, invitation.id, {
+        status: InvitationStatus.ACCEPTED,
+        acceptedById: userId,
+      });
+      await tx.organizationMember.create({
+        data: {
+          userId,
+          organizationId: invitation.organizationId,
+          role: invitation.role,
+          status: MemberStatus.ACTIVE,
+          invitedBy: invitation.invitedById,
+        },
+      });
     });
     return {
       organizationId: invitation.organizationId,
@@ -753,11 +825,59 @@ export class AgencyService {
 
   async declineInvitation(userId: string, token: string) {
     const invitation = await this.loadUsableInvitation(token);
-    await this.prisma.organizationInvitation.update({
-      where: { id: invitation.id },
-      data: { status: InvitationStatus.DECLINED, acceptedById: userId },
+    await this.assertInvitee(userId, invitation);
+    await this.consumeInvitation(this.prisma, invitation.id, {
+      status: InvitationStatus.DECLINED,
+      acceptedById: userId,
     });
     return { declined: true };
+  }
+
+  /**
+   * L'invitation vise une personne. Un compte du site n'a pas toujours de
+   * numéro : le lien, envoyé à ce numéro, suffit alors. Un autre numéro ou une
+   * autre adresse est refusé.
+   */
+  private async assertInvitee(
+    userId: string,
+    invitation: { phone: string | null; email: string | null },
+  ): Promise<void> {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { phone: true, email: true },
+    });
+    if (invitation.phone && user.phone && user.phone !== invitation.phone) {
+      throw new ForbiddenException({
+        code: 'INVITATION_TARGET_MISMATCH',
+        message: 'Cette invitation est adressée à un autre numéro.',
+      });
+    }
+    if (
+      invitation.email &&
+      user.email?.toLowerCase() !== invitation.email.toLowerCase()
+    ) {
+      throw new ForbiddenException({
+        code: 'INVITATION_TARGET_MISMATCH',
+        message: 'Cette invitation est adressée à une autre adresse.',
+      });
+    }
+  }
+
+  private async consumeInvitation(
+    db: Prisma.TransactionClient,
+    invitationId: string,
+    data: { status: InvitationStatus; acceptedById: string },
+  ): Promise<void> {
+    const { count } = await db.organizationInvitation.updateMany({
+      where: { id: invitationId, status: InvitationStatus.PENDING },
+      data,
+    });
+    if (count === 0) {
+      throw new GoneException({
+        code: 'INVITATION_NO_LONGER_VALID',
+        message: 'Cette invitation n’est plus valable.',
+      });
+    }
   }
 
   /** Resolve a raw token and reject anything not usable (410). */
@@ -807,7 +927,11 @@ export class AgencyService {
       role: row.role,
       phone: row.phone,
       email: row.email,
-      status: row.status,
+      // Le statut ne passe à EXPIRED qu'à l'ouverture du lien.
+      status:
+        row.status === InvitationStatus.PENDING && row.expiresAt < new Date()
+          ? InvitationStatus.EXPIRED
+          : row.status,
       expiresAt: row.expiresAt.toISOString(),
       createdAt: row.createdAt.toISOString(),
       ...(inviteUrl ? { inviteUrl } : {}),
@@ -942,6 +1066,24 @@ export class AgencyService {
       data: { logoKey: key },
     });
     return { logoUrl: url };
+  }
+
+  /** Les quartiers couverts, avec leur nom (spec 02 — P2). */
+  async getServiceAreas(
+    viewerId: string,
+    orgId: string,
+  ): Promise<{ quartiers: Array<{ id: string; name: string }> }> {
+    await this.requireMember(viewerId, orgId);
+    const areas = await this.prisma.organizationServiceArea.findMany({
+      where: { organizationId: orgId },
+      select: { quartierId: true },
+    });
+    const quartiers = await this.prisma.quartier.findMany({
+      where: { id: { in: areas.map((a) => a.quartierId) } },
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+    return { quartiers };
   }
 
   /** Replace the quartiers this agency covers (spec 02 — P2). */
@@ -1117,17 +1259,15 @@ export class AgencyService {
 
     const author = await this.prisma.user.findUniqueOrThrow({
       where: { id: authorId },
-      select: { name: true, phone: true },
+      select: { name: true },
     });
-    const flagged = BLOCKED_WORDS.some((w) =>
-      comment.toLowerCase().includes(w),
-    );
+    const flagged = hasBlockedWord(comment);
 
     const created = await this.prisma.organizationReview.create({
       data: {
         organizationId: orgId,
         authorId,
-        authorName: author.name ?? author.phone ?? 'Client',
+        authorName: author.name?.trim() || 'Client',
         sourceType: input.sourceType,
         sourceId: input.sourceId,
         body: comment,
@@ -1206,6 +1346,33 @@ export class AgencyService {
     return items.filter((i) => !done.has(`${i.sourceType}:${i.sourceId}`));
   }
 
+  /** Tous les avis de l'agence, y compris ceux que le public ne voit pas. */
+  async listOwnReviews(viewerId: string, orgId: string) {
+    await this.requireAdmin(viewerId, orgId);
+    const rows = await this.prisma.organizationReview.findMany({
+      where: { organizationId: orgId },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    });
+    return rows.map((row) => this.toReview(row));
+  }
+
+  private toReview(row: OrganizationReview) {
+    return {
+      id: row.id,
+      organizationId: row.organizationId,
+      authorName: row.authorName,
+      propertyTitle: row.propertyTitle,
+      sourceType: row.sourceType,
+      body: row.body,
+      rating: row.rating,
+      status: row.status as ReviewStatus,
+      reply: row.reply,
+      repliedAt: row.repliedAt?.toISOString() ?? null,
+      createdAt: row.createdAt.toISOString(),
+    };
+  }
+
   /** Public reply to a review (ADMIN of that org only). */
   async replyToReview(actorId: string, reviewId: string, reply: string) {
     const review = await this.requireOwnReview(actorId, reviewId);
@@ -1216,19 +1383,82 @@ export class AgencyService {
         message: 'La réponse doit faire entre 5 et 1000 caractères.',
       });
     }
-    return this.prisma.organizationReview.update({
-      where: { id: review.id },
-      data: { reply: text, repliedAt: new Date() },
-    });
+    return this.toReview(
+      await this.prisma.organizationReview.update({
+        where: { id: review.id },
+        data: { reply: text, repliedAt: new Date() },
+      }),
+    );
   }
 
-  /** Flag a review for moderation (ADMIN of that org only). */
+  /**
+   * Signale un avis à Paradis Immo. Il reste public jusqu'à la décision :
+   * une agence ne retire pas elle-même une mauvaise note.
+   */
   async flagReview(actorId: string, reviewId: string) {
     const review = await this.requireOwnReview(actorId, reviewId);
-    return this.prisma.organizationReview.update({
-      where: { id: review.id },
-      data: { status: 'FLAGGED' },
+    const { count } = await this.prisma.organizationReview.updateMany({
+      where: { id: review.id, status: 'PUBLISHED' },
+      data: { status: 'REPORTED' },
     });
+    if (count === 0) {
+      throw new ConflictException({
+        code: 'REVIEW_NOT_REPORTABLE',
+        message: 'Cet avis est déjà en cours d’examen.',
+      });
+    }
+    return this.toReview(
+      await this.prisma.organizationReview.findUniqueOrThrow({
+        where: { id: review.id },
+      }),
+    );
+  }
+
+  /** File de modération : signalés par une agence ou retenus par le filtre. */
+  async listReviewsToModerate() {
+    const rows = await this.prisma.organizationReview.findMany({
+      where: { status: { in: ['REPORTED', 'FLAGGED'] } },
+      include: { organization: { select: { name: true } } },
+      orderBy: { createdAt: 'asc' },
+      take: 200,
+    });
+    return rows.map((row) => ({
+      ...this.toReview(row),
+      organizationName: row.organization.name,
+    }));
+  }
+
+  /** Décision de la plateforme : publier l'avis ou le masquer. */
+  async moderateReview(
+    adminId: string,
+    reviewId: string,
+    status: 'PUBLISHED' | 'HIDDEN',
+  ) {
+    const review = await this.prisma.organizationReview.findUnique({
+      where: { id: reviewId },
+    });
+    if (!review) {
+      throw new NotFoundException({
+        code: 'REVIEW_NOT_FOUND',
+        message: 'Avis introuvable.',
+      });
+    }
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await this.audit.recordIn(tx, {
+        actorId: adminId,
+        action: 'review.moderate',
+        targetType: 'OrganizationReview',
+        targetId: reviewId,
+        before: { status: review.status },
+        after: { status },
+      });
+      return tx.organizationReview.update({
+        where: { id: reviewId },
+        data: { status },
+      });
+    });
+    await this.refreshMetrics(review.organizationId);
+    return this.toReview(updated);
   }
 
   private async requireOwnReview(actorId: string, reviewId: string) {
@@ -1252,7 +1482,10 @@ export class AgencyService {
    */
   async refreshMetrics(orgId: string): Promise<void> {
     const published = await this.prisma.organizationReview.findMany({
-      where: { organizationId: orgId, status: 'PUBLISHED' },
+      where: {
+        organizationId: orgId,
+        status: { in: PUBLIC_REVIEW_STATUSES },
+      },
       select: { rating: true },
     });
     const rating =

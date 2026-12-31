@@ -6,6 +6,7 @@ import {
   PayoutSettingsController,
 } from './payout-accounts.controller';
 import { PayoutsService } from './payouts.service';
+import { AuditLogService } from '../common/audit-log.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { EventPublisher } from '../events/event.publisher';
 import { AdminPermissionGuard } from '../admin/admin-permission.guard';
@@ -37,6 +38,7 @@ describe('Payout accounts HTTP — passe négative', () => {
       providers: [
         PayoutsService,
         PrismaService,
+        AuditLogService,
         { provide: EventPublisher, useValue: { emit: jest.fn() } },
         { provide: AdminPermissionGuard, useValue: { canActivate: () => true } },
       ],
@@ -247,7 +249,7 @@ describe('Payout accounts HTTP — passe négative', () => {
       .expect(403);
   });
 
-  it('contrôle positif : gérant ADMIN voit et modifie ; owner de bien aussi', async () => {
+  it('contrôle positif : gérant ADMIN voit et modifie ; le client d’une agence, non', async () => {
     // Gérant ADMIN de l'org.
     const list = await request(app.getHttpServer())
       .get(`/api/v1/organizations/${orgId}/payout-accounts`)
@@ -262,10 +264,10 @@ describe('Payout accounts HTTP — passe négative', () => {
       .send({ payoutFrequency: 'MONTHLY', minPayoutAmount: 10000 })
       .expect(200);
 
-    // Propriétaire d'un bien de l'org (non membre) : autorisé aussi.
+    // Propriétaire d'un seul bien géré par l'agence : ce compte n'est pas le sien.
     await request(app.getHttpServer())
       .get(`/api/v1/organizations/${orgId}/payout-settings`)
       .set('x-test-user', orgOwnerId)
-      .expect(200);
+      .expect(403);
   });
 });

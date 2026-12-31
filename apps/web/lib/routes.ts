@@ -92,6 +92,9 @@ export const ROUTES = {
     finances: '/agent/finances',
     leaseTemplates: '/agent/settings/lease-templates',
     storefront: '/agent/settings/storefront',
+    team: '/agent/settings/team',
+    serviceAreas: '/agent/settings/service-areas',
+    reviews: '/agent/reviews',
     inbox: '/agent/inbox',
     conversation: (id: string) => `/agent/inbox/${id}`,
     saleOffers: '/agent/sales/offers',
@@ -106,6 +109,8 @@ export const ROUTES = {
     onboarding: '/admin/onboarding',
     onboardingRequest: (id: string) => `/admin/onboarding/${id}`,
     moderation: '/admin/moderation',
+    finances: '/admin/finances',
+    reviews: '/admin/reviews',
     reports: '/admin/reports',
     report: (id: string) => `/admin/reports/${id}`,
     mandateReviews: '/admin/mandate-reviews',
@@ -290,6 +295,15 @@ export const AGENT_NAV_GROUPS: NavGroup[] = [
       { href: ROUTES.agent.finances, label: 'Finances' },
     ],
   },
+  {
+    label: 'Agence',
+    items: [
+      { href: ROUTES.agent.team, label: 'Équipe' },
+      { href: ROUTES.agent.reviews, label: 'Avis' },
+      { href: ROUTES.agent.serviceAreas, label: 'Zones couvertes' },
+      { href: ROUTES.agent.storefront, label: 'Vitrine' },
+    ],
+  },
 ];
 
 export const ADMIN_NAV_GROUPS: NavGroup[] = [
@@ -299,9 +313,16 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { href: ROUTES.admin.dashboard, label: 'Tableau de bord', exact: true },
       { href: ROUTES.admin.onboarding, label: 'Dossiers d’ouverture' },
       { href: ROUTES.admin.moderation, label: 'Modération' },
+      { href: ROUTES.admin.reviews, label: 'Avis à modérer' },
       { href: ROUTES.admin.reports, label: 'Signalements' },
       { href: ROUTES.admin.mandateReviews, label: 'Mandats papier' },
       { href: ROUTES.admin.notifications, label: 'Notifications' },
+    ],
+  },
+  {
+    label: 'Argent',
+    items: [
+      { href: ROUTES.admin.finances, label: 'Versements et relevés' },
     ],
   },
   {
@@ -364,6 +385,9 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   reports: 'Signalements',
   config: 'Configuration',
   storefront: 'Vitrine de l’agence',
+  team: 'Équipe',
+  reviews: 'Avis',
+  'service-areas': 'Zones couvertes',
 };
 
 /** Intermediate path segments without a dedicated page (no breadcrumb link). */

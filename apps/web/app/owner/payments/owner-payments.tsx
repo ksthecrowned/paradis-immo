@@ -55,6 +55,13 @@ export function OwnerPaymentsPage(): React.JSX.Element {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<'payments' | 'payouts'>('payments');
+
+  // Une notification de reversement ouvre directement le bon onglet.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('tab') === 'payouts') {
+      void Promise.resolve().then(() => setTab('payouts'));
+    }
+  }, []);
   const [validatingId, setValidatingId] = useState<string | null>(null);
   const [filter, setFilter] = useState<PaymentFilter>({
     status: undefined,

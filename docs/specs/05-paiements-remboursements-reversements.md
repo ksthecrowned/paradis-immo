@@ -254,6 +254,14 @@ model Organization {
 | 05.3 | P1 | Compléter remboursements, litiges, comptes bénéficiaires et reversements sur la base du ledger. | **Partiel.** Remboursements, approbation au-dessus d'un seuil, litiges, comptes bénéficiaires, soldes et demandes de reversement existent. L'exécution du remboursement et du reversement est locale/simulée (pas d'appel réel au fournisseur) ; vérifier aussi la réconciliation avec le ledger avant activation financière. |
 | 05.4 | P2 | Ajouter validation croisée espèces, rapprochement, export et outils de réconciliation. | **Présent localement.** Double validation des espèces configurable, export CSV et import/consultation de rapprochement sont implémentés, avec tests ciblés locaux. Le rapprochement des relevés réels reste à faire manuellement. |
 
+**Mise à jour du 1er janvier 2027.** Reversements et rapprochement ont leurs écrans (`/admin/finances`, solde dans `/owner/payments`). Règles précisées :
+
+- le solde porte sur les biens du propriétaire, jamais sur toute l'organisation d'une agence ; seule une organisation de type OWNER est reversée ;
+- sont retenus : paiements contestés, litiges acceptés non remboursés, dépôts de garantie dont le bail n'est pas soldé, reversements en cours ;
+- hors simulation, `POST admin/payouts/:id/confirm {reference}` ou `/fail {reason}` clôt le reversement ; `POST admin/payouts/accounts/:id/verify` valide un compte ;
+- changer le titulaire d'un compte annule sa vérification ;
+- le rapprochement ne compare que les paiements de l'opérateur du relevé et ajoute l'écart `NOT_VALIDATED` (encaissé, pas validé chez nous).
+
 **Mise à jour du 31 décembre 2026.** Le payeur ouvre et suit un litige dans l'app (`disputes/[paymentId]`, `GET disputes/mine`) et reçoit une notification à la réponse. Le remboursement d'un dépôt de garantie porte `isDepositRefund` : il se confirme comme une remise d'argent, sans allocation, et n'entre pas dans les encaissements affichés.
 
 État établi par inspection du code et des tests locaux disponibles ; les intégrations financières de production ne sont pas déclarées opérationnelles ni vérifiées.

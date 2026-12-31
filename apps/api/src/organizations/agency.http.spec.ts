@@ -1,6 +1,7 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import { AuditLogService } from '../common/audit-log.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { EmailService } from '../auth/email.service';
 import { InfobipOtpService } from '../auth/infobip-otp.service';
@@ -41,6 +42,7 @@ describe('Agency request → invitation HTTP (spec 02)', () => {
       providers: [
         AgencyService,
         PrismaService,
+        AuditLogService,
         {
           provide: EmailService,
           useValue: {

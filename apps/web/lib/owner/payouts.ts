@@ -27,6 +27,24 @@ export interface PublicPayout {
   account: PayoutAccountInfo | null;
 }
 
+export interface PayoutBalance {
+  organizationId: string | null;
+  balance: string;
+  currency: string;
+  disputedAmount: string;
+  heldDeposits: string;
+  /** Déjà demandé, pas encore versé. */
+  pendingAmount: string;
+  minPayoutAmount: string;
+  payoutFrequency: string;
+  hasVerifiedAccount: boolean;
+}
+
+/** GET payouts/balance */
+export async function getPayoutBalance(): Promise<PayoutBalance> {
+  return apiFetch<PayoutBalance>('/payouts/balance');
+}
+
 /** GET payouts/mine — reversements reçus (paginé). */
 export async function listMyPayouts(query: {
   page?: number;
@@ -86,6 +104,8 @@ export interface PayoutAccount {
 export interface PayoutSettings {
   payoutFrequency: 'MONTHLY' | 'ON_DEMAND';
   minPayoutAmount: string;
+  /** CODE : simulation. PLATFORM : Paradis Immo contrôle le compte. */
+  verification: 'CODE' | 'PLATFORM';
 }
 
 const accountsBase = (organizationId: string) =>

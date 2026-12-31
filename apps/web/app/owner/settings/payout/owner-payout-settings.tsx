@@ -148,7 +148,7 @@ export function OwnerPayoutSettingsPage(): React.JSX.Element {
   const handleVerify = useCallback(
     async (account: PayoutAccount) => {
       if (!orgId) return;
-      const code = await appDialog.prompt({ message: 'Code de vérification (sandbox : 1 = micro-dépôt de 1 XAF, 000000 = OTP simulé)' });
+      const code = await appDialog.prompt({ message: 'Mode de démonstration : saisissez 1 pour vérifier ce compte.' });
       if (!code) return;
       try {
         await verifyPayoutAccount(orgId, account.id, code.trim());
@@ -210,7 +210,7 @@ export function OwnerPayoutSettingsPage(): React.JSX.Element {
   return (
     <section className="space-y-6">
       <DashboardPageHeader
-        title="Comptes de reversement"
+        title="Recevoir mes loyers"
         breadcrumb={[
           { label: 'Paradis Immo', href: ROUTES.owner.dashboard },
           { label: 'Paiements', href: ROUTES.owner.payments },
@@ -261,7 +261,7 @@ export function OwnerPayoutSettingsPage(): React.JSX.Element {
 
       {/* Paramètres de reversement */}
       <div className="rounded-2xl border border-border bg-card shadow-card p-4 space-y-3">
-        <h2 className="text-sm font-medium">Paramètres de reversement</h2>
+        <h2 className="text-[17px] font-bold text-active">Paramètres de reversement</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">
             <span className="text-muted">Fréquence</span>
@@ -277,7 +277,7 @@ export function OwnerPayoutSettingsPage(): React.JSX.Element {
             </select>
           </label>
           <label className="block text-sm">
-            <span className="text-muted">Seuil minimum (XAF)</span>
+            <span className="text-muted">Seuil minimum (FCFA)</span>
             <input
               type="number"
               min={0}
@@ -298,20 +298,20 @@ export function OwnerPayoutSettingsPage(): React.JSX.Element {
         {settings ? (
           <p className="text-xs text-muted">
             Actuel : {settings.payoutFrequency === 'ON_DEMAND' ? 'à la demande' : 'mensuelle'}{' '}
-            · seuil {settings.minPayoutAmount} XAF
+            · seuil {settings.minPayoutAmount} FCFA
           </p>
         ) : null}
       </div>
 
       {/* Liste des comptes */}
       <div className="rounded-2xl border border-border bg-card shadow-card p-4 space-y-3">
-        <h2 className="text-sm font-medium">Comptes</h2>
+        <h2 className="text-[17px] font-bold text-active">Comptes</h2>
         {loading ? (
           <p className="text-sm text-muted">Chargement…</p>
         ) : accounts.length === 0 ? (
           <p className="text-sm text-muted">
-            Aucun compte. Ajoutez un compte mobile money ou bancaire puis
-            vérifiez-le (sandbox : code 1 ou 000000).
+            Aucun compte. Ajoutez le compte Mobile Money ou bancaire qui recevra
+            vos loyers.
           </p>
         ) : (
           <ul className="divide-y divide-border">
@@ -337,13 +337,26 @@ export function OwnerPayoutSettingsPage(): React.JSX.Element {
                     {account.verifiedAt ? (
                       <StatusBadge label="Vérifié" tone="success" />
                     ) : (
-                      <StatusBadge label="À vérifier" tone="warning" />
+                      <StatusBadge
+                        label={
+                          settings?.verification === 'PLATFORM'
+                            ? 'Vérification en cours'
+                            : 'À vérifier'
+                        }
+                        tone="warning"
+                      />
                     )}
                   </div>
-                  <div className="text-xs text-muted">{account.holderName}</div>
+                  <div className="text-xs text-muted">
+                    {account.holderName}
+                    {!account.verifiedAt && settings?.verification === 'PLATFORM'
+                      ? '. Paradis Immo contrôle le titulaire avant le premier reversement.'
+                      : ''}
+                  </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {!account.verifiedAt ? (
+                  {!account.verifiedAt &&
+                  settings?.verification === 'CODE' ? (
                     <button
                       type="button"
                       onClick={() => void handleVerify(account)}
@@ -377,7 +390,7 @@ export function OwnerPayoutSettingsPage(): React.JSX.Element {
 
       {/* Création */}
       <div className="rounded-2xl border border-border bg-card shadow-card p-4 space-y-3">
-        <h2 className="text-sm font-medium">Ajouter un compte</h2>
+        <h2 className="text-[17px] font-bold text-active">Ajouter un compte</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">
             <span className="text-muted">Type</span>

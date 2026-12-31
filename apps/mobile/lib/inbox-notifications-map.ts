@@ -243,8 +243,8 @@ const TEXTS: Record<string, readonly [title: string, body: string]> = {
   MESSAGE_RECEIVED: ['Nouveau message', 'Vous avez un nouveau message.'],
   NEW_MESSAGE: ['Nouveau message', 'Vous avez un nouveau message.'],
   AGENT_REMOVED: [
-    'Accès retiré',
-    'Vous ne faites plus partie de cette agence.',
+    'Un membre a quitté l’équipe',
+    'Ses mandats sont à confier à un autre agent.',
   ],
   AGENCY_CLIENT_CRM_ADDED: [
     'Ajout à une agence',

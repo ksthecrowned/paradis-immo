@@ -1,4 +1,4 @@
-import { createHmac } from 'crypto';
+import { createHmac, randomBytes } from 'crypto';
 
 /**
  * TOTP RFC 6238 minimal (HMAC-SHA1, 30 s, 6 chiffres) sans dépendance
@@ -9,10 +9,7 @@ import { createHmac } from 'crypto';
 const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
 export function generateTotpSecret(bytes = 20): string {
-  const buffer = Buffer.alloc(bytes);
-  for (let i = 0; i < bytes; i += 1) {
-    buffer[i] = Math.floor(Math.random() * 256);
-  }
+  const buffer = randomBytes(bytes);
   let bits = '';
   for (const byte of buffer) bits += byte.toString(2).padStart(8, '0');
   let out = '';

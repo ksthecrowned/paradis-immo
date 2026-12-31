@@ -11,10 +11,12 @@ import {
 import { ApiError } from '@/lib/api';
 import type { PaginatedMeta } from '@/lib/http/types';
 import {
+  getPayoutBalance,
   listMyPayouts,
   payoutStatusLabel,
   payoutStatusTone,
   requestPayout,
+  type PayoutBalance,
   type PublicPayout,
 } from '@/lib/owner/payouts';
 import { ROUTES } from '@/lib/routes';
@@ -47,7 +49,7 @@ function errorNotice(err: unknown): Notice {
   if (body.code === 'MINIMUM_PAYOUT_NOT_REACHED') {
     return {
       tone: 'danger',
-      message: `Solde disponible ${formatMoney(String(body.balance ?? 0), 'XAF')} — seuil atteint : ${formatMoney(String(body.minPayoutAmount ?? 0), 'XAF')}.`,
+      message: `Votre solde est de ${formatMoney(String(body.balance ?? 0), 'XAF')}. Il faut au moins ${formatMoney(String(body.minPayoutAmount ?? 0), 'XAF')} pour un reversement.`,
     };
   }
   if (body.code === 'NO_VERIFIED_PAYOUT_ACCOUNT') {
@@ -68,11 +70,16 @@ export function OwnerPayoutsPanel(): React.JSX.Element {
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<Notice>(null);
   const [requesting, setRequesting] = useState(false);
+  const [balance, setBalance] = useState<PayoutBalance | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const result = await listMyPayouts({ page, pageSize });
+      const [result, solde] = await Promise.all([
+        listMyPayouts({ page, pageSize }),
+        getPayoutBalance(),
+      ]);
+      setBalance(solde);
       setRows(result.data);
       setMeta(result.meta);
       setNotice(null);
@@ -94,22 +101,34 @@ export function OwnerPayoutsPanel(): React.JSX.Element {
   }, [load]);
 
   const handleRequest = useCallback(async () => {
-    if (!await appDialog.confirm({ message: 'Demander un reversement du solde disponible ?' })) return;
+    if (!balance) return;
+    if (
+      !(await appDialog.confirm({
+        title: `Recevoir ${formatMoney(balance.balance, balance.currency)} ?`,
+        message: 'Tout votre solde disponible partira vers votre compte de reversement.',
+        confirmLabel: 'Demander le reversement',
+      }))
+    ) {
+      return;
+    }
     setRequesting(true);
     try {
       const payout = await requestPayout();
-      setNotice({
-        tone: 'success',
-        message: `Reversement de ${formatMoney(payout.amount, payout.currency)} demandé.`,
-      });
       setPage(1);
       await load();
+      setNotice({
+        tone: 'success',
+        message:
+          payout.status === 'PAID'
+            ? `${formatMoney(payout.amount, payout.currency)} versés sur votre compte.`
+            : `Reversement de ${formatMoney(payout.amount, payout.currency)} demandé. Vous serez prévenu quand l’argent partira.`,
+      });
     } catch (err) {
       setNotice(errorNotice(err));
     } finally {
       setRequesting(false);
     }
-  }, [load]);
+  }, [balance, load]);
 
   const columns = useMemo<ListColumn<PublicPayout>[]>(
     () => [
@@ -167,11 +186,12 @@ export function OwnerPayoutsPanel(): React.JSX.Element {
 
   return (
     <section className="space-y-4">
+      {balance ? <BalanceCard balance={balance} /> : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            disabled={requesting}
+            disabled={requesting || !canRequest(balance)}
             onClick={() => void handleRequest()}
             className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
           >
@@ -218,5 +238,62 @@ export function OwnerPayoutsPanel(): React.JSX.Element {
         enableClientFilters
       />
     </section>
+  );
+}
+
+function canRequest(balance: PayoutBalance | null): boolean {
+  return (
+    balance !== null &&
+    balance.hasVerifiedAccount &&
+    Number(balance.pendingAmount) === 0 &&
+    Number(balance.balance) > 0 &&
+    Number(balance.balance) >= Number(balance.minPayoutAmount)
+  );
+}
+
+/** Ce que le propriétaire peut recevoir, et ce qui retient le reste. */
+function BalanceCard({
+  balance,
+}: {
+  balance: PayoutBalance;
+}): React.JSX.Element {
+  const money = (value: string): string => formatMoney(value, balance.currency);
+  const next = !balance.hasVerifiedAccount
+    ? 'Ajoutez un compte de reversement et faites-le vérifier pour recevoir cette somme.'
+    : Number(balance.pendingAmount) > 0
+      ? `${money(balance.pendingAmount)} sont déjà en route vers votre compte.`
+      : Number(balance.balance) < Number(balance.minPayoutAmount)
+        ? `Un reversement part à partir de ${money(balance.minPayoutAmount)}.`
+        : balance.payoutFrequency === 'MONTHLY'
+          ? 'Le reversement part tout seul le 10 du mois. Vous pouvez aussi le demander maintenant.'
+          : 'Demandez le reversement quand vous le souhaitez.';
+  const held = [
+    { label: 'Dépôts de garantie gardés', value: balance.heldDeposits },
+    { label: 'Paiements contestés', value: balance.disputedAmount },
+  ].filter((row) => Number(row.value) !== 0);
+
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-5 rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <div className="max-w-md">
+        <p className="text-sm text-muted">Solde disponible</p>
+        <p className="mt-1 font-display text-3xl font-bold text-active">
+          {money(balance.balance)}
+        </p>
+        <p className="mt-2 text-sm text-muted">{next}</p>
+      </div>
+      {held.length > 0 ? (
+        <dl className="space-y-2 text-sm">
+          {held.map((row) => (
+            <div key={row.label} className="flex justify-between gap-8">
+              <dt className="text-muted">{row.label}</dt>
+              <dd className="font-semibold text-active">{money(row.value)}</dd>
+            </div>
+          ))}
+          <p className="max-w-xs text-muted">
+            Ces sommes ne sont pas dans votre solde.
+          </p>
+        </dl>
+      ) : null}
+    </div>
   );
 }

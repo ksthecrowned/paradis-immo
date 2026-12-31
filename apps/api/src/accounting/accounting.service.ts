@@ -6,6 +6,7 @@ import {
 import {
   LedgerEntryType,
   MemberStatus,
+  OrganizationType,
   OrgMemberRole,
   Prisma,
 } from '@prisma/client';
@@ -129,10 +130,31 @@ export class AccountingService {
   async listStatements(
     userId: string,
   ): Promise<Array<Record<string, unknown>>> {
-    const orgIds = await this.ownerOrgIds(userId);
-    if (orgIds.length === 0) return [];
+    // Un relevé d'une organisation d'agence peut être celui d'un autre client :
+    // il faut que son mandat porte sur un bien de l'utilisateur.
+    const [orgs, mandates] = await Promise.all([
+      this.prisma.organization.findMany({
+        where: {
+          type: OrganizationType.OWNER,
+          OR: [
+            { properties: { some: { ownerId: userId } } },
+            { members: { some: { userId, status: MemberStatus.ACTIVE } } },
+          ],
+        },
+        select: { id: true },
+      }),
+      this.prisma.mandate.findMany({
+        where: { property: { ownerId: userId } },
+        select: { id: true },
+      }),
+    ]);
     const rows = await this.prisma.ownerStatement.findMany({
-      where: { ownerOrgId: { in: orgIds } },
+      where: {
+        OR: [
+          { ownerOrgId: { in: orgs.map((o) => o.id) } },
+          { mandateId: { in: mandates.map((m) => m.id) } },
+        ],
+      },
       orderBy: { periodStart: 'desc' },
       take: 100,
     });
@@ -175,6 +197,7 @@ export class AccountingService {
 
     const where: Prisma.LedgerEntryWhereInput = {
       ownerOrgId: { in: scope.ownerOrgIds },
+      ...(scope.propertyIds ? { propertyId: { in: scope.propertyIds } } : {}),
       occurredAt: { gte: input.periodStart, lt: input.periodEnd },
       ...(input.mandateId ? { mandateId: input.mandateId } : {}),
     };
@@ -229,8 +252,13 @@ export class AccountingService {
 
     const ownerOrgId =
       (
-        await this.prisma.property.findFirst({
-          where: { ownerId: userId },
+        await this.prisma.organizationMember.findFirst({
+          where: {
+            userId,
+            status: MemberStatus.ACTIVE,
+            role: OrgMemberRole.OWNER,
+            organization: { type: OrganizationType.OWNER },
+          },
           select: { organizationId: true },
         })
       )?.organizationId ?? scope.ownerOrgIds[0];
@@ -412,8 +440,16 @@ export class AccountingService {
     userId: string,
     filter: RangeFilter,
   ): Promise<LedgerScope> {
-    const ownerOrgIds = await this.ownerOrgIds(userId);
-    if (!filter.propertyId) return { ownerOrgIds };
+    // Le bien, pas l'organisation : une organisation d'agence réunit les
+    // biens de plusieurs propriétaires.
+    const owned = await this.prisma.property.findMany({
+      where: { ownerId: userId },
+      select: { id: true, organizationId: true },
+    });
+    const ownerOrgIds = [...new Set(owned.map((p) => p.organizationId))];
+    if (!filter.propertyId) {
+      return { ownerOrgIds, propertyIds: owned.map((p) => p.id) };
+    }
     const property = await this.prisma.property.findUnique({
       where: { id: filter.propertyId },
       select: { ownerId: true },

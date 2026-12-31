@@ -25,8 +25,8 @@ describe('activity mappers', () => {
       status: 'CONFIRMED',
       paymentId: null,
       createdAt: '2026-09-01T10:00:00.000Z',
-      slotStartAt: '2026-09-10T09:00:00.000Z',
-      slotEndAt: '2026-09-10T09:30:00.000Z',
+      slotStartAt: '2026-09-10T09:00:00',
+      slotEndAt: '2026-09-10T09:30:00',
     };
     const item = mapVisitToActivityItem(visit, glance);
     expect(item.segment).toBe('visits');

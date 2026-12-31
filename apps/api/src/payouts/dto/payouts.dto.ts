@@ -6,7 +6,9 @@ import {
   IsOptional,
   IsString,
   Max,
+  MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 import {
   PaymentProvider,
@@ -104,4 +106,20 @@ export class UpdatePayoutSettingsDto {
   @IsInt()
   @Min(0)
   minPayoutAmount?: number;
+}
+
+/** POST admin/payouts/:id/confirm */
+export class ConfirmPayoutDto {
+  @IsString()
+  @MinLength(3)
+  @MaxLength(100)
+  reference!: string;
+}
+
+/** POST admin/payouts/:id/fail */
+export class FailPayoutDto {
+  @IsString()
+  @MinLength(3)
+  @MaxLength(500)
+  reason!: string;
 }

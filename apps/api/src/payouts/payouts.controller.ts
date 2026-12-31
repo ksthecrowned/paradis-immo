@@ -21,6 +21,12 @@ import { ListPayoutsQueryDto, RequestPayoutDto } from './dto/payouts.dto';
 export class PayoutsController {
   constructor(private readonly payouts: PayoutsService) {}
 
+  @Get('balance')
+  @ApiOperation({ summary: 'Solde disponible et ce qui est retenu (OWNER)' })
+  balance(@CurrentUser() current: AuthenticatedUser) {
+    return this.payouts.myBalance(current.userId);
+  }
+
   @Get('mine')
   @ApiOperation({ summary: 'Reversements reçus (OWNER)' })
   listMine(

@@ -6,6 +6,7 @@ import {
   isWebAccountActive,
   resolveDashboardPath,
 } from '@/lib/web-account';
+import { pendingInvitation } from '@/lib/return-path';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -43,6 +44,13 @@ export default function OnboardingRolePage(): React.JSX.Element {
 
     if (session.user && isWebAccountActive(session.user)) {
       router.replace(resolveDashboardPath(session.user));
+      return;
+    }
+
+    // Un compte créé depuis une invitation y retourne, sans choisir de rôle.
+    const invitation = pendingInvitation();
+    if (invitation) {
+      router.replace(`/invitations/${invitation}`);
       return;
     }
 

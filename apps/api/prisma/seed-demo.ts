@@ -210,6 +210,7 @@ async function seedLease(input: {
       currency: 'XAF',
       method: mobile ? ('MOBILE_MONEY' as const) : ('CASH' as const),
       provider: mobile ? ('MOMO' as const) : null,
+      providerRef: mobile ? `MP${paymentId.slice(0, 8).toUpperCase()}` : null,
       status: 'VALIDATED' as const,
       validatedAt: due,
       validatedBy: mobile ? null : SEED_IDS.userAgent,
@@ -233,6 +234,34 @@ async function seedLease(input: {
       },
       update: payment,
     });
+    // Le grand livre alimente le solde à reverser au propriétaire.
+    for (const [type, amount, label] of [
+      ['RENT_IN', total, 'Loyer encaissé'],
+      ['FEE', -Math.round(input.rent * 0.08), 'Honoraires de gestion (8 %)'],
+    ] as const) {
+      const entry = {
+        propertyId: input.propertyId,
+        ownerOrgId: SEED_IDS.orgParadisImmo,
+        agencyOrgId: SEED_IDS.orgParadisImmo,
+        type,
+        amount,
+        currency: 'XAF',
+        label,
+        occurredAt: due,
+      };
+      await prisma.ledgerEntry.upsert({
+        where: {
+          sourceType_sourceId_type_propertyId: {
+            sourceType: 'PAYMENT',
+            sourceId: paymentId,
+            type,
+            propertyId: input.propertyId,
+          },
+        },
+        create: { sourceType: 'PAYMENT', sourceId: paymentId, ...entry },
+        update: entry,
+      });
+    }
   }
 }
 
@@ -405,6 +434,49 @@ async function seedTicket(
   });
 }
 
+/** Compte du propriétaire et un premier reversement déjà parti. */
+async function seedPayout(): Promise<void> {
+  const org = await prisma.organization.findFirst({
+    where: {
+      type: 'OWNER',
+      members: { some: { userId: SEED_IDS.userOwner, role: 'OWNER' } },
+    },
+    select: { id: true },
+  });
+  if (!org) return;
+  const accountId = id('payout-account');
+  await prisma.payoutAccount.upsert({
+    where: { id: accountId },
+    create: {
+      id: accountId,
+      organizationId: org.id,
+      type: 'MOBILE_MONEY',
+      provider: 'MOMO',
+      phone: '+242060000003',
+      holderName: 'Propriétaire Test',
+      isDefault: true,
+      verifiedAt: month(-6, 2),
+    },
+    update: {},
+  });
+  await prisma.payout.upsert({
+    where: { id: id('payout:1') },
+    create: {
+      id: id('payout:1'),
+      organizationId: org.id,
+      payoutAccountId: accountId,
+      amount: 850_000,
+      currency: 'XAF',
+      kind: 'OWNER_NET',
+      status: 'PAID',
+      providerRef: 'DEMO-VIR-001',
+      createdAt: month(-1, 10),
+      paidAt: month(-1, 10),
+    },
+    update: {},
+  });
+}
+
 async function main(): Promise<void> {
   await seedLease({
     key: 'centre-ville',
@@ -484,9 +556,10 @@ async function main(): Promise<void> {
       ['TEAM', 2880, 'Bonjour, entre 9 h et 11 h. Il vous appellera en arrivant.'],
     ],
   });
+  await seedPayout();
   await seedOffer('villa', SEED_IDS.propSale, 62_000_000);
   console.log(
-    '✓ Démo : 2 baux, loyers et paiements, 1 état des lieux, 2 séjours, 3 visites, 2 tickets, 1 candidature, 2 conversations, 1 offre',
+    '✓ Démo : 2 baux, loyers et paiements, 1 état des lieux, 2 séjours, 3 visites, 2 tickets, 1 candidature, 2 conversations, 1 offre, 1 reversement',
   );
 }
 

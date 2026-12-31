@@ -15,6 +15,7 @@ import { ReceiptController } from './receipts/receipt.controller';
 import { PaymentValidatedProcessor } from './receipts/payment-validated.processor';
 import { ReconciliationService } from './reconciliation.service';
 import { ReconciliationController } from './reconciliation.controller';
+import { AuditLogModule } from '../common/audit-log.module';
 import { AdminPermissionGuard } from '../admin/admin-permission.guard';
 
 @Module({
@@ -25,6 +26,7 @@ import { AdminPermissionGuard } from '../admin/admin-permission.guard';
     MandatesModule,
     forwardRef(() => LeasesModule),
     DocumentsModule,
+    AuditLogModule,
   ],
   controllers: [
     PaymentsController,

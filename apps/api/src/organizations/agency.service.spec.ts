@@ -7,10 +7,11 @@ import {
 } from '@nestjs/common';
 import { OrgMemberRole, ReviewSourceType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { AuditLogService } from '../common/audit-log.service';
 import { EmailService } from '../auth/email.service';
 import { InfobipOtpService } from '../auth/infobip-otp.service';
 import { R2Service } from '../media/r2.service';
-import { AgencyService } from './agency.service';
+import { AgencyService, hasBlockedWord } from './agency.service';
 import { purgeStaleFixture } from '../testing/stale-fixture-purge';
 
 describe('AgencyService (spec 02)', () => {
@@ -59,6 +60,7 @@ describe('AgencyService (spec 02)', () => {
       providers: [
         AgencyService,
         PrismaService,
+        AuditLogService,
         { provide: EmailService, useValue: fakeEmail },
         { provide: InfobipOtpService, useValue: fakeInfobip },
         { provide: R2Service, useValue: fakeR2 },
@@ -458,5 +460,35 @@ describe('AgencyService (spec 02)', () => {
     // FLAGGED reviews never count toward the public rating.
     expect(org.reviewCount).toBe(1);
     expect(org.rating).toBe(4);
+  });
+
+  it('ne retient que les mots entiers, et un signalement ne masque rien', async () => {
+    const review = await prisma.organizationReview.create({
+      data: {
+        organizationId: orgId,
+        authorName: 'Client',
+        body: 'Logement conforme au contrat, quatre fois mieux que prévu.',
+        rating: 2,
+      },
+    });
+    expect(hasBlockedWord(review.body)).toBe(false);
+    expect(hasBlockedWord('Une arnaque !')).toBe(true);
+
+    const reported = await agency.flagReview(managerId, review.id);
+    expect(reported.status).toBe('REPORTED');
+    await agency.refreshMetrics(orgId);
+    const org = await prisma.organization.findUniqueOrThrow({
+      where: { id: orgId },
+    });
+    expect(org.reviewCount).toBe(2);
+
+    const queue = await agency.listReviewsToModerate();
+    expect(queue.some((r) => r.id === review.id)).toBe(true);
+    await agency.moderateReview(managerId, review.id, 'HIDDEN');
+    const after = await prisma.organization.findUniqueOrThrow({
+      where: { id: orgId },
+    });
+    expect(after.reviewCount).toBe(1);
+    await prisma.organizationReview.delete({ where: { id: review.id } });
   });
 });

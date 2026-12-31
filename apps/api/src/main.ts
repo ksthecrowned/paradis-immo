@@ -80,6 +80,8 @@ async function bootstrap() {
       'Authorization',
       'X-Idempotency-Key',
       'X-Request-Id',
+      // Code à usage unique exigé par les routes finance de l'administration.
+      'X-TOTP-Code',
     ],
     exposedHeaders: ['X-Request-Id'],
   });

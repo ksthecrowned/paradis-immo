@@ -12,6 +12,7 @@ import {
   Prisma,
 } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { PUBLIC_REVIEW_STATUSES } from './agency.service';
 import { SEED_IDS } from '../common/constants/seed-ids';
 
 const PARADIS_IMMO_ID = SEED_IDS.orgParadisImmo;
@@ -155,7 +156,10 @@ export class OrganizationsService {
         message: 'Organization not found',
       });
     }
-    const where = { organizationId, status: 'PUBLISHED' };
+    const where = {
+      organizationId,
+      status: { in: PUBLIC_REVIEW_STATUSES },
+    };
     const safePage = Math.max(1, page);
     const safeSize = Math.min(50, Math.max(1, pageSize));
     const [total, rows] = await Promise.all([
