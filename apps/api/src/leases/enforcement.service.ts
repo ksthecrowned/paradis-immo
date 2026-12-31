@@ -277,6 +277,7 @@ export class EnforcementService {
             address: true,
             ownerId: true,
             organization: { select: { name: true } },
+            agencyClient: { select: { displayName: true } },
           },
         },
         tenant: { select: { name: true, phone: true } },
@@ -306,7 +307,12 @@ export class EnforcementService {
         message: 'This lease has no overdue rent — no formal notice to send',
       });
     }
-    const oldest = Math.max(...balance.lines.map((l) => l.daysOverdue));
+    const oldest = Math.max(
+      0,
+      ...balance.lines
+        .filter((l) => l.kind !== RentScheduleKind.DEPOSIT)
+        .map((l) => l.daysOverdue),
+    );
     if (oldest < FORMAL_NOTICE_DAYS) {
       throw new BadRequestException({
         code: 'FORMAL_NOTICE_NOT_DUE',
@@ -335,12 +341,21 @@ export class EnforcementService {
     const overdueLines = balance.lines.filter(
       (l) => l.kind !== RentScheduleKind.DEPOSIT && l.daysOverdue > 0,
     );
+    const owner = lease.property.ownerId
+      ? await this.prisma.user.findUnique({
+          where: { id: lease.property.ownerId },
+          select: { name: true },
+        })
+      : null;
     const reference = `MED-${lease.id.slice(0, 8)}-${Date.now()}`;
     const pdf = await renderFormalNoticePdf({
       reference,
       issuedAt: new Date(),
       agencyName: lease.property.organization.name,
-      landlordName: lease.property.title,
+      landlordName:
+        owner?.name ??
+        lease.property.agencyClient?.displayName ??
+        lease.property.organization.name,
       tenantName: lease.tenant?.name ?? 'Locataire',
       tenantPhone: lease.tenant?.phone ?? lease.invitedPhone ?? '—',
       propertyAddress: lease.property.address,

@@ -1,24 +1,24 @@
 'use client';
 
+import { AuthShell } from '@/components/auth-shell';
 import { DashIcon } from '@/components/dash-icon';
 import { useTheme } from '@/components/theme-provider';
 import { loginWithPassword } from '@/lib/auth';
 import { DASH_ICONS } from '@/lib/dash-icons';
 import { signIn, signOut, useSession } from 'next-auth/react';
-import { BrandGlyph } from '@/components/brand-glyph';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FormEvent, Suspense, useEffect, useState } from 'react';
 
 const inputClass =
-  'block w-full rounded-xl border border-input-border bg-search px-3.5 py-3 text-sm text-active placeholder:text-placeholder transition-colors focus:border-accent-ink focus:outline-none focus:ring-2 focus:ring-accent-ink/25';
+  'block w-full rounded-lg border border-input-border bg-card px-3.5 py-3 text-sm text-active placeholder:text-placeholder transition-colors focus:border-accent-ink focus:outline-none focus:ring-2 focus:ring-accent-ink/25';
 
 const btnPrimaryClass =
-  'inline-flex w-full items-center justify-center rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-on-accent transition-colors hover:bg-accent/90 disabled:opacity-50';
+  'inline-flex w-full items-center justify-center rounded-lg bg-action px-4 py-3.5 text-sm font-semibold text-on-action transition-colors hover:bg-action-hover disabled:opacity-50';
 
 const btnSecondaryClass =
-  'inline-flex w-full items-center justify-center gap-3 rounded-xl border border-border bg-background px-4 py-3 text-sm font-semibold text-active transition-colors hover:bg-card-hover disabled:opacity-50';
+  'inline-flex w-full items-center justify-center gap-3 rounded-lg border border-border bg-card px-4 py-3.5 text-sm font-semibold text-active transition-colors hover:bg-card-hover disabled:opacity-50';
 
 const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === 'true';
 
@@ -84,22 +84,17 @@ function LoginForm(): React.JSX.Element {
   }
 
   return (
-    <main className="relative flex min-h-screen flex-col bg-background">
-      <header className="relative z-10 flex items-center justify-between px-4 py-5 sm:px-8">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2.5 text-foreground"
-        >
-          <BrandGlyph size={36} />
-          <span className="text-lg font-extrabold tracking-[-0.04em]">
-            Paradis Immo
-          </span>
-        </Link>
+    <AuthShell
+      title="Connectez-vous à votre espace"
+      description="Retrouvez vos biens, vos mandats, vos baux et vos paiements."
+      topRight={
         <button
           type="button"
           onClick={toggleTheme}
-          className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-card text-muted transition-colors hover:bg-card-hover hover:text-active"
-          aria-label="Basculer le thème"
+          className="inline-flex size-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-card-hover hover:text-active"
+          aria-label={
+            theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'
+          }
         >
           <DashIcon
             icon={theme === 'dark' ? DASH_ICONS.sun : DASH_ICONS.moon}
@@ -107,20 +102,8 @@ function LoginForm(): React.JSX.Element {
             height={20}
           />
         </button>
-      </header>
-
-      <div className="relative z-10 flex flex-1 items-center justify-center px-4 pb-12 pt-4">
-        <div className="w-full max-w-105">
-          <div className="mb-8 text-center sm:text-start">
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">
-              Bon retour
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              Connectez-vous pour gérer vos biens, mandats et paiements.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card/90 p-6 shadow-sm backdrop-blur-sm sm:p-8">
+      }
+    >
             {googleEnabled ? (
               <>
                 <button
@@ -159,7 +142,7 @@ function LoginForm(): React.JSX.Element {
               <div className="space-y-2.5">
                 <label
                   htmlFor="login-email"
-                  className="block text-sm font-medium text-muted"
+                  className="block text-sm font-medium text-active"
                 >
                   Email
                 </label>
@@ -177,7 +160,7 @@ function LoginForm(): React.JSX.Element {
               <div className="space-y-2.5">
                 <label
                   htmlFor="login-password"
-                  className="block text-sm font-medium text-muted"
+                  className="block text-sm font-medium text-active"
                 >
                   Mot de passe
                 </label>
@@ -231,7 +214,6 @@ function LoginForm(): React.JSX.Element {
                 {busy ? 'Connexion…' : 'Se connecter'}
               </button>
             </form>
-          </div>
 
           <p className="mt-6 text-center text-sm text-muted">
             Pas encore de compte ?{' '}
@@ -242,9 +224,7 @@ function LoginForm(): React.JSX.Element {
               Créer un compte
             </Link>
           </p>
-        </div>
-      </div>
-    </main>
+    </AuthShell>
   );
 }
 

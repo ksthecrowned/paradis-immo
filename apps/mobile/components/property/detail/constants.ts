@@ -1,9 +1,7 @@
 import type { Property, PropertyMapView } from '@/types/property';
 import { Ionicons } from '@expo/vector-icons';
 
-export const MAP_HEIGHT = 400;
-/** Show footer CTAs once the user has scrolled past most of the map hero. */
-export const CTA_SCROLL_THRESHOLD = MAP_HEIGHT * 0.4;
+export const MAP_HEIGHT = 300;
 export const DESCRIPTION_PREVIEW_LINES = 4;
 
 export const MAP_VIEW_META: Record<
@@ -45,7 +43,7 @@ export function buildAmenities(property: Property): PropertyAmenity[] {
   if (property.bathrooms != null) {
     amenities.push({
       icon: 'water-outline',
-      label: `${property.bathrooms} sdb`,
+      label: `${property.bathrooms} bain${property.bathrooms > 1 ? 's' : ''}`,
     });
   }
   if (property.surface) {

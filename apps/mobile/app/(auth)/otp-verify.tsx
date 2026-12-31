@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { sanitizeReturnTo } from '@/lib/auth-guard';
+import { Text, TextInput, type TextInputRef } from '@/components/ui/Text';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -14,8 +15,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -39,7 +38,7 @@ export default function OTPVerifyScreen(): React.JSX.Element {
   const returnTo = sanitizeReturnTo(returnToParam);
   const purpose = flow === 'login' ? 'LOGIN' : 'REGISTER';
 
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputRef>(null);
   const [code, setCode] = useState('');
   const [focused, setFocused] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -303,7 +302,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   otpInput: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     opacity: 0.02,
     color: 'transparent',
   },

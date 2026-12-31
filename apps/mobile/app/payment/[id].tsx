@@ -1,5 +1,6 @@
 import { PropertySummaryCard } from '@/components/property/PropertySummaryCard';
-import { CircleIconButton } from '@/components/ui/CircleIconButton';
+import { Backdrop } from '@/components/ui/Backdrop';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { colors, radii, spacing } from '@/constants/theme';
 import { useFeedback } from '@/context/FeedbackContext';
@@ -25,21 +26,47 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { Text, TextInput } from '@/components/ui/Text';
 import {
   ActivityIndicator,
   Linking,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+const PROVIDERS: Array<{
+  key: MobileProvider;
+  label: string;
+  short: string;
+  bg: string;
+  fg: string;
+}> = [
+  { key: 'MOMO', label: 'MTN MoMo', short: 'MTN', bg: '#FFD84D', fg: '#13201B' },
+  {
+    key: 'AIRTEL',
+    label: 'Airtel Money',
+    short: 'Airtel',
+    bg: '#C8202B',
+    fg: '#FFFFFF',
+  },
+];
+
 function paramValue(value: string | string[] | undefined): string {
   if (Array.isArray(value)) return value[0] ?? '';
   return value ?? '';
+}
+
+function paymentProviderLabel(provider: string | null | undefined): string {
+  return (
+    PROVIDERS.find((item) => item.key === provider)?.label ?? 'Mobile Money'
+  );
+}
+
+function isWaiting(status: string): boolean {
+  return ['INITIATED', 'PENDING', 'PENDING_VALIDATION'].includes(status);
 }
 
 function formatXaf(value: number): string {
@@ -365,13 +392,8 @@ export default function PaymentScreen(): React.JSX.Element {
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.topBar, { paddingTop: insets.top + spacing.sm }]}>
-        <CircleIconButton onPress={() => router.back()} accessibilityLabel="Retour">
-          <Ionicons name="chevron-back" size={24} color={colors.ink} />
-        </CircleIconButton>
-        <Text style={styles.topTitle}>Paiement</Text>
-        <View style={styles.spacer} />
-      </View>
+      <Backdrop />
+      <ScreenHeader title="Paiement" />
 
       <ScrollView
         contentContainerStyle={[
@@ -380,8 +402,6 @@ export default function PaymentScreen(): React.JSX.Element {
         ]}
         keyboardShouldPersistTaps="handled"
       >
-        {property ? <PropertySummaryCard property={property} /> : null}
-
         {bookingId && holdRemainingSec !== null ? (
           <View style={styles.holdBanner}>
             <Ionicons
@@ -397,14 +417,14 @@ export default function PaymentScreen(): React.JSX.Element {
             >
               {holdRemainingSec > 0
                 ? `Dates bloquées encore ${Math.floor(holdRemainingSec / 60)} min ${holdRemainingSec % 60} s`
-                : 'Hold expiré — retournez au bien pour refaire une réservation.'}
+                : 'Le délai est dépassé. Retournez au bien pour refaire une réservation.'}
             </Text>
           </View>
         ) : null}
 
         <View style={styles.amountCard}>
-          <Text style={styles.amountLabel}>{payTitle}</Text>
           <Text style={styles.amountValue}>{displayAmount}</Text>
+          <Text style={styles.amountLabel}>{payTitle}</Text>
           {showExisting ? (
             <View style={styles.statusRow}>
               <StatusBadge
@@ -418,54 +438,57 @@ export default function PaymentScreen(): React.JSX.Element {
           ) : null}
         </View>
 
+        {property ? <PropertySummaryCard property={property} /> : null}
+
         {showCheckoutForm ? (
           <>
-            <Text style={styles.section}>Mobile Money</Text>
-            <View style={styles.mmBox}>
-              <Text style={styles.mmLabel}>Opérateur</Text>
-              <View style={styles.providers}>
-                {(['AIRTEL', 'MOMO'] as MobileProvider[]).map((p) => (
+            <Text style={styles.section}>Payer avec</Text>
+            <View style={styles.providers}>
+              {PROVIDERS.map((item) => {
+                const active = provider === item.key;
+                return (
                   <Pressable
-                    key={p}
-                    style={[
-                      styles.providerChip,
-                      provider === p && styles.providerChipActive,
-                    ]}
-                    onPress={() => setProvider(p)}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: provider === p }}
+                    key={item.key}
+                    style={[styles.provider, active && styles.providerActive]}
+                    onPress={() => setProvider(item.key)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: active }}
                   >
-                    <Text
-                      style={[
-                        styles.providerText,
-                        provider === p && styles.providerTextActive,
-                      ]}
+                    <View
+                      style={[styles.providerMark, { backgroundColor: item.bg }]}
                     >
-                      {p === 'AIRTEL' ? 'Airtel Money' : 'MoMo'}
-                    </Text>
+                      <Text style={[styles.providerMarkText, { color: item.fg }]}>
+                        {item.short}
+                      </Text>
+                    </View>
+                    <Text style={styles.providerName}>{item.label}</Text>
+                    <View style={[styles.radio, active && styles.radioActive]}>
+                      {active ? <View style={styles.radioDot} /> : null}
+                    </View>
                   </Pressable>
-                ))}
-              </View>
-              <Text style={styles.mmLabel}>Numéro</Text>
-              <TextInput
-                style={styles.phoneInput}
-                value={phone}
-                onChangeText={setPhone}
-                keyboardType="phone-pad"
-                placeholder="06 XXX XX XX"
-                placeholderTextColor={colors.muted}
-                autoComplete="tel"
-              />
-              <Text style={styles.mmHint}>
-                Vous recevrez une demande de confirmation sur ce numéro
-                (simulation en environnement de test).
-              </Text>
+                );
+              })}
             </View>
+            <Text style={styles.section}>Numéro à débiter</Text>
+            <TextInput
+              style={styles.phoneInput}
+              value={phone}
+              onChangeText={setPhone}
+              keyboardType="phone-pad"
+              placeholder="06 XXX XX XX"
+              placeholderTextColor={colors.muted}
+              autoComplete="tel"
+              accessibilityLabel="Numéro Mobile Money à débiter"
+            />
+            <Text style={styles.mmHint}>
+              Vous recevrez une demande de confirmation sur ce numéro
+              {__DEV__ ? ' (simulée en environnement de test)' : ''}.
+            </Text>
             <View style={styles.cashNote}>
               <Text style={styles.cashNoteText}>
-                {`Paiement en espèces : rien à faire dans l’app. Remettez l’argent à ${
+                {`En espèces : remettez l’argent à ${
                   agentName ? agentName : `un agent de ${agencyName}`
-                } — l’enregistrement se fait depuis le tableau de bord gérant.`}
+                }, qui l’enregistre pour vous. Rien à faire dans l’app.`}
               </Text>
             </View>
           </>
@@ -475,8 +498,8 @@ export default function PaymentScreen(): React.JSX.Element {
           <View style={styles.cashNote}>
             <Text style={styles.cashNoteText}>
               {existing.method === 'MOBILE_MONEY'
-                ? `Mobile Money (${existing.provider ?? '—'}) — ${paymentStatusLabel(existing.status)}. Surveillez votre téléphone pour confirmer.`
-                : `Paiement en espèces — ${paymentStatusLabel(existing.status)}. Géré par l’agence depuis le tableau de bord.`}
+                ? `${paymentProviderLabel(existing.provider)} : ${paymentStatusLabel(existing.status).toLowerCase()}.${isWaiting(existing.status) ? ' Confirmez sur votre téléphone avec votre code secret.' : ''}`
+                : `Espèces : ${paymentStatusLabel(existing.status).toLowerCase()}. L’agence enregistre ce paiement.`}
             </Text>
             <Text style={styles.mmHint}>
               Mode : {paymentMethodLabel(existing.method)}
@@ -563,7 +586,7 @@ export default function PaymentScreen(): React.JSX.Element {
             <ActivityIndicator color={colors.onPrimary} />
           ) : (
             <Text style={styles.ctaText}>
-              {isCheckout ? 'Payer · Mobile Money' : 'Fermer'}
+              {isCheckout ? `Payer ${displayAmount}` : 'Fermer'}
             </Text>
           )}
         </Pressable>
@@ -596,20 +619,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   backLinkText: { color: colors.onPrimary, fontWeight: '700' },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.md,
-  },
-  topTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 18,
-    fontWeight: '800',
-    color: colors.ink,
-  },
-  spacer: { width: 54 },
   content: { paddingHorizontal: spacing.md, gap: spacing.md },
   holdBanner: {
     flexDirection: 'row',
@@ -631,14 +640,15 @@ const styles = StyleSheet.create({
     color: colors.danger,
     fontWeight: '700' as const,
   },
-  amountCard: {
-    padding: 16,
-    borderRadius: radii.lg,
-    backgroundColor: colors.primaryMuted,
-    gap: 8,
+  amountCard: { alignItems: 'center', gap: 6, paddingVertical: 14 },
+  amountLabel: { fontSize: 16, color: colors.muted, textAlign: 'center' },
+  amountValue: {
+    fontSize: 44,
+    lineHeight: 50,
+    fontWeight: '600',
+    letterSpacing: -1.8,
+    color: colors.ink,
   },
-  amountLabel: { fontSize: 13, fontWeight: '600', color: colors.muted },
-  amountValue: { fontSize: 22, fontWeight: '800', color: colors.primaryInk },
   statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -646,49 +656,67 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   refText: { fontSize: 12, fontWeight: '600', color: colors.muted },
-  section: { fontSize: 15, fontWeight: '800', color: colors.ink },
-  mmBox: {
-    padding: 14,
-    borderRadius: radii.lg,
-    backgroundColor: colors.surface,
+  section: {
+    marginTop: 4,
+    marginBottom: -4,
+    fontSize: 18,
+    fontWeight: '600',
+    color: colors.ink,
+  },
+  providers: { gap: 10 },
+  provider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingVertical: 13,
+    paddingLeft: 13,
+    paddingRight: 18,
+    borderRadius: 26,
     borderWidth: 1,
     borderColor: colors.border,
-    gap: 10,
+    backgroundColor: colors.surface,
   },
-  mmLabel: { fontSize: 13, fontWeight: '700', color: colors.ink },
-  providers: { flexDirection: 'row', gap: 8 },
-  providerChip: {
-    flex: 1,
-    minHeight: 44,
+  providerActive: { borderColor: colors.primary },
+  providerMark: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  providerMarkText: { fontSize: 13, fontWeight: '900' },
+  providerName: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.ink },
+  radio: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.muted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioActive: { borderColor: colors.primary },
+  radioDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: colors.primary,
+  },
+  phoneInput: {
+    minHeight: 56,
     borderRadius: radii.full,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.bg,
-  },
-  providerChipActive: {
-    borderColor: colors.primaryInk,
-    backgroundColor: colors.primaryMuted,
-  },
-  providerText: { fontSize: 13, fontWeight: '700', color: colors.ink },
-  providerTextActive: { color: colors.primaryInk },
-  phoneInput: {
-    minHeight: 48,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: 14,
-    fontSize: 16,
-    fontWeight: '600',
+    paddingHorizontal: 22,
+    fontSize: 17,
+    fontWeight: '500',
     color: colors.ink,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.surface,
   },
   mmHint: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 14,
     color: colors.muted,
-    lineHeight: 18,
+    lineHeight: 20,
   },
   cashNote: {
     padding: 14,
@@ -716,10 +744,12 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+    paddingTop: 12,
     paddingHorizontal: spacing.md,
+    backgroundColor: colors.bg,
   },
   cta: {
-    minHeight: 54,
+    minHeight: 56,
     borderRadius: radii.full,
     backgroundColor: colors.primary,
     alignItems: 'center',

@@ -202,7 +202,7 @@ export function PropertyDetailView({
               <div className="space-y-3">
                 <Link
                   href={paths.edit(propertyId)}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-accent-ink bg-accent px-3 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-light"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-accent-ink bg-action px-3 py-2 text-sm font-medium text-on-action transition-colors hover:bg-action-hover"
                 >
                   <Icon icon="mdi:pencil" className="h-4 w-4" />
                   Modifier
@@ -444,12 +444,9 @@ export function PropertyDetailView({
       />
 
       {/* Header compact — approche hybride */}
-      <header className="border-b border-border pb-5">
+      <header className="-mt-3 border-b border-border pb-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 space-y-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              {property.title}
-            </h1>
             <p className="text-sm text-muted">
               {propertyTypeLabel(property.type)} ·{' '}
               {propertyModeLabel(property.mode)}

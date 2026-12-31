@@ -12,54 +12,57 @@
  */
 :root,
 html[data-bs-theme="dark"] {
-  /* SOMBRE — palmeraie profonde, mangue, embrun */
-  --background: #08271f;
+  /* SOMBRE — nuit, comme l'application mobile */
+  --background: #0c1512;
   --foreground: #edf5ef;
 
-  --topbar: #0b3128;
-  --sidebar: #0b3128;
-  --table: #0b3128;
-  --card: #103c31;
-  --card-hover: #15473a;
-  --border: #1c4f41;
-  --muted: #a3bdb2;
+  --topbar: #0f1a16;
+  --sidebar: #0f1a16;
+  --table: #131f1a;
+  --card: #131f1a;
+  --card-hover: #1c2a24;
+  --border: #26342e;
+  --muted: #a6b5ae;
   --active: #ffffff;
-  --heading: #a3bdb2;
-  --placeholder: #8aa79b;
-  --search: #0f382e;
-  --input-border: #2a5f50;
+  --heading: #f4f8f6;
+  --placeholder: #8b9b93;
+  --search: #1a2722;
+  --input-border: #34453d;
   --input-focus-border: #ffb627;
   --accent: #ffb627;
   --accent-light: #ffc85c;
   --accent-muted: rgba(255, 182, 39, 0.18);
-  --on-accent: #0c4a3a;
+  --on-accent: #13201b;
   --accent-ink: #ffb627;
   --brand-mark: #ffffff;
-  --success: #34c98a;
+  --success: #7fdcb0;
   --warning: #ff9a4d;
-  --on-warning: #08271f;
-  --danger: #ff6b62;
-  --scrollbar-thumb: #2a5f50;
-  --scrollbar-thumb-hover: #3a7664;
+  --on-warning: #0c1512;
+  --danger: #ff8475;
+  --scrollbar-thumb: #34453d;
+  --scrollbar-thumb-hover: #475a51;
+  --action: #ffb627;
+  --action-hover: #ffc85c;
+  --on-action: #13201b;
 }
 
 html[data-bs-theme="light"] {
   /* CLAIR — papier teinté de vert, texte palmeraie */
-  --background: #f5f9f6;
-  --foreground: #12332a;
+  --background: #f4f7f5;
+  --foreground: #13201b;
 
   --topbar: #ffffff;
   --sidebar: #ffffff;
   --table: #ffffff;
   --card: #ffffff;
-  --card-hover: #edf5ef;
-  --border: #dce8e0;
-  --muted: #4b6259;
-  --active: #0c4a3a;
-  --heading: #2e5145;
+  --card-hover: #eef4f1;
+  --border: #e1e7e4;
+  --muted: #52605a;
+  --active: #13201b;
+  --heading: #13201b;
   --placeholder: #647a71;
-  --search: #edf5ef;
-  --input-border: #dce8e0;
+  --search: #f4f7f5;
+  --input-border: #cdd6d2;
   --input-focus-border: #0c4a3a;
   --accent: #ffb627;
   --accent-light: #ffc85c;
@@ -70,9 +73,60 @@ html[data-bs-theme="light"] {
   --success: #1f7a55;
   --warning: #b45309;
   --on-warning: #ffffff;
-  --danger: #c62f2f;
+  --danger: #b93224;
   --scrollbar-thumb: #bfd3c8;
   --scrollbar-thumb-hover: #9cb8aa;
+  /* Action principale : palmeraie en clair, mangue en sombre */
+  --action: #0c4a3a;
+  --action-hover: #0f5c48;
+  --on-action: #ffffff;
+}
+
+/*
+ * Barre latérale de marque : palmeraie dans les deux thèmes. Les jetons sont
+ * redéfinis localement, donc les composants enfants n'ont rien à savoir.
+ */
+.brand-sidebar {
+  --sidebar: #0c4a3a;
+  --card: #125645;
+  --card-hover: #17604e;
+  --border: #1f6653;
+  --foreground: #ffffff;
+  --active: #ffffff;
+  --muted: #bcd8cc;
+  --heading: #94bfae;
+  --accent-ink: #ffb627;
+  --brand-mark: #ffffff;
+  --danger: #ffa39c;
+  --scrollbar-thumb: #2b7561;
+  --scrollbar-thumb-hover: #3d8d77;
+  color: var(--foreground);
+}
+
+html[data-bs-theme="dark"] .brand-sidebar {
+  --sidebar: #0a2a21;
+  --card: #103528;
+  --card-hover: #164434;
+  --border: #1a4436;
+}
+
+/* Bandeau et panneaux de marque : mêmes jetons clairs sur fond palmeraie. */
+.brand-panel {
+  --foreground: #ffffff;
+  --active: #ffffff;
+  --muted: #c9e0d6;
+  --brand-mark: #ffffff;
+  --accent-ink: #ffb627;
+  --action: #ffb627;
+  --action-hover: #ffc85c;
+  --on-action: #13201b;
+  background: #0c4a3a;
+  color: #ffffff;
+}
+
+/* Hors couche : prime sur les utilitaires px-* posés au cas par cas. */
+select:not([multiple]) {
+  padding-inline-end: 2.25rem;
 }
 
 @theme inline {
@@ -91,6 +145,9 @@ html[data-bs-theme="light"] {
   --color-search: var(--search);
   --color-input-border: var(--input-border);
   --color-input-focus-border: var(--input-focus-border);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-on-action: var(--on-action);
   --color-accent: var(--accent);
   --color-accent-light: var(--accent-light);
   --color-accent-muted: var(--accent-muted);
@@ -101,19 +158,27 @@ html[data-bs-theme="light"] {
   --color-warning: var(--warning);
   --color-on-warning: var(--on-warning);
   --color-danger: var(--danger);
-  --font-sans: var(--font-brand);
+  /* Instrument Sans pour lire et agir, Bricolage pour les titres et montants. */
+  --font-sans: var(--font-ui);
+  --font-display: var(--font-brand);
+  --shadow-card: 0 1px 2px rgb(8 39 31 / 0.04), 0 8px 24px -16px rgb(8 39 31 / 0.18);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-brand), system-ui, -apple-system, BlinkMacSystemFont,
+  font-family: var(--font-ui), system-ui, -apple-system, BlinkMacSystemFont,
     'Segoe UI', sans-serif;
   font-size: 16px;
   line-height: 1.5;
 }
 
 @layer base {
+  /* Le plugin forms dessine la flèche en fond : garder sa place libre. */
+  select:not([multiple]) {
+    text-overflow: ellipsis;
+  }
+
   a,
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),

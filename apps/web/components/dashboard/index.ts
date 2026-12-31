@@ -49,10 +49,11 @@ export {
   type BookingsCalendarProps,
 } from './bookings-calendar';
 export {
-  DashboardMarketProperties,
-} from './market-properties';
-export {
   VisitsCalendar,
   type VisitBookingSummary,
   type VisitsCalendarProps,
 } from './visits-calendar';
+export { DashboardHero, type HeroAction } from './dashboard-hero';
+export { EmptyState, type EmptyStateProps } from './empty-state';
+export { TaskList, type DashboardTask } from './task-list';
+export { ManagementHome } from './management-home';

@@ -1,16 +1,16 @@
-import { StatusBadge } from '@/components/ui/StatusBadge';
-import { colors, radii, spacing } from '@/constants/theme';
-import { formatDueLabel } from '@/lib/format-date-fr';
-import {
-  rentScheduleStatusLabel,
-  rentScheduleStatusTone,
-  type RentLineView,
-} from '@/lib/leases';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { colors, radii } from '@/constants/theme';
+import { daysUntil, formatDateFr, formatRelativeDue } from '@/lib/format-date-fr';
+import type { RentLineView } from '@/lib/leases';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 function formatFcfa(amount: number): string {
   return `${amount.toLocaleString('fr-FR').replace(/\u202f/g, ' ')} FCFA`;
 }
+
+/** Encre fixe : la carte est mangue dans les deux thèmes. */
+const INK = '#13201B';
 
 type Props = {
   line: RentLineView;
@@ -23,26 +23,42 @@ export function TenantRentCard({
   canPay,
   onPay,
 }: Props): React.JSX.Element {
+  const late = daysUntil(line.dueDate) < 0;
+  const relative = formatRelativeDue(line.dueDate);
+  const month = line.label.split(' ')[0]!.toLowerCase();
+
   return (
     <View style={styles.card}>
-      <Text style={styles.eyebrow}>Prochain loyer</Text>
       <View style={styles.row}>
-        <Text style={styles.label}>{line.label}</Text>
-        <StatusBadge
-          label={rentScheduleStatusLabel(line.status)}
-          tone={rentScheduleStatusTone(line.status)}
-        />
+        <Text style={styles.label}>
+          Loyer {/^[aeiouyâàéèêô]/.test(month) ? 'd’' : 'de '}
+          {month}
+        </Text>
+        <View style={[styles.when, late && styles.whenLate]}>
+          <Text style={[styles.whenText, late && styles.whenTextLate]}>
+            {relative.charAt(0).toUpperCase() + relative.slice(1)}
+          </Text>
+        </View>
       </View>
       <Text style={styles.amount}>{formatFcfa(line.amount)}</Text>
-      <Text style={styles.due}>Échéance · {formatDueLabel(line.dueDate)}</Text>
+      <Text style={styles.due}>
+        {late ? 'Attendu le' : 'À payer avant le'} {formatDateFr(line.dueDate)}
+      </Text>
       {canPay ? (
         <Pressable
-          style={({ pressed }) => [styles.payBtn, pressed && styles.payPressed]}
+          style={({ pressed }) => [styles.pay, pressed && styles.payPressed]}
           onPress={onPay}
           accessibilityRole="button"
-          accessibilityLabel="Payer le loyer"
         >
-          <Text style={styles.payText}>Payer</Text>
+          <Text style={styles.payText}>Payer mon loyer</Text>
+          <View style={styles.payIcon}>
+            <Ionicons
+              name="arrow-forward"
+              size={18}
+              color={INK}
+              style={styles.payArrow}
+            />
+          </View>
         </Pressable>
       ) : null}
     </View>
@@ -51,17 +67,9 @@ export function TenantRentCard({
 
 const styles = StyleSheet.create({
   card: {
-    gap: 6,
-    padding: spacing.md,
-    borderRadius: radii.lg,
+    padding: 20,
+    borderRadius: 30,
     backgroundColor: colors.primary,
-  },
-  eyebrow: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.onPrimary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
   },
   row: {
     flexDirection: 'row',
@@ -69,37 +77,45 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  label: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.onPrimary,
-  },
-  amount: {
-    fontSize: 26,
-    fontWeight: '800',
-    color: colors.onPrimary,
-    letterSpacing: -0.4,
-  },
-  due: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: colors.onPrimary,
-    marginBottom: 4,
-  },
-  payBtn: {
-    marginTop: 8,
-    minHeight: 48,
+  label: { flexShrink: 1, fontSize: 16, fontWeight: '500', color: INK },
+  when: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
     borderRadius: radii.full,
-    backgroundColor: colors.surface,
+    backgroundColor: 'rgba(19, 32, 27, 0.12)',
+  },
+  whenLate: { backgroundColor: '#8F2114' },
+  whenText: { fontSize: 14, fontWeight: '600', color: INK },
+  whenTextLate: { color: '#FFFFFF' },
+  amount: {
+    marginTop: 8,
+    fontSize: 38,
+    lineHeight: 44,
+    fontWeight: '600',
+    letterSpacing: -1.5,
+    color: INK,
+  },
+  due: { marginTop: 2, fontSize: 16, color: INK },
+  pay: {
+    height: 56,
+    marginTop: 16,
+    paddingLeft: 24,
+    paddingRight: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderRadius: radii.full,
+    backgroundColor: INK,
+  },
+  payPressed: { opacity: 0.88 },
+  payText: { fontSize: 16, fontWeight: '600', color: '#FFFFFF' },
+  payIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
   },
-  payPressed: {
-    opacity: 0.92,
-  },
-  payText: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: colors.primaryInk,
-  },
+  payArrow: { transform: [{ rotate: '-45deg' }] },
 });

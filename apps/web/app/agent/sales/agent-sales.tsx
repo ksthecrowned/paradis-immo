@@ -17,6 +17,7 @@ import {
   type PublicSaleInquiry,
   type SaleInquiryStatus,
 } from '@/lib/agent/sales';
+import { usePropertyTitles } from '@/hooks/use-property-titles';
 import { useRequireSession } from '@/hooks/use-require-session';
 import { ROUTES } from '@/lib/routes';
 import Link from 'next/link';
@@ -37,6 +38,7 @@ function formatDate(iso: string): string {
 }
 
 export function AgentSalesPage(): React.JSX.Element {
+  const propertyTitle = usePropertyTitles();
   const { ready } = useRequireSession();
   const [rows, setRows] = useState<PublicSaleInquiry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -97,9 +99,9 @@ export function AgentSalesPage(): React.JSX.Element {
       {
         key: 'propertyId',
         label: 'Bien',
-        sortable: true,
+        getFilterValue: (row) => propertyTitle(row.propertyId),
         render: (value) => (
-          <span className="font-mono text-xs text-muted">{String(value).slice(0, 8)}…</span>
+          <span>{propertyTitle(String(value))}</span>
         ),
       },
       {
@@ -139,7 +141,7 @@ export function AgentSalesPage(): React.JSX.Element {
         ),
       },
     ],
-    [],
+    [propertyTitle],
   );
 
   return (
@@ -189,7 +191,7 @@ export function AgentSalesPage(): React.JSX.Element {
                   type="button"
                   disabled={actionId === row.id}
                   onClick={() => void handleAdvance(row)}
-                  className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
+                  className="rounded-lg bg-action px-3 py-1.5 text-xs font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
                 >
                   → {saleStatusLabel(next)}
                 </button>

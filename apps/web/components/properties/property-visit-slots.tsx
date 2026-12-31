@@ -450,7 +450,7 @@ export function PropertyVisitSlots({
             </Link>
           }
         />
-        <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted">
+        <div className="rounded-2xl border border-border bg-card shadow-card p-6 text-sm text-muted">
           Les visites ne sont pas activées pour ce bien. Activez-les depuis la
           fiche du bien pour configurer des créneaux.
         </div>
@@ -516,7 +516,7 @@ export function PropertyVisitSlots({
           <button
             type="submit"
             disabled={opening}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
+            className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
           >
             {opening ? 'Ouverture…' : 'Ouvrir'}
           </button>

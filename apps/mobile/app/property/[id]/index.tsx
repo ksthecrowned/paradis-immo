@@ -1,14 +1,16 @@
 import PropertyDetailSkeleton from '@/components/property/PropertyDetailSkeleton';
 import { PropertyDetailActionsSheet } from '@/components/property/detail/PropertyDetailActionsSheet';
 import { PropertyDetailBody } from '@/components/property/detail/PropertyDetailBody';
-import { PropertyDetailFooter } from '@/components/property/detail/PropertyDetailFooter';
+import {
+  DETAIL_FOOTER_SPACE,
+  PropertyDetailFooter,
+} from '@/components/property/detail/PropertyDetailFooter';
 import { PropertyDetailMapHero } from '@/components/property/detail/PropertyDetailMapHero';
 import { PropertyDetailMissing } from '@/components/property/detail/PropertyDetailMissing';
 import { PropertyDetailTopBar } from '@/components/property/detail/PropertyDetailTopBar';
 import {
   blockedListingTitle,
   buildAmenities,
-  CTA_SCROLL_THRESHOLD,
 } from '@/components/property/detail/constants';
 import { colors } from '@/constants/theme';
 import { useFeedback } from '@/context/FeedbackContext';
@@ -35,15 +37,12 @@ import {
   type PropertyMapView,
 } from '@/types/property';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Animated,
   ScrollView,
   Share,
   StyleSheet,
   View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -56,14 +55,10 @@ export default function PropertyScreen(): React.JSX.Element {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [favorited, setFavorited] = useState(false);
-  const [showCta, setShowCta] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
   const [activeMapView, setActiveMapView] =
     useState<PropertyMapView>('neighborhood');
-  const ctaVisibleRef = useRef(false);
-  const ctaAnim = useRef(new Animated.Value(0)).current;
-  const scrollRef = useRef<ScrollView>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -128,14 +123,6 @@ export default function PropertyScreen(): React.JSX.Element {
   }, [activeMapView, mapViews]);
 
   useEffect(() => {
-    Animated.timing(ctaAnim, {
-      toValue: showCta ? 1 : 0,
-      duration: 220,
-      useNativeDriver: true,
-    }).start();
-  }, [ctaAnim, showCta]);
-
-  useEffect(() => {
     if (!propertyId) return;
     let cancelled = false;
     void (async () => {
@@ -158,15 +145,6 @@ export default function PropertyScreen(): React.JSX.Element {
     };
   }, [propertyId, showFeedback]);
 
-  const handleScroll = (
-    event: NativeSyntheticEvent<NativeScrollEvent>,
-  ): void => {
-    const next = event.nativeEvent.contentOffset.y >= CTA_SCROLL_THRESHOLD;
-    if (next === ctaVisibleRef.current) return;
-    ctaVisibleRef.current = next;
-    setShowCta(next);
-  };
-
   if (loading) {
     return <PropertyDetailSkeleton />;
   }
@@ -181,7 +159,7 @@ export default function PropertyScreen(): React.JSX.Element {
   const available = !isConversionBlocked(property);
   const previewPhotos = gallery.slice(0, 4);
   const ctaLabel =
-    property.mode === 'RENT_SHORT' ? 'Réserver' : 'Réserver une visite';
+    property.mode === 'RENT_SHORT' ? 'Réserver' : 'Visiter';
   const blockedTitle = blockedListingTitle(property.listingStatus);
 
   const handleCtaPress = (): void => {
@@ -237,15 +215,12 @@ export default function PropertyScreen(): React.JSX.Element {
       />
 
       <ScrollView
-        ref={scrollRef}
         style={styles.scroll}
         contentContainerStyle={{
-          paddingBottom: insets.bottom + 40,
+          paddingBottom: insets.bottom + DETAIL_FOOTER_SPACE,
         }}
         showsVerticalScrollIndicator={false}
         bounces={false}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
       >
         <PropertyDetailMapHero
           property={property}
@@ -274,8 +249,8 @@ export default function PropertyScreen(): React.JSX.Element {
       </ScrollView>
 
       <PropertyDetailFooter
-        showCta={showCta}
-        ctaAnim={ctaAnim}
+        contactName={property.agentName ?? property.agencyName ?? 'Paradis Immo'}
+        contactRole={property.agentName ? 'Votre agent' : 'Agence'}
         available={available}
         ctaLabel={ctaLabel}
         blockedTitle={blockedTitle}

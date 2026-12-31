@@ -1,3 +1,4 @@
+import { useTabBarSpace } from '@/components/ui/FloatingTabBar';
 import { MenuSection, type MenuItem } from '@/components/ui/MenuSection';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { UserAvatar } from '@/components/ui/UserAvatar';
@@ -21,13 +22,13 @@ import { syncStoredUserFromApi } from '@/lib/users';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
+import { Text } from '@/components/ui/Text';
 import {
   ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -36,6 +37,7 @@ const isDarkBoot = getBootColorScheme() === 'dark';
 
 export default function ProfileScreen(): React.JSX.Element {
   const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
   const { showFeedback } = useFeedback();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -203,17 +205,12 @@ export default function ProfileScreen(): React.JSX.Element {
     () => [
       {
         id: 'help',
-        label: 'Aide & support',
+        label: 'Aide et contact',
         icon: 'help-circle-outline',
-        onPress: () =>
-          showFeedback({
-            type: 'info',
-            title: 'Support',
-            message: 'Contactez-nous bientôt via WhatsApp ou e-mail.',
-          }),
+        onPress: () => router.push('/help'),
       },
     ],
-    [showFeedback],
+    [],
   );
 
   const sessionItems = useMemo<MenuItem[]>(
@@ -273,7 +270,7 @@ export default function ProfileScreen(): React.JSX.Element {
         style={styles.scroll}
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: insets.bottom },
+          { paddingBottom: tabBarSpace },
         ]}
         showsVerticalScrollIndicator={false}
         pointerEvents={loggingOut ? 'none' : 'auto'}

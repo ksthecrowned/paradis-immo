@@ -1,10 +1,10 @@
 import { colors, getBootColorScheme, spacing } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
+import { Text } from '@/components/ui/Text';
 import {
   Pressable,
   StyleSheet,
-  Text,
   View,
   type StyleProp,
   type ViewStyle,

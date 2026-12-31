@@ -1,10 +1,13 @@
 'use client';
 
+import { PaymentMonths } from '@/components/leases/payment-months';
+import { ReminderPanel } from '@/components/leases/reminder-panel';
 import { appDialog } from '@/components/dialogs/app-dialog';
 import {
     DashboardPageHeader,
     StatusBadge,
 } from '@/components/dashboard';
+import { usePropertyTitles } from '@/hooks/use-property-titles';
 import { useRequireSession } from '@/hooks/use-require-session';
 import { ApiError } from '@/lib/api';
 import {
@@ -17,6 +20,7 @@ import {
     leaseStatusTone,
     listCoTenants,
     rentScheduleStatusLabel,
+  rentScheduleStatusTone,
     renewLease,
     scheduleBalance,
     sendLeaseForSignature,
@@ -46,7 +50,6 @@ import {
 } from '@/lib/owner/deposits';
 import {
   getLeaseBalance,
-  sendLeaseReminder,
   type LeaseBalance,
 } from '@/lib/owner/arrears';
 import {
@@ -114,6 +117,7 @@ export function LeaseDetail({
   leaseId,
   role = 'owner',
 }: LeaseDetailProps): React.JSX.Element {
+  const propertyTitle = usePropertyTitles();
   const paths =
     role === 'agent'
       ? {
@@ -336,14 +340,6 @@ export function LeaseDetail({
     void runAction('settle', () => settleDeposit(leaseId));
   }, [leaseId, runAction]);
 
-  const handleReminder = useCallback(async () => {
-    const message = await appDialog.prompt({ message: 'Message de relance (vide = message standard) ?', defaultValue: '' });
-    if (message === null) return;
-    void runAction('reminder', () =>
-      sendLeaseReminder(leaseId, message ? { message } : {}),
-    );
-  }, [leaseId, runAction]);
-
   const handleFormalNotice = useCallback(async () => {
     if (
       !await appDialog.confirm({ message: 'Émettre une mise en demeure ? Un PDF est généré et le locataire est prévenu.' })
@@ -514,13 +510,12 @@ export function LeaseDetail({
           href={paths.list}
           className="inline-block text-sm text-accent-ink hover:underline"
         >
-          ← Retour aux baux
+          Retour aux baux
         </Link>
       </section>
     );
   }
 
-  const shortId = `${lease.id.slice(0, 8)}…`;
   const maxDaysOverdue = balance
     ? Math.max(
         0,
@@ -533,11 +528,12 @@ export function LeaseDetail({
   return (
     <section className="space-y-6">
       <DashboardPageHeader
-        title={`Bail ${shortId}`}
+        title={propertyTitle(lease.propertyId)}
+        description={`Bail de ${lease.tenantName ?? lease.tenantPhone ?? 'locataire invité'}`}
         breadcrumb={[
           { label: 'Paradis Immo', href: paths.dashboard },
           { label: 'Baux', href: paths.list },
-          { label: shortId },
+          { label: propertyTitle(lease.propertyId) },
         ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -576,7 +572,7 @@ export function LeaseDetail({
                 type="button"
                 disabled={action !== null}
                 onClick={handleActivate}
-                className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
+                className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
               >
                 {action === 'activate' ? 'Activation…' : 'Activer'}
               </button>
@@ -605,7 +601,7 @@ export function LeaseDetail({
                   type="button"
                   disabled={action !== null}
                   onClick={handleClose}
-                  className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
+                  className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
                 >
                   {action === 'close' ? 'Clôture…' : 'Clôturer le bail'}
                 </button>
@@ -630,20 +626,406 @@ export function LeaseDetail({
         </div>
       ) : null}
 
-      <div className="grid gap-4 rounded-lg border border-border bg-card p-5 sm:grid-cols-2">
+      {balance ? (
+        <div className="space-y-5 rounded-2xl border border-border bg-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[17px] font-bold text-active">Situation du bail</h2>
+          </div>
+          <dl className="grid gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
+            <BalanceFigure
+              label="En retard"
+              value={formatMoney(balance.overdueAmount, balance.currency)}
+              hint={
+                balance.overdueCount > 0
+                  ? `${balance.overdueCount} échéance${balance.overdueCount > 1 ? 's' : ''}, depuis ${maxDaysOverdue} jours`
+                  : 'Aucun retard'
+              }
+              danger={balance.overdueCount > 0}
+            />
+            <BalanceFigure
+              label="Prochaine échéance"
+              value={
+                balance.nextDueDate
+                  ? formatMoney(balance.nextDueAmount ?? '0', balance.currency)
+                  : '—'
+              }
+              hint={
+                balance.nextDueDate
+                  ? `Le ${formatDate(balance.nextDueDate)}`
+                  : 'Rien à venir'
+              }
+            />
+            <BalanceFigure
+              label="Déjà réglé"
+              value={formatMoney(balance.totalPaid, balance.currency)}
+              hint={`sur ${formatMoney(balance.totalDue, balance.currency)}`}
+            />
+            <BalanceFigure
+              label="Reste à payer"
+              value={formatMoney(balance.balance, balance.currency)}
+              hint="Échéances à venir comprises"
+            />
+          </dl>
+          <PaymentMonths schedule={schedule} />
+        </div>
+      ) : null}
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 space-y-6">
+      {lease.status === 'ACTIVE' ||
+      lease.status === 'TERMINATING' ||
+      lease.status === 'TERMINATED' ? (
+        <div className="space-y-3">
+          <h2 className="text-[17px] font-bold text-active">
+            Échéancier de loyers
+          </h2>
+          {schedule.length === 0 ? (
+            <p className="text-sm text-muted">Aucune échéance générée.</p>
+          ) : (
+            <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+              <table className="w-full min-w-md text-left text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-card text-muted">
+                    <th className="px-3 py-2 font-medium">Échéance</th>
+                    <th className="px-3 py-2 font-medium">Montant</th>
+                    <th className="px-3 py-2 font-medium">Reste dû</th>
+                    <th className="px-3 py-2 font-medium">Statut</th>
+                    <th className="px-3 py-2 font-medium">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {schedule.map((row) => (
+                    <tr key={row.id} className="border-b border-border/60">
+                      <td className="whitespace-nowrap px-3 py-3 font-semibold text-active">
+                        {formatDate(row.dueDate)}
+                        <span className="block text-[13px] font-normal text-muted">
+                          {scheduleKindLabel(row.kind)}
+                        </span>
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-3">
+                        {formatMoney(row.amount, row.currency)}
+                        {Number(row.chargesPart) > 0 ? (
+                          <span className="block text-[13px] text-muted">
+                            dont {formatMoney(row.chargesPart, row.currency)} de
+                            charges
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-3">
+                        {formatMoney(
+                          String(scheduleBalance(row)),
+                          row.currency,
+                        )}
+                      </td>
+                      <td className="px-3 py-2">
+                        <StatusBadge
+                          label={rentScheduleStatusLabel(row.status)}
+                          tone={rentScheduleStatusTone(row.status)}
+                        />
+                      </td>
+                      <td className="px-3 py-2">
+                        {row.kind === 'LATE_FEE' &&
+                        row.status !== 'CANCELLED' ? (
+                          <button
+                            type="button"
+                            disabled={action !== null}
+                            onClick={() =>
+                              runAction('waive', () => waiveLateFee(row.id))
+                            }
+                            className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-active hover:bg-card-hover disabled:opacity-50"
+                          >
+                            {action === 'waive' ? 'Annulation…' : 'Annuler'}
+                          </button>
+                        ) : RECORDABLE_SCHEDULE_STATUSES.has(row.status) ? (
+                          <RecordCashPaymentButton
+                            rentScheduleId={row.id}
+                            amount={String(scheduleBalance(row))}
+                            currency={row.currency}
+                            dueDateLabel={formatDate(row.dueDate)}
+                            onRecorded={load}
+                            onError={setError}
+                          />
+                        ) : (
+                          <span className="text-xs text-muted">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      ) : null}
+
+      <ManagedDocumentsSection
+        title="Contrats"
+        emptyHint="Aucun contrat ou avenant déposé."
+        typeOptions={(
+          Object.keys(LEASE_DOCUMENT_TYPE_LABELS) as LeaseDocumentType[]
+        ).map((value) => ({
+          value,
+          label: LEASE_DOCUMENT_TYPE_LABELS[value],
+        }))}
+        typeLabels={LEASE_DOCUMENT_DISPLAY_LABELS}
+        items={leaseDocs}
+        busy={docsBusy}
+        onUpload={async (file, type) => {
+          setDocsBusy(true);
+          try {
+            await uploadLeaseDocument(
+              leaseId,
+              file,
+              type as LeaseDocumentType,
+            );
+            await loadDocs();
+          } finally {
+            setDocsBusy(false);
+          }
+        }}
+        onDelete={async (id) => {
+          setDocsBusy(true);
+          try {
+            await deleteLeaseDocument(leaseId, id);
+            await loadDocs();
+          } finally {
+            setDocsBusy(false);
+          }
+        }}
+      />
+
+      {lease.status === 'ACTIVE' ? (
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[17px] font-bold text-active">Avenants</h2>
+            <button
+              type="button"
+              disabled={action !== null}
+              onClick={handleCreateAmendment}
+              className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-active hover:bg-card-hover disabled:opacity-50"
+            >
+              {action === 'amendment' ? 'Création…' : 'Créer un avenant'}
+            </button>
+          </div>
+          {amendments.length === 0 ? (
+            <p className="text-sm text-muted">Aucun avenant sur ce bail.</p>
+          ) : (
+            <div className="overflow-x-auto rounded-md border border-border">
+              <table className="w-full min-w-lg text-left text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-card text-muted">
+                    <th className="px-3 py-2 font-medium">Version</th>
+                    <th className="px-3 py-2 font-medium">Modifications</th>
+                    <th className="px-3 py-2 font-medium">Effet</th>
+                    <th className="px-3 py-2 font-medium">Signatures</th>
+                    <th className="px-3 py-2 font-medium">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {amendments.map((row) => (
+                    <tr key={row.id} className="border-b border-border/60">
+                      <td className="px-3 py-2">v{row.version}</td>
+                      <td className="px-3 py-2 text-xs">
+                        {amendmentChangesLabel(row.changes, lease.currency)}
+                        {row.reason ? (
+                          <span className="ml-1 text-muted">— {row.reason}</span>
+                        ) : null}
+                      </td>
+                      <td className="px-3 py-2 text-xs">
+                        {formatDate(row.effectiveFrom)}
+                      </td>
+                      <td className="px-3 py-2 text-xs text-muted">
+                        Locataire {row.tenantSignedAt ? '✓' : '—'} · bailleur{' '}
+                        {row.landlordSignedAt ? '✓' : '—'}
+                      </td>
+                      <td className="px-3 py-2">
+                        {row.applied ? (
+                          <StatusBadge label="Appliqué" tone="success" />
+                        ) : amendmentOtp === row.version ? (
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              autoComplete="one-time-code"
+                              maxLength={6}
+                              value={amendmentCode}
+                              onChange={(event) =>
+                                setAmendmentCode(event.target.value)
+                              }
+                              placeholder="000000"
+                              className="w-24 rounded-lg border border-border bg-background px-2 py-1 font-mono text-xs text-active"
+                            />
+                            <button
+                              type="button"
+                              disabled={action !== null}
+                              onClick={() =>
+                                handleAmendmentOtp(row.version, true)
+                              }
+                              className="rounded-lg bg-action px-3 py-1.5 text-xs font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
+                            >
+                              Signer
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={action !== null}
+                            onClick={() => handleAmendmentOtp(row.version, false)}
+                            className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-active hover:bg-card-hover disabled:opacity-50"
+                          >
+                            Recevoir le code
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      ) : null}
+
+      {lease.status === 'ACTIVE' ? (
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[17px] font-bold text-active">Colocation</h2>
+          </div>
+          {coTenants.length === 0 ? (
+            <p className="text-sm text-muted">
+              Aucun colocataire déclaré — seul le locataire principal est au
+              bail.
+            </p>
+          ) : (
+            <ul className="divide-y divide-border/60 text-sm">
+              {coTenants.map((coTenant) => (
+                <li
+                  key={coTenant.userId}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2"
+                >
+                  <span className="text-active">
+                    {coTenant.name ?? coTenant.phone ?? coTenant.userId.slice(0, 8)}
+                  </span>
+                  <span className="text-xs text-muted">{coTenant.phone}</span>
+                  <button
+                    type="button"
+                    disabled={action !== null}
+                    onClick={() => handleRemoveCoTenant(coTenant)}
+                    className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-active hover:bg-card-hover disabled:opacity-50"
+                  >
+                    Retirer (avenant)
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="tel"
+              value={coTenantPhone}
+              onChange={(event) => setCoTenantPhone(event.target.value)}
+              placeholder="+242061234567"
+              aria-label="Téléphone du nouveau colocataire"
+              className="w-48 rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-active"
+            />
+            <button
+              type="button"
+              disabled={action !== null}
+              onClick={handleAddCoTenant}
+              className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-active hover:bg-card-hover disabled:opacity-50"
+            >
+              {action === 'co-tenant-add' ? 'Création…' : 'Ajouter (avenant)'}
+            </button>
+          </div>
+          <p className="text-xs text-muted">
+            L’avenant doit être signé par les deux parties avant que le
+            colocataire soit ajouté ; le numéro doit déjà avoir un compte.
+          </p>
+        </div>
+      ) : null}
+
+      {lease.status === 'ACTIVE' ? (
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[17px] font-bold text-active">Renouvellement</h2>
+            <button
+              type="button"
+              disabled={action !== null}
+              onClick={handleRenew}
+              className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
+            >
+              {action === 'renew' ? 'Renouvellement…' : 'Renouveler le bail'}
+            </button>
+          </div>
+          <p className="text-sm text-muted">
+            Échéance actuelle le {formatDate(lease.endDate)} ·{' '}
+            {lease.autoRenew
+              ? 'renouvellement tacite activé (prolongation automatique d’un an)'
+              : 'renouvellement tacite désactivé — renouveler ou donner congé'}
+          </p>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="space-y-1 text-xs text-muted">
+              Nouvelle date de fin
+              <input
+                type="date"
+                value={renewEndDate}
+                onChange={(event) => setRenewEndDate(event.target.value)}
+                className="block rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-active"
+              />
+            </label>
+            <label className="space-y-1 text-xs text-muted">
+              Loyer du nouveau terme ({lease.currency}, vide = inchangé)
+              <input
+                type="number"
+                min={0}
+                value={renewRent}
+                onChange={(event) => setRenewRent(event.target.value)}
+                placeholder={lease.monthlyRent}
+                className="block w-40 rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-active"
+              />
+            </label>
+          </div>
+          <p className="text-xs text-muted">
+            Sous mandat, un changement de loyer est soumis au propriétaire
+            avant d’être appliqué.
+          </p>
+        </div>
+      ) : null}
+        </div>
+        <aside className="space-y-6">
+      {balance && balance.overdueCount > 0 ? (
+        <ReminderPanel
+          key={`${leaseId}-${balance.overdueAmount}-${propertyTitle(lease.propertyId)}`}
+          leaseId={leaseId}
+          tenantName={lease.tenantName ?? null}
+          hasAccount={Boolean(lease.tenantId)}
+          propertyTitle={propertyTitle(lease.propertyId)}
+          amountLabel={formatMoney(balance.overdueAmount, balance.currency)}
+          overdueCount={balance.overdueCount}
+          formalNoticeDays={FORMAL_NOTICE_DAYS}
+          formalNoticeBusy={action === 'formal-notice'}
+          onFormalNotice={
+            maxDaysOverdue >= FORMAL_NOTICE_DAYS
+              ? () => void handleFormalNotice()
+              : undefined
+          }
+        />
+      ) : null}
+
+      <div className="grid gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2 xl:grid-cols-1">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">
+          <p className="text-sm text-muted">
             Bien
           </p>
           <Link
             href={paths.property(lease.propertyId)}
-            className="mt-1 inline-block font-mono text-sm text-accent-ink hover:underline"
+            className="mt-1 inline-block text-sm font-medium text-accent-ink hover:underline"
           >
-            {lease.propertyId}
+            {propertyTitle(lease.propertyId)}
           </Link>
         </div>
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">
+          <p className="text-sm text-muted">
             Locataire
           </p>
           <p className="mt-1 text-sm text-active">
@@ -654,50 +1036,50 @@ export function LeaseDetail({
           </p>
         </div>
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">
+          <p className="text-sm text-muted">
             Période
           </p>
           <p className="mt-1 text-sm text-active">
-            {formatDate(lease.startDate)} → {formatDate(lease.endDate)}
+            Du {formatDate(lease.startDate)} au {formatDate(lease.endDate)}
           </p>
         </div>
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">
+          <p className="text-sm text-muted">
             Loyer / caution
           </p>
           <p className="mt-1 text-sm text-active">
-            {formatMoney(lease.monthlyRent, lease.currency)} / mois · caution{' '}
+            {formatMoney(lease.monthlyRent, lease.currency)} / mois, caution{' '}
             {formatMoney(lease.deposit, lease.currency)}
           </p>
         </div>
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">
+          <p className="text-sm text-muted">
             Échéance
           </p>
           <p className="mt-1 text-sm text-active">
             Le {lease.dueDay}
             {Number(lease.chargesAmount) > 0
-              ? ` · charges ${formatMoney(lease.chargesAmount, lease.currency)} (${
+              ? `, charges ${formatMoney(lease.chargesAmount, lease.currency)} (${
                   lease.chargesMode === 'PROVISION' ? 'provision' : 'forfait'
                 })`
-              : ' · aucune charge'}
+              : ', aucune charge'}
           </p>
         </div>
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">
+          <p className="text-sm text-muted">
             Préavis / révision
           </p>
           <p className="mt-1 text-sm text-active">
-            {lease.noticeMonthsTenant} mois (locataire) ·{' '}
+            {lease.noticeMonthsTenant} mois (locataire),{' '}
             {lease.noticeMonthsLandlord} mois (bailleur)
             {lease.indexationRate
-              ? ` · révision ${(Number(lease.indexationRate) * 100).toFixed(1)} %`
+              ? `, révision ${(Number(lease.indexationRate) * 100).toFixed(1)} %`
               : ''}
           </p>
         </div>
         {lease.invitedPhone && !lease.tenantId ? (
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">
+            <p className="text-sm text-muted">
               Invitation
             </p>
             <p className="mt-1 text-sm text-active">
@@ -707,7 +1089,7 @@ export function LeaseDetail({
         ) : null}
         {lease.status === 'TERMINATING' ? (
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">
+            <p className="text-sm text-muted">
               Congé
             </p>
             <p className="mt-1 text-sm text-active">
@@ -716,7 +1098,7 @@ export function LeaseDetail({
                 ? ` le ${formatDate(lease.terminationNoticeAt)}`
                 : ''}
               {lease.terminationEffectiveAt
-                ? ` · sortie le ${formatDate(lease.terminationEffectiveAt)}`
+                ? `, sortie le ${formatDate(lease.terminationEffectiveAt)}`
                 : ''}
             </p>
             {lease.terminationReason ? (
@@ -726,7 +1108,7 @@ export function LeaseDetail({
         ) : null}
         {lease.terminatedAt ? (
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">
+            <p className="text-sm text-muted">
               Clôture
             </p>
             <p className="mt-1 text-sm text-active">
@@ -736,9 +1118,9 @@ export function LeaseDetail({
         ) : null}
       </div>
 
-      <div className="space-y-3 rounded-lg border border-border bg-card p-5">
-        <h2 className="text-base font-semibold text-heading">Signature</h2>
-        <div className="grid gap-2 text-sm sm:grid-cols-2">
+      <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
+        <h2 className="text-[17px] font-bold text-active">Signature</h2>
+        <div className="grid gap-2 text-sm">
           <p className="text-muted">
             Locataire :{' '}
             <span className="text-active">
@@ -789,7 +1171,7 @@ export function LeaseDetail({
                     type="button"
                     disabled={action !== null}
                     onClick={handleSign}
-                    className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
+                    className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
                   >
                     {action === 'sign' ? 'Signature…' : 'Signer le bail'}
                   </button>
@@ -808,85 +1190,10 @@ export function LeaseDetail({
         ) : null}
       </div>
 
-      {balance ? (
-        <div className="space-y-2 rounded-lg border border-border bg-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-heading">Solde</h2>
-            {balance.overdueCount > 0 ? (
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={action !== null}
-                  onClick={handleReminder}
-                  className="rounded-lg border border-danger/40 px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10 disabled:opacity-50"
-                >
-                  {action === 'reminder' ? 'Envoi…' : 'Relancer'}
-                </button>
-                {maxDaysOverdue >= FORMAL_NOTICE_DAYS ? (
-                  <button
-                    type="button"
-                    disabled={action !== null}
-                    onClick={handleFormalNotice}
-                    className="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-white hover:bg-danger/90 disabled:opacity-50"
-                  >
-                    {action === 'formal-notice' ? 'Génération…' : 'Mise en demeure'}
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-          <div className="grid gap-2 text-sm sm:grid-cols-2">
-            <p className="text-muted">
-              Dû au total :{' '}
-              <span className="text-active">
-                {formatMoney(balance.totalDue, balance.currency)}
-              </span>
-            </p>
-            <p className="text-muted">
-              Réglé :{' '}
-              <span className="text-active">
-                {formatMoney(balance.totalPaid, balance.currency)}
-              </span>
-            </p>
-            <p className="text-muted">
-              Solde :{' '}
-              <span className="text-active">
-                {formatMoney(balance.balance, balance.currency)}
-              </span>
-            </p>
-            <p className="text-muted">
-              En retard :{' '}
-              <span className="text-danger">
-                {formatMoney(balance.overdueAmount, balance.currency)}
-              </span>{' '}
-              ({balance.overdueCount} échéance(s))
-            </p>
-            {balance.nextDueDate ? (
-              <p className="text-muted">
-                Prochaine échéance :{' '}
-                <span className="text-active">
-                  {formatDate(balance.nextDueDate)} ·{' '}
-                  {formatMoney(
-                    balance.nextDueAmount ?? '0',
-                    balance.currency,
-                  )}
-                </span>
-              </p>
-            ) : null}
-            {maxDaysOverdue > 0 ? (
-              <p className="text-muted">
-                Impayé le plus ancien :{' '}
-                <span className="text-active">{maxDaysOverdue} j</span>
-              </p>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
-
       {deposit ? (
-        <div className="space-y-3 rounded-lg border border-border bg-card p-5">
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-heading">Caution</h2>
+            <h2 className="text-[17px] font-bold text-active">Caution</h2>
             <div className="flex flex-wrap gap-2">
               {deposit.leaseStatus === 'TERMINATING' ||
               deposit.leaseStatus === 'TERMINATED' ? (
@@ -903,7 +1210,7 @@ export function LeaseDetail({
                     type="button"
                     disabled={action !== null || Boolean(deposit.settlement)}
                     onClick={handleSettleDeposit}
-                    className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
+                    className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
                   >
                     {action === 'settle' ? 'Règlement…' : 'Régler la caution'}
                   </button>
@@ -911,7 +1218,7 @@ export function LeaseDetail({
               ) : null}
             </div>
           </div>
-          <div className="grid gap-2 text-sm sm:grid-cols-2">
+          <div className="grid gap-2 text-sm">
             <p className="text-muted">
               Caution contractuelle :{' '}
               <span className="text-active">
@@ -947,7 +1254,7 @@ export function LeaseDetail({
             </p>
           ) : null}
           {deposit.deductions.length > 0 ? (
-            <div className="overflow-x-auto rounded-md border border-border">
+            <div className="overflow-x-auto rounded-2xl border border-border bg-card">
               <table className="w-full min-w-md text-left text-sm">
                 <thead>
                   <tr className="border-b border-border bg-card text-muted">
@@ -961,7 +1268,7 @@ export function LeaseDetail({
                   {deposit.deductions.map((row) => (
                     <tr key={row.id} className="border-b border-border/60">
                       <td className="px-3 py-2">{row.label}</td>
-                      <td className="px-3 py-2">
+                      <td className="whitespace-nowrap px-3 py-3">
                         {formatMoney(row.amount, deposit.currency)}
                       </td>
                       <td className="px-3 py-2">
@@ -1003,9 +1310,9 @@ export function LeaseDetail({
       ) : null}
 
       {lease.status === 'ACTIVE' ? (
-        <div className="space-y-3 rounded-lg border border-border bg-card p-5">
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-heading">
+            <h2 className="text-[17px] font-bold text-active">
               Révision annuelle
             </h2>
             {lease.indexationRate ? (
@@ -1084,7 +1391,7 @@ export function LeaseDetail({
                                 onClick={() =>
                                   handleIndexationDecision(row, 'APPROVE')
                                 }
-                                className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
+                                className="rounded-lg bg-action px-3 py-1.5 text-xs font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
                               >
                                 Approuver
                               </button>
@@ -1116,326 +1423,32 @@ export function LeaseDetail({
           )}
         </div>
       ) : null}
-
-      {lease.status === 'ACTIVE' ? (
-        <div className="space-y-3 rounded-lg border border-border bg-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-heading">Renouvellement</h2>
-            <button
-              type="button"
-              disabled={action !== null}
-              onClick={handleRenew}
-              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
-            >
-              {action === 'renew' ? 'Renouvellement…' : 'Renouveler le bail'}
-            </button>
-          </div>
-          <p className="text-sm text-muted">
-            Échéance actuelle le {formatDate(lease.endDate)} ·{' '}
-            {lease.autoRenew
-              ? 'renouvellement tacite activé (prolongation automatique d’un an)'
-              : 'renouvellement tacite désactivé — renouveler ou donner congé'}
-          </p>
-          <div className="flex flex-wrap items-end gap-3">
-            <label className="space-y-1 text-xs text-muted">
-              Nouvelle date de fin
-              <input
-                type="date"
-                value={renewEndDate}
-                onChange={(event) => setRenewEndDate(event.target.value)}
-                className="block rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-active"
-              />
-            </label>
-            <label className="space-y-1 text-xs text-muted">
-              Loyer du nouveau terme ({lease.currency}, vide = inchangé)
-              <input
-                type="number"
-                min={0}
-                value={renewRent}
-                onChange={(event) => setRenewRent(event.target.value)}
-                placeholder={lease.monthlyRent}
-                className="block w-40 rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-active"
-              />
-            </label>
-          </div>
-          <p className="text-xs text-muted">
-            Sous mandat, un changement de loyer est soumis au propriétaire
-            avant d’être appliqué.
-          </p>
-        </div>
-      ) : null}
-
-      {lease.status === 'ACTIVE' ? (
-        <div className="space-y-3 rounded-lg border border-border bg-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-heading">Colocation</h2>
-          </div>
-          {coTenants.length === 0 ? (
-            <p className="text-sm text-muted">
-              Aucun colocataire déclaré — seul le locataire principal est au
-              bail.
-            </p>
-          ) : (
-            <ul className="divide-y divide-border/60 text-sm">
-              {coTenants.map((coTenant) => (
-                <li
-                  key={coTenant.userId}
-                  className="flex flex-wrap items-center justify-between gap-2 py-2"
-                >
-                  <span className="text-active">
-                    {coTenant.name ?? coTenant.phone ?? coTenant.userId.slice(0, 8)}
-                  </span>
-                  <span className="text-xs text-muted">{coTenant.phone}</span>
-                  <button
-                    type="button"
-                    disabled={action !== null}
-                    onClick={() => handleRemoveCoTenant(coTenant)}
-                    className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-active hover:bg-card-hover disabled:opacity-50"
-                  >
-                    Retirer (avenant)
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="tel"
-              value={coTenantPhone}
-              onChange={(event) => setCoTenantPhone(event.target.value)}
-              placeholder="+242061234567"
-              aria-label="Téléphone du nouveau colocataire"
-              className="w-48 rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-active"
-            />
-            <button
-              type="button"
-              disabled={action !== null}
-              onClick={handleAddCoTenant}
-              className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-active hover:bg-card-hover disabled:opacity-50"
-            >
-              {action === 'co-tenant-add' ? 'Création…' : 'Ajouter (avenant)'}
-            </button>
-          </div>
-          <p className="text-xs text-muted">
-            L’avenant doit être signé par les deux parties avant que le
-            colocataire soit ajouté ; le numéro doit déjà avoir un compte.
-          </p>
-        </div>
-      ) : null}
-
-      {lease.status === 'ACTIVE' ? (
-        <div className="space-y-3 rounded-lg border border-border bg-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-heading">Avenants</h2>
-            <button
-              type="button"
-              disabled={action !== null}
-              onClick={handleCreateAmendment}
-              className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-active hover:bg-card-hover disabled:opacity-50"
-            >
-              {action === 'amendment' ? 'Création…' : 'Créer un avenant'}
-            </button>
-          </div>
-          {amendments.length === 0 ? (
-            <p className="text-sm text-muted">Aucun avenant sur ce bail.</p>
-          ) : (
-            <div className="overflow-x-auto rounded-md border border-border">
-              <table className="w-full min-w-lg text-left text-sm">
-                <thead>
-                  <tr className="border-b border-border bg-card text-muted">
-                    <th className="px-3 py-2 font-medium">Version</th>
-                    <th className="px-3 py-2 font-medium">Modifications</th>
-                    <th className="px-3 py-2 font-medium">Effet</th>
-                    <th className="px-3 py-2 font-medium">Signatures</th>
-                    <th className="px-3 py-2 font-medium">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {amendments.map((row) => (
-                    <tr key={row.id} className="border-b border-border/60">
-                      <td className="px-3 py-2">v{row.version}</td>
-                      <td className="px-3 py-2 text-xs">
-                        {amendmentChangesLabel(row.changes, lease.currency)}
-                        {row.reason ? (
-                          <span className="ml-1 text-muted">— {row.reason}</span>
-                        ) : null}
-                      </td>
-                      <td className="px-3 py-2 text-xs">
-                        {formatDate(row.effectiveFrom)}
-                      </td>
-                      <td className="px-3 py-2 text-xs text-muted">
-                        Locataire {row.tenantSignedAt ? '✓' : '—'} · bailleur{' '}
-                        {row.landlordSignedAt ? '✓' : '—'}
-                      </td>
-                      <td className="px-3 py-2">
-                        {row.applied ? (
-                          <StatusBadge label="Appliqué" tone="success" />
-                        ) : amendmentOtp === row.version ? (
-                          <div className="flex items-center gap-2">
-                            <input
-                              type="text"
-                              inputMode="numeric"
-                              autoComplete="one-time-code"
-                              maxLength={6}
-                              value={amendmentCode}
-                              onChange={(event) =>
-                                setAmendmentCode(event.target.value)
-                              }
-                              placeholder="000000"
-                              className="w-24 rounded-lg border border-border bg-background px-2 py-1 font-mono text-xs text-active"
-                            />
-                            <button
-                              type="button"
-                              disabled={action !== null}
-                              onClick={() =>
-                                handleAmendmentOtp(row.version, true)
-                              }
-                              className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
-                            >
-                              Signer
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={action !== null}
-                            onClick={() => handleAmendmentOtp(row.version, false)}
-                            className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-active hover:bg-card-hover disabled:opacity-50"
-                          >
-                            Recevoir le code
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      ) : null}
-
-      <ManagedDocumentsSection
-        title="Contrats"
-        emptyHint="Aucun contrat ou avenant déposé."
-        typeOptions={(
-          Object.keys(LEASE_DOCUMENT_TYPE_LABELS) as LeaseDocumentType[]
-        ).map((value) => ({
-          value,
-          label: LEASE_DOCUMENT_TYPE_LABELS[value],
-        }))}
-        typeLabels={LEASE_DOCUMENT_DISPLAY_LABELS}
-        items={leaseDocs}
-        busy={docsBusy}
-        onUpload={async (file, type) => {
-          setDocsBusy(true);
-          try {
-            await uploadLeaseDocument(
-              leaseId,
-              file,
-              type as LeaseDocumentType,
-            );
-            await loadDocs();
-          } finally {
-            setDocsBusy(false);
-          }
-        }}
-        onDelete={async (id) => {
-          setDocsBusy(true);
-          try {
-            await deleteLeaseDocument(leaseId, id);
-            await loadDocs();
-          } finally {
-            setDocsBusy(false);
-          }
-        }}
-      />
-
-      {lease.status === 'ACTIVE' ||
-      lease.status === 'TERMINATING' ||
-      lease.status === 'TERMINATED' ? (
-        <div className="space-y-3">
-          <h2 className="text-base font-semibold text-heading">
-            Échéancier de loyers
-          </h2>
-          {schedule.length === 0 ? (
-            <p className="text-sm text-muted">Aucune échéance générée.</p>
-          ) : (
-            <div className="overflow-x-auto rounded-md border border-border">
-              <table className="w-full min-w-md text-left text-sm">
-                <thead>
-                  <tr className="border-b border-border bg-card text-muted">
-                    <th className="px-3 py-2 font-medium">Échéance</th>
-                    <th className="px-3 py-2 font-medium">Nature</th>
-                    <th className="px-3 py-2 font-medium">Montant</th>
-                    <th className="px-3 py-2 font-medium">Payé</th>
-                    <th className="px-3 py-2 font-medium">Solde</th>
-                    <th className="px-3 py-2 font-medium">Statut</th>
-                    <th className="px-3 py-2 font-medium">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {schedule.map((row) => (
-                    <tr key={row.id} className="border-b border-border/60">
-                      <td className="px-3 py-2">{formatDate(row.dueDate)}</td>
-                      <td className="px-3 py-2 text-xs text-muted">
-                        {scheduleKindLabel(row.kind)}
-                      </td>
-                      <td className="px-3 py-2">
-                        {formatMoney(row.amount, row.currency)}
-                        {Number(row.chargesPart) > 0 ? (
-                          <span className="ml-1 text-xs text-muted">
-                            dont {formatMoney(row.chargesPart, row.currency)} de
-                            charges
-                          </span>
-                        ) : null}
-                      </td>
-                      <td className="px-3 py-2 text-muted">
-                        {formatMoney(row.amountPaid, row.currency)}
-                      </td>
-                      <td className="px-3 py-2">
-                        {formatMoney(
-                          String(scheduleBalance(row)),
-                          row.currency,
-                        )}
-                      </td>
-                      <td className="px-3 py-2 text-muted">
-                        {rentScheduleStatusLabel(row.status)}
-                      </td>
-                      <td className="px-3 py-2">
-                        {row.kind === 'LATE_FEE' &&
-                        row.status !== 'CANCELLED' ? (
-                          <button
-                            type="button"
-                            disabled={action !== null}
-                            onClick={() =>
-                              runAction('waive', () => waiveLateFee(row.id))
-                            }
-                            className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-active hover:bg-card-hover disabled:opacity-50"
-                          >
-                            {action === 'waive' ? 'Annulation…' : 'Annuler'}
-                          </button>
-                        ) : RECORDABLE_SCHEDULE_STATUSES.has(row.status) ? (
-                          <RecordCashPaymentButton
-                            rentScheduleId={row.id}
-                            amount={String(scheduleBalance(row))}
-                            currency={row.currency}
-                            dueDateLabel={formatDate(row.dueDate)}
-                            onRecorded={load}
-                            onError={setError}
-                          />
-                        ) : (
-                          <span className="text-xs text-muted">—</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      ) : null}
+        </aside>
+      </div>
     </section>
+  );
+}
+
+function BalanceFigure({
+  label,
+  value,
+  hint,
+  danger = false,
+}: {
+  label: string;
+  value: string;
+  hint: string;
+  danger?: boolean;
+}): React.JSX.Element {
+  return (
+    <div>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd
+        className={`mt-1 font-display text-2xl font-bold tracking-[-0.03em] tabular-nums ${danger ? 'text-danger' : 'text-active'}`}
+      >
+        {value}
+      </dd>
+      <dd className="mt-1 text-xs text-muted">{hint}</dd>
+    </div>
   );
 }

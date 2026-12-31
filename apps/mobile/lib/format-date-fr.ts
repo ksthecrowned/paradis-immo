@@ -50,5 +50,5 @@ export function formatDueLabel(
   isoDate: string,
   now: Date = new Date(),
 ): string {
-  return `${formatDateFr(isoDate)} · ${formatRelativeDue(isoDate, now)}`;
+  return `${formatDateFr(isoDate)}, ${formatRelativeDue(isoDate, now)}`;
 }

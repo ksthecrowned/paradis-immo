@@ -1,4 +1,7 @@
 import { PortfolioPropertyCard } from '@/components/tenant/PortfolioPropertyCard';
+import { TenantRentCard } from '@/components/tenant/TenantRentCard';
+import { Backdrop } from '@/components/ui/Backdrop';
+import { useTabBarSpace } from '@/components/ui/FloatingTabBar';
 import { colors, radii, spacing } from '@/constants/theme';
 import { ensureAuthenticated } from '@/lib/auth-guard';
 import { fetchCatalogProperty } from '@/lib/catalog';
@@ -7,23 +10,30 @@ import {
   fetchPortfolioProperties,
   type PortfolioItem,
 } from '@/lib/portfolio';
+import { canPayRentLine } from '@/lib/leases';
 import type { Property } from '@/types/property';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { Text } from '@/components/ui/Text';
 import {
   ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+const SHORTCUTS = [
+  { href: '/cahier-loyer', label: 'Cahier de loyer', icon: 'book-outline' },
+  { href: '/achats', label: 'Mes achats', icon: 'home-outline' },
+] as const;
+
 export default function LocationsScreen(): React.JSX.Element {
   const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
   const [ready, setReady] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -85,45 +95,43 @@ export default function LocationsScreen(): React.JSX.Element {
     return <View style={styles.screen} />;
   }
 
+  // Le loyer le plus urgent passe en tête, quel que soit le logement.
+  const due = items
+    .filter((item) => item.nextDue)
+    .sort((a, b) => a.nextDue!.dueDate.localeCompare(b.nextDue!.dueDate))[0];
+
   const subtitle = loading
     ? 'Chargement…'
     : error
       ? 'Erreur de chargement'
       : items.length === 0
         ? 'Aucun bien pour l’instant'
-        : `${items.length} bien${items.length > 1 ? 's' : ''} · visites, séjours, achats, loyers`;
+        : `${items.length} bien${items.length > 1 ? 's' : ''} suivi${items.length > 1 ? 's' : ''}`;
 
   return (
     <View style={styles.screen}>
+      <Backdrop />
       <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
         <Text style={styles.title}>Mes biens</Text>
         <Text style={styles.subtitle}>{subtitle}</Text>
-        <Pressable
-          style={({ pressed }) => [
-            styles.cahierCta,
-            pressed && styles.cahierCtaPressed,
-          ]}
-          onPress={() => router.push('/cahier-loyer')}
-          accessibilityRole="button"
-          accessibilityLabel="Ouvrir mon cahier de loyer"
-        >
-          <Ionicons name="book-outline" size={18} color={colors.primaryInk} />
-          <Text style={styles.cahierCtaText}>Mon cahier de loyer</Text>
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [
-            styles.cahierCta,
-            pressed && styles.cahierCtaPressed,
-          ]}
-          onPress={() => router.push('/achats')}
-          accessibilityRole="button"
-          accessibilityLabel="Ouvrir mes achats"
-        >
-          <Ionicons name="home-outline" size={18} color={colors.primaryInk} />
-          <Text style={styles.cahierCtaText}>Mes achats (paliers)</Text>
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-        </Pressable>
+        <View style={styles.shortcuts}>
+          {SHORTCUTS.map((item) => (
+            <Pressable
+              key={item.href}
+              style={({ pressed }) => [
+                styles.shortcut,
+                pressed && styles.shortcutPressed,
+              ]}
+              onPress={() => router.push(item.href)}
+              accessibilityRole="button"
+            >
+              <Ionicons name={item.icon} size={19} color={colors.primaryInk} />
+              <Text style={styles.shortcutText} numberOfLines={1}>
+                {item.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
 
       {loading && items.length === 0 ? (
@@ -137,7 +145,7 @@ export default function LocationsScreen(): React.JSX.Element {
           style={styles.list}
           contentContainerStyle={[
             styles.listContent,
-            { paddingBottom: insets.bottom + spacing.lg },
+            { paddingBottom: tabBarSpace },
             (error || items.length === 0) && styles.listEmptyContent,
           ]}
           showsVerticalScrollIndicator={false}
@@ -149,6 +157,17 @@ export default function LocationsScreen(): React.JSX.Element {
               tintColor={colors.primaryInk}
               colors={[colors.primaryInk]}
             />
+          }
+          ListHeaderComponent={
+            due?.nextDue && !error ? (
+              <View style={styles.rent}>
+                <TenantRentCard
+                  line={due.nextDue}
+                  canPay={canPayRentLine(due.nextDue.status)}
+                  onPay={() => router.push(`/portfolio/${due.propertyId}/rent`)}
+                />
+              </View>
+            ) : null
           }
           ListEmptyComponent={
             error ? (
@@ -242,25 +261,23 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: colors.muted,
   },
-  cahierCta: {
-    marginTop: spacing.sm,
+  shortcuts: { flexDirection: 'row', gap: 8, marginTop: 14 },
+  shortcut: {
+    flex: 1,
+    height: 50,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: radii.lg,
+    justifyContent: 'center',
+    gap: 9,
+    paddingHorizontal: 12,
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  cahierCtaPressed: {
-    opacity: 0.85,
-  },
-  cahierCtaText: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.ink,
-  },
+  shortcutPressed: { opacity: 0.8 },
+  shortcutText: { fontSize: 15, fontWeight: '500', color: colors.ink },
+  rent: { marginBottom: 12 },
   list: {
     flex: 1,
   },
@@ -271,7 +288,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   separator: {
-    height: spacing.md,
+    height: 12,
   },
   centered: {
     flex: 1,

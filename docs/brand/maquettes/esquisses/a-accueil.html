@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Épure, accueil mobile</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#14201c;text-decoration:none}a:hover{color:#0c4a3a}
+</style>
+<style>html{background:#d9dedb}#ecran{width:390px;margin:24px auto}</style>
+<script src="../maquette.js"></script>
+</head>
+<body>
+<div id="ecran"></div>
+<script type="text/html" id="modele">
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #14201c; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 15px">
+<div style="padding: 58px 20px 0">
+<div style="display: flex; gap: 10px">
+<button type="button" style="flex-grow: 1; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 20px; border: 1px solid #d9dfdc; border-radius: 28px; background: #ffffff; box-shadow: 0 6px 20px -10px rgba(20,32,28,0.28); font: inherit; color: #14201c; text-align: left"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#14201c" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="6"></circle><path d="M13.6 13.6L17 17"></path></svg><span><strong style="font-weight: 600">Où cherchez-vous ?</strong></span></button>
+<button type="button" aria-label="Filtres" style="width: 56px; height: 56px; border: 1px solid #d9dfdc; border-radius: 28px; background: #ffffff; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#14201c" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h8M15 6h2M3 14h2M9 14h8"></path><circle cx="13" cy="6" r="2"></circle><circle cx="7" cy="14" r="2"></circle></svg></button>
+</div>
+<div style="display: flex; gap: 26px; margin-top: 18px; border-bottom: 1px solid #e4e8e6">
+<a href="#" style="padding: 12px 0 13px; color: #5b6863">Louer</a>
+<a href="#" style="padding: 12px 0 13px; color: #5b6863">Séjourner</a>
+<a href="#" style="padding: 12px 0 13px; font-weight: 600; border-bottom: 2px solid #14201c">Acheter</a>
+<a href="#" style="padding: 12px 0 13px; color: #5b6863">Terrains</a>
+</div>
+</div>
+<div style="padding: 22px 20px 0; display: flex; flex-direction: column; gap: 28px">
+<article style="position: relative">
+<img src="../photos/house2.jpg" alt="Villa contemporaine éclairée au crépuscule" style="display: block; width: 100%; height: 330px; object-fit: cover; border-radius: 18px">
+<button type="button" aria-label="Ajouter aux favoris" style="position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #ffffff; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#14201c" stroke-width="1.7"><path d="M10 16.8S3 12.6 3 7.9A3.7 3.7 0 0 1 10 6a3.7 3.7 0 0 1 7 1.9c0 4.7-7 8.9-7 8.9z"></path></svg></button>
+<div style="display: flex; justify-content: space-between; gap: 12px; margin-top: 14px"><strong style="font-size: 17px; font-weight: 600">Loandjili, Pointe-Noire</strong><span style="color: #5b6863">180 m²</span></div>
+<div style="margin-top: 3px; color: #5b6863">Villa Whispering Pines, 4 chambres</div>
+<div style="margin-top: 7px; font-size: 17px; font-weight: 600">70 000 000 FCFA</div>
+</article>
+<article>
+<img src="../photos/house4.jpg" alt="Maison en pierre avec jardin" style="display: block; width: 100%; height: 330px; object-fit: cover; border-radius: 18px">
+</article>
+</div>
+<nav aria-label="Onglets" style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; box-sizing: border-box; padding: 10px 14px 24px; display: flex; justify-content: space-between; background: #ffffff; border-top: 1px solid #e4e8e6; font-size: 12px">
+<a href="#" style="width: 68px; text-align: center; font-weight: 600"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 20 20" fill="none" stroke="#14201c" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="9" r="6"></circle><path d="M13.6 13.6L17 17"></path></svg><br>Explorer</a>
+<a href="#" style="width: 68px; text-align: center; color: #5b6863"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 20 20" fill="none" stroke="#5b6863" stroke-width="1.6"><path d="M10 16.8S3 12.6 3 7.9A3.7 3.7 0 0 1 10 6a3.7 3.7 0 0 1 7 1.9c0 4.7-7 8.9-7 8.9z"></path></svg><br>Favoris</a>
+<a href="#" style="width: 68px; text-align: center; color: #5b6863"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 20 20" fill="none" stroke="#5b6863" stroke-width="1.6" stroke-linejoin="round"><path d="M3 9l7-5.5L17 9v7.5H3z"></path></svg><br>Mon toit</a>
+<a href="#" style="width: 68px; text-align: center; color: #5b6863"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 20 20" fill="none" stroke="#5b6863" stroke-width="1.6" stroke-linejoin="round"><path d="M3 4h14v9.5H8.5L5 16.5v-3H3z"></path></svg><br>Messages</a>
+<a href="#" style="width: 68px; text-align: center; color: #5b6863"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 20 20" fill="none" stroke="#5b6863" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="7" r="3.4"></circle><path d="M3.8 17c.8-3.2 3.3-4.6 6.2-4.6s5.400 1.400 6.200 4.600"></path></svg><br>Profil</a>
+</nav>
+</div>
+</script>
+<script>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+demarrer(Component);
+</script>
+</body>
+</html>

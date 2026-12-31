@@ -1,12 +1,12 @@
-import { TenantLeaseHero } from '@/components/tenant/TenantLeaseHero';
+import { OpenTicketCard } from '@/components/tenant/OpenTicketCard';
 import { TenantQuickActions } from '@/components/tenant/TenantQuickActions';
 import { TenantRentCard } from '@/components/tenant/TenantRentCard';
+import { Backdrop } from '@/components/ui/Backdrop';
 import { CircleIconButton } from '@/components/ui/CircleIconButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { colors, radii, spacing } from '@/constants/theme';
 import { ensureAuthenticated } from '@/lib/auth-guard';
 import { fetchCatalogProperty } from '@/lib/catalog';
-import { formatDueLabel } from '@/lib/format-date-fr';
 import { getErrorMessage } from '@/lib/feedback';
 import {
   canPayRentLine,
@@ -16,7 +16,6 @@ import {
   mapScheduleEntry,
   nextPendingDue,
   rentScheduleStatusLabel,
-  rentScheduleStatusTone,
   type PublicLease,
   type RentLineView,
 } from '@/lib/leases';
@@ -29,24 +28,27 @@ import {
   type TenantDocumentItem,
 } from '@/lib/documents';
 import { fetchActiveLeaseForProperty } from '@/lib/portfolio';
+import {
+  canCreateMaintenanceForLease,
+  isOpenMaintenanceStatus,
+  listMyMaintenanceTickets,
+  type PublicMaintenanceTicket,
+} from '@/lib/maintenance';
 import type { Property } from '@/types/property';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { Text } from '@/components/ui/Text';
 import {
   ActivityIndicator,
+  Image,
   Linking,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-function formatFcfa(amount: number): string {
-  return `${amount.toLocaleString('fr-FR').replace(/\u202f/g, ' ')} FCFA`;
-}
 
 export default function PortfolioRentHubScreen(): React.JSX.Element {
   const insets = useSafeAreaInsets();
@@ -59,6 +61,7 @@ export default function PortfolioRentHubScreen(): React.JSX.Element {
   const [property, setProperty] = useState<Property | null>(null);
   const [schedule, setSchedule] = useState<RentLineView[]>([]);
   const [nextDue, setNextDue] = useState<RentLineView | undefined>();
+  const [ticket, setTicket] = useState<PublicMaintenanceTicket | null>(null);
   const [idDocs, setIdDocs] = useState<TenantDocumentItem[]>([]);
   const [leaseDocs, setLeaseDocs] = useState<LeaseDocumentItem[]>([]);
 
@@ -72,21 +75,40 @@ export default function PortfolioRentHubScreen(): React.JSX.Element {
         setProperty(null);
         setSchedule([]);
         setNextDue(undefined);
+        setTicket(null);
         setIdDocs([]);
         setLeaseDocs([]);
         return;
       }
-      const [prop, rawSchedule, mine, contracts] = await Promise.all([
+      const [prop, rawSchedule, mine, contracts, tickets] = await Promise.all([
         fetchCatalogProperty(active.propertyId),
         getLeaseSchedule(active.id),
         listMyDocuments().catch(() => [] as TenantDocumentItem[]),
         listLeaseDocuments(active.id).catch(() => [] as LeaseDocumentItem[]),
+        // Accessoire : l'écran du loyer reste utilisable sans cette liste.
+        listMyMaintenanceTickets({ limit: 50, offset: 0 })
+          .then((page) => page.data)
+          .catch(() => [] as PublicMaintenanceTicket[]),
       ]);
       const lines = rawSchedule.map(mapScheduleEntry);
       setLease(active);
       setProperty(prop);
-      setSchedule(lines.slice(0, 6));
-      setNextDue(nextPendingDue(lines));
+      const due = nextPendingDue(lines);
+      // Les derniers loyers passés ; celui à régler est déjà dans la carte.
+      setSchedule(
+        lines
+          .filter((line) => line.status !== 'PENDING' && line.id !== due?.id)
+          .sort((a, b) => b.dueDate.localeCompare(a.dueDate))
+          .slice(0, 4),
+      );
+      setNextDue(due);
+      setTicket(
+        tickets.find(
+          (item) =>
+            item.propertyId === active.propertyId &&
+            isOpenMaintenanceStatus(item.status),
+        ) ?? null,
+      );
       setIdDocs(mine);
       setLeaseDocs(contracts);
     } catch (err) {
@@ -153,6 +175,7 @@ export default function PortfolioRentHubScreen(): React.JSX.Element {
 
   return (
     <View style={styles.screen}>
+      <Backdrop />
       <ScrollView
         contentContainerStyle={[
           styles.content,
@@ -163,28 +186,29 @@ export default function PortfolioRentHubScreen(): React.JSX.Element {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <CircleIconButton onPress={() => router.back()}>
-          <Ionicons name="chevron-back" size={22} color={colors.ink} />
-        </CircleIconButton>
-
-        <TenantLeaseHero
-          property={property}
-          leaseStatus={lease.status}
-          agencyName={property.agencyName}
-        />
-
-        <Pressable
-          style={styles.solvencyLink}
-          onPress={() => router.push('/cahier-loyer/solvency')}
-        >
-          <Ionicons
-            name="shield-checkmark-outline"
-            size={18}
-            color={colors.primaryInk}
-          />
-          <Text style={styles.solvencyLinkText}>Demandes de solvabilité</Text>
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-        </Pressable>
+        <View style={styles.header}>
+          <CircleIconButton
+            onPress={() => router.back()}
+            accessibilityLabel="Retour"
+          >
+            <Ionicons name="chevron-back" size={22} color={colors.ink} />
+          </CircleIconButton>
+          <View style={styles.headerText}>
+            <Text style={styles.headerLabel}>
+              {property.agencyName ?? 'Votre logement'}
+            </Text>
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              {property.title}
+            </Text>
+          </View>
+          {property.coverImage ? (
+            <Image
+              source={{ uri: property.coverImage }}
+              style={styles.headerImage}
+              accessibilityIgnoresInvertColors
+            />
+          ) : null}
+        </View>
 
         {nextDue ? (
           <TenantRentCard
@@ -203,15 +227,33 @@ export default function PortfolioRentHubScreen(): React.JSX.Element {
 
         <TenantQuickActions
           actions={[
+            ...(canCreateMaintenanceForLease(lease.status)
+              ? [
+                  {
+                    key: 'report',
+                    label: 'Signaler',
+                    icon: 'construct-outline' as const,
+                    onPress: () =>
+                      router.push(`/leases/${lease.id}/maintenance/new`),
+                  },
+                ]
+              : []),
+            {
+              key: 'receipts',
+              label: 'Quittances',
+              icon: 'receipt-outline',
+              onPress: () =>
+                router.push({ pathname: '/activity', params: { tab: 'payments' } }),
+            },
             {
               key: 'lease',
-              label: 'Voir le bail',
+              label: 'Mon bail',
               icon: 'document-text-outline',
               onPress: () => router.push(`/leases/${lease.id}`),
             },
             {
               key: 'contact',
-              label: 'Contacter',
+              label: 'Appeler',
               icon: 'call-outline',
               onPress: () => {
                 if (contactPhone) void Linking.openURL(`tel:${contactPhone}`);
@@ -221,25 +263,59 @@ export default function PortfolioRentHubScreen(): React.JSX.Element {
           ]}
         />
 
+        {ticket ? (
+          <OpenTicketCard
+            ticket={ticket}
+            onPress={() => router.push(`/maintenance/${ticket.id}`)}
+          />
+        ) : null}
+
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Cahier de loyer</Text>
+          <View style={styles.sectionHead}>
+            <Text style={styles.sectionTitle}>Derniers loyers</Text>
+            <Pressable
+              onPress={() => router.push(`/leases/${lease.id}`)}
+              hitSlop={10}
+              accessibilityRole="button"
+            >
+              <Text style={styles.link}>Tout voir</Text>
+            </Pressable>
+          </View>
           {schedule.length === 0 ? (
-            <Text style={styles.emptyHint}>Aucune échéance</Text>
+            <Text style={styles.emptyHint}>
+              Vos loyers payés apparaîtront ici.
+            </Text>
           ) : (
-            schedule.map((line) => (
-              <View key={line.id} style={styles.rowCard}>
-                <View style={styles.rowBody}>
-                  <Text style={styles.rowTitle}>{line.label}</Text>
-                  <Text style={styles.rowMeta}>
-                    {formatFcfa(line.amount)} · {formatDueLabel(line.dueDate)}
-                  </Text>
-                </View>
-                <StatusBadge
-                  label={rentScheduleStatusLabel(line.status)}
-                  tone={rentScheduleStatusTone(line.status)}
-                />
-              </View>
-            ))
+            <View>
+              {schedule.map((line, index) => {
+                const paid = line.status === 'PAID';
+                return (
+                  <View
+                    key={line.id}
+                    style={[styles.payment, index > 0 && styles.paymentBorder]}
+                  >
+                    <View
+                      style={[styles.paymentIcon, !paid && styles.paymentIconDue]}
+                    >
+                      <Ionicons
+                        name={paid ? 'checkmark' : 'alert'}
+                        size={18}
+                        color={paid ? colors.success : colors.danger}
+                      />
+                    </View>
+                    <View style={styles.rowBody}>
+                      <Text style={styles.paymentTitle}>{line.label}</Text>
+                      <Text style={styles.paymentMeta}>
+                        {rentScheduleStatusLabel(line.status)}
+                      </Text>
+                    </View>
+                    <Text style={styles.paymentTitle}>
+                      {line.amount.toLocaleString('fr-FR').replace(/\u202f/g, ' ')}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
           )}
         </View>
 
@@ -298,6 +374,20 @@ export default function PortfolioRentHubScreen(): React.JSX.Element {
         </View>
 
         <Pressable
+          style={styles.solvencyLink}
+          onPress={() => router.push('/cahier-loyer/solvency')}
+          accessibilityRole="button"
+        >
+          <Ionicons
+            name="shield-checkmark-outline"
+            size={20}
+            color={colors.primaryInk}
+          />
+          <Text style={styles.solvencyLinkText}>Demandes de solvabilité</Text>
+          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+        </Pressable>
+
+        <Pressable
           style={styles.historique}
           onPress={() => router.push(`/portfolio/${id}`)}
         >
@@ -321,15 +411,48 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   content: {
-    paddingHorizontal: spacing.md,
-    gap: spacing.md,
+    paddingHorizontal: 14,
+    gap: 14,
   },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  headerText: { flex: 1, minWidth: 0 },
+  headerLabel: { fontSize: 14, color: colors.muted },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    letterSpacing: -0.5,
+    color: colors.ink,
+  },
+  headerImage: { width: 52, height: 52, borderRadius: 26 },
+  sectionHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  payment: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 11,
+  },
+  paymentBorder: { borderTopWidth: 1, borderTopColor: colors.border },
+  paymentIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.successSoft,
+  },
+  paymentIconDue: { backgroundColor: colors.dangerSoft },
+  paymentTitle: { fontSize: 16, fontWeight: '500', color: colors.ink },
+  paymentMeta: { fontSize: 14, color: colors.muted },
   section: {
     gap: 10,
   },
   sectionTitle: {
-    fontSize: 17,
-    fontWeight: '800',
+    fontSize: 18,
+    fontWeight: '600',
     color: colors.ink,
   },
   rowCard: {

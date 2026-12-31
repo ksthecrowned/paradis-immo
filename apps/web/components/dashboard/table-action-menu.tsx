@@ -169,7 +169,7 @@ export function TableActionMenu({
           href={viewHref}
           aria-label={viewAriaLabel ?? viewLabel}
           title={viewLabel}
-          className="group inline-flex size-9 items-center justify-center rounded-lg border border-accent-ink/25 bg-accent-muted text-accent-ink transition-all hover:border-accent-ink/50 hover:bg-accent hover:text-on-accent hover:shadow-sm"
+          className="group inline-flex size-9 items-center justify-center rounded-lg border transition-colors border-transparent text-muted hover:bg-card-hover hover:text-active"
         >
           <DashIcon
             icon="solar:eye-linear"
@@ -189,10 +189,10 @@ export function TableActionMenu({
           aria-label="Plus d'options"
           title="Plus d'options"
           className={
-            'group inline-flex size-9 items-center justify-center rounded-lg border transition-all hover:shadow-sm ' +
+            'group inline-flex size-9 items-center justify-center rounded-lg border transition-colors ' +
             (open
-              ? 'border-accent-ink/50 bg-accent text-on-accent'
-              : 'border-accent-ink/25 bg-accent-muted text-accent-ink hover:border-accent-ink/50 hover:bg-accent hover:text-on-accent')
+              ? 'border-border bg-card-hover text-active'
+              : 'border-transparent text-muted hover:bg-card-hover hover:text-active')
           }
         >
           <MoreIcon />
@@ -222,7 +222,7 @@ export function TableActionMenu({
                     'flex w-full items-center gap-x-2.5 rounded-lg px-3 py-2 text-sm transition-colors';
                   const variantClass = item.destructive
                     ? 'text-danger hover:bg-danger/10'
-                    : 'text-active hover:bg-accent-muted hover:text-accent-ink';
+                    : 'text-active hover:bg-card-hover';
                   const iconClass = item.destructive
                     ? 'text-danger'
                     : 'text-accent-ink';

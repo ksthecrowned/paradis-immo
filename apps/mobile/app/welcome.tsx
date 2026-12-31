@@ -1,161 +1,137 @@
+import { BrandGlyph } from '@/components/brand/BrandGlyph';
+import { Text } from '@/components/ui/Text';
 import { colors, radii, spacing } from '@/constants/theme';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { LightStatusBar } from '@/components/ui/LightStatusBar';
 import {
-  ImageBackground,
+  Image,
   Pressable,
   StyleSheet,
-  Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+/** Cet écran reste sombre dans les deux thèmes : il est posé sur une photo. */
+const NIGHT = '#0A120F';
+
 export default function WelcomeScreen(): React.JSX.Element {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
 
   return (
-    <ImageBackground
-      source={require('@/assets/images/welcome-bg.png')}
-      style={styles.background}
-      resizeMode="cover"
+    <View
+      style={[
+        styles.screen,
+        {
+          paddingTop: insets.top + spacing.lg,
+          paddingBottom: insets.bottom + spacing.lg,
+        },
+      ]}
     >
-      <LinearGradient
-        colors={[
-          'rgba(8, 39, 31, 0.92)',
-          'rgba(8, 39, 31, 0.45)',
-          'transparent',
-        ]}
-        locations={[0, 0.45, 1]}
-        start={{ x: 0.5, y: 1 }}
-        end={{ x: 0.5, y: 0 }}
-        style={styles.overlay}
+      <LightStatusBar />
+      <Image
+        source={require('@/assets/images/welcome-house.jpg')}
+        style={[styles.photo, { height: height * 0.66 }]}
+        resizeMode="cover"
+        accessibilityIgnoresInvertColors
       />
-
-      <View
-        style={[
-          styles.content,
-          {
-            paddingTop: insets.top + spacing.lg,
-            paddingBottom: insets.bottom + spacing.lg,
-          },
-        ]}
-      >
-        <View style={styles.bottom}>
-          <Text style={styles.headline}>
-            Votre immobilier, au bout des doigts.
-          </Text>
-          <Text style={styles.subtitle}>
-            Locations et ventes vérifiées — visitez, réservez et payez en toute
-            confiance.
-          </Text>
-
-          <View style={styles.dots}>
-            <View style={[styles.dot, styles.dotLg]} />
-            <View style={[styles.dot, styles.dotMd]} />
-            <View style={[styles.dot, styles.dotSm]} />
-            <View style={[styles.dot, styles.dotXs]} />
-          </View>
-
-          <View style={styles.buttons}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.cta,
-                pressed && styles.ctaPressed,
-              ]}
-              onPress={() => router.push('/(auth)/register')}
-              accessibilityRole="button"
-              accessibilityLabel="Créer un compte"
-            >
-              <Text style={styles.ctaText}>Créer un compte</Text>
-            </Pressable>
-            <Pressable
-              style={[styles.cta, styles.ctaOutline]}
-              onPress={() => router.push('/(auth)/login')}
-              accessibilityRole="button"
-              accessibilityLabel="Se connecter"
-            >
-              <Text style={[styles.ctaText, { color: colors.primary }]}>
-                Se connecter
-              </Text>
-            </Pressable>
-          </View>
-        </View>
+      <LinearGradient
+        colors={['#0A120F8C', '#0A120F00', '#0A120F1A', NIGHT]}
+        locations={[0, 0.3, 0.55, 1]}
+        style={[styles.photo, { height: height * 0.66 + 1 }]}
+      />
+      <View style={styles.brand}>
+        <BrandGlyph height={38} color="#FFFFFF" />
+        <Text style={styles.brandName}>{'Paradis\nImmo'}</Text>
       </View>
-    </ImageBackground>
+      <View style={styles.spacer} />
+
+      <Text style={styles.headline}>Votre immobilier, au bout des doigts</Text>
+      <Text style={styles.subtitle}>
+        Louez, achetez ou séjournez, puis suivez votre logement au même endroit.
+      </Text>
+
+      <View style={styles.buttons}>
+        <Pressable
+          style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
+          onPress={() => router.push('/(auth)/register')}
+          accessibilityRole="button"
+        >
+          <Text style={styles.ctaText}>Créer un compte</Text>
+        </Pressable>
+        <Pressable
+          style={({ pressed }) => [
+            styles.cta,
+            styles.ctaSecondary,
+            pressed && styles.ctaSecondaryPressed,
+          ]}
+          onPress={() => router.push('/(auth)/login')}
+          accessibilityRole="button"
+        >
+          <Text style={[styles.ctaText, styles.ctaSecondaryText]}>
+            Se connecter
+          </Text>
+        </Pressable>
+        <Pressable
+          onPress={() => router.replace('/(tabs)')}
+          hitSlop={8}
+          style={styles.guest}
+          accessibilityRole="button"
+        >
+          <Text style={styles.guestText}>Voir les biens sans compte</Text>
+        </Pressable>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  background: {
+  screen: {
     flex: 1,
+    paddingHorizontal: spacing.lg,
+    backgroundColor: NIGHT,
   },
-  overlay: {
-    ...StyleSheet.absoluteFill,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: spacing.md,
-    justifyContent: 'space-between',
-  },
-  bottom: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    gap: spacing.md,
-  },
-  headline: {
-    textAlign: 'center',
-    fontSize: 40,
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  brandName: {
+    fontSize: 20,
+    lineHeight: 21,
     fontWeight: '900',
-    color: colors.onMedia,
-    lineHeight: 42,
-    letterSpacing: -0.6,
+    color: '#FFFFFF',
+  },
+  photo: { position: 'absolute', top: 0, left: 0, right: 0, width: undefined },
+  spacer: { flex: 1 },
+  headline: {
+    fontSize: 40,
+    lineHeight: 43,
+    fontWeight: '600',
+    letterSpacing: -1.3,
+    color: '#FFFFFF',
   },
   subtitle: {
-    textAlign: 'center',
+    marginTop: 12,
     fontSize: 16,
     lineHeight: 24,
-    color: 'rgba(255,255,255,0.88)',
-    maxWidth: 340,
-    alignSelf: 'center',
+    color: '#C6D3CD',
   },
-  buttons: {
-    gap: spacing.md,
-  },
+  buttons: { marginTop: 28, gap: 12 },
   cta: {
-    paddingVertical: 20,
-    paddingHorizontal: 24,
+    minHeight: 56,
     borderRadius: radii.full,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ctaOutline: {
-    backgroundColor: 'transparent',
+  ctaPressed: { backgroundColor: colors.primaryHover },
+  ctaSecondary: {
     borderWidth: 1,
-    borderColor: colors.primary,
+    borderColor: 'rgba(255,255,255,0.16)',
+    backgroundColor: 'rgba(255,255,255,0.08)',
   },
-  ctaPressed: {
-    backgroundColor: colors.primaryHover,
-  },
-  ctaText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.onPrimary,
-  },
-  dots: {
-    flexDirection: 'row',
-    gap: 2,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: spacing.md,
-    marginBottom: spacing.xl,
-  },
-  dot: {
-    backgroundColor: colors.primary,
-    borderRadius: radii.full,
-  },
-  dotLg: { width: 30, height: 10 },
-  dotMd: { width: 10, height: 10 },
-  dotSm: { width: 8, height: 8 },
-  dotXs: { width: 4, height: 4 },
+  ctaSecondaryPressed: { backgroundColor: 'rgba(255,255,255,0.16)' },
+  ctaText: { fontSize: 16, fontWeight: '700', color: colors.onPrimary },
+  ctaSecondaryText: { color: '#FFFFFF' },
+  guest: { alignItems: 'center', paddingVertical: 10 },
+  guestText: { fontSize: 15, fontWeight: '600', color: '#C6D3CD' },
 });

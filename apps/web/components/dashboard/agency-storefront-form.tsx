@@ -385,7 +385,7 @@ export function AgencyStorefrontForm({
             <button
               type="submit"
               disabled={saving || loading || !organizationId}
-              className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-lg bg-action px-5 py-2.5 text-sm font-semibold text-on-action disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving ? 'Enregistrement…' : submitLabel}
             </button>

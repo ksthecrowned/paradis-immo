@@ -1,6 +1,7 @@
 import { apiFetch } from '@/lib/api';
 
 export interface PublicBooking {
+  requesterName?: string | null;
   id: string;
   propertyId: string;
   userId: string;

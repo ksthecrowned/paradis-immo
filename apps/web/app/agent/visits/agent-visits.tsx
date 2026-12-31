@@ -91,7 +91,12 @@ export function AgentVisitsPage(): React.JSX.Element {
           })),
       );
       setError(
-        assignableAgents.some((result) => result.status === 'rejected')
+        assignableAgents.some(
+          (result) =>
+            result.status === 'rejected' &&
+            // 403 : bien sans mandat actif, donc aucun agent à proposer.
+            !(result.reason instanceof ApiError && result.reason.status === 403),
+        )
           ? 'Certaines listes d’agents disponibles n’ont pas pu être chargées.'
           : null,
       );
@@ -294,7 +299,7 @@ export function AgentVisitsPage(): React.JSX.Element {
       ) : null}
 
       {showCreate ? (
-        <div className="space-y-4 rounded-lg border border-border bg-card p-5">
+        <div className="space-y-4 rounded-2xl border border-border bg-card shadow-card p-5">
           <h2 className="text-base font-semibold text-heading">
             Réserver pour un visiteur
           </h2>

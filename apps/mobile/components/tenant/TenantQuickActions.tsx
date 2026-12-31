@@ -1,6 +1,7 @@
-import { colors, radii, spacing } from '@/constants/theme';
+import { colors } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 type Action = {
   key: string;
@@ -31,10 +32,8 @@ export function TenantQuickActions({ actions }: Props): React.JSX.Element {
           accessibilityLabel={action.label}
           accessibilityState={{ disabled: Boolean(action.disabled) }}
         >
-          <View style={styles.iconWrap}>
-            <Ionicons name={action.icon} size={20} color={colors.primaryInk} />
-          </View>
-          <Text style={styles.label} numberOfLines={2}>
+          <Ionicons name={action.icon} size={23} color={colors.primaryInk} />
+          <Text style={styles.label} numberOfLines={1}>
             {action.label}
           </Text>
         </Pressable>
@@ -52,9 +51,10 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 6,
-    borderRadius: radii.lg,
+    justifyContent: 'center',
+    minHeight: 86,
+    paddingHorizontal: 4,
+    borderRadius: 22,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
@@ -65,17 +65,9 @@ const styles = StyleSheet.create({
   btnDisabled: {
     opacity: 0.45,
   },
-  iconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.full,
-    backgroundColor: colors.primaryMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   label: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '500',
     color: colors.ink,
     textAlign: 'center',
   },

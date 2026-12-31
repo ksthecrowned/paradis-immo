@@ -2,7 +2,8 @@ import { colors, radii } from '@/constants/theme';
 import { getAgency } from '@/lib/agencies';
 import { Octicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 export function AgencyChip({
   agencyId,

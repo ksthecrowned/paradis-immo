@@ -2,7 +2,8 @@ import { colors, radii, spacing } from '@/constants/theme';
 import { getAgency, getAgent } from '@/lib/agencies';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 export function AgentRow({
   agentId,

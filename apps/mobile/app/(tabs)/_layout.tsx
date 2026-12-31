@@ -1,105 +1,17 @@
-import { colors } from '@/constants/theme';
-import { Ionicons } from '@expo/vector-icons';
+import { FloatingTabBar } from '@/components/ui/FloatingTabBar';
 import { Tabs } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function TabsLayout(): React.JSX.Element {
-  const insets = useSafeAreaInsets();
   return (
     <Tabs
-      screenOptions={{
-        headerShown: true,
-        headerStyle: { backgroundColor: colors.navy },
-        headerShadowVisible: false,
-        headerTitleStyle: { fontWeight: '700', color: colors.ink },
-        headerTintColor: colors.ink,
-        tabBarActiveTintColor: colors.primaryInk,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
-        tabBarStyle: {
-          backgroundColor: colors.navy,
-          borderTopColor: colors.border,
-          height: 74,
-          paddingBottom: insets.bottom,
-          paddingTop: 4,
-        },
-      }}
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => <FloatingTabBar {...props} />}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Accueil',
-          headerTitle: 'Paradis Immo',
-          headerShown: false,
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? "home" : "home-outline"}
-              color={color}
-              size={size}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="discover"
-        options={{
-          title: 'Découvrir',
-          headerTitle: 'Découvrir',
-          headerShown: false,
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? "map" : "map-outline"}
-              color={color}
-              size={size}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="favorites"
-        options={{
-          title: 'Favoris',
-          headerTitle: 'Mes favoris',
-          headerShown: false,
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? "heart" : "heart-outline"}
-              color={color}
-              size={size}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="locations"
-        options={{
-          title: 'Mes biens',
-          headerTitle: 'Mes biens',
-          headerShown: false,
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? 'business' : 'business-outline'}
-              color={color}
-              size={size}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Profil',
-          headerTitle: 'Mon profil',
-          headerShown: false,
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? "person" : "person-outline"}
-              color={color}
-              size={size}
-            />
-          ),
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: 'Accueil' }} />
+      <Tabs.Screen name="discover" options={{ title: 'Découvrir' }} />
+      <Tabs.Screen name="favorites" options={{ title: 'Favoris' }} />
+      <Tabs.Screen name="locations" options={{ title: 'Mes biens' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profil' }} />
     </Tabs>
   );
 }

@@ -46,9 +46,9 @@ export function DetailHeader({
           </div>
         )}
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-semibold text-foreground">
+          <h2 className="truncate text-xl font-semibold text-foreground">
             {title}
-          </h1>
+          </h2>
           {subtitle ? (
             <p className="mt-0.5 truncate text-sm text-muted">{subtitle}</p>
           ) : null}

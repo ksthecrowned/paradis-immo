@@ -27,16 +27,15 @@ export function PropertyDetailTopBar({
         onPress={() => router.back()}
         accessibilityLabel="Retour"
       >
-        <Ionicons name="chevron-back" size={24} color={colors.ink} />
+        <Ionicons name="chevron-back" size={22} color={colors.ink} />
       </CircleIconButton>
 
       <View style={styles.topActions}>
         <CircleIconButton onPress={onShare} accessibilityLabel="Partager">
           <Ionicons
-            name="share-social"
-            size={23}
+            name="share-social-outline"
+            size={21}
             color={colors.ink}
-            style={{ marginRight: 2, marginTop: 2 }}
           />
         </CircleIconButton>
         <CircleIconButton
@@ -47,8 +46,8 @@ export function PropertyDetailTopBar({
         >
           <Ionicons
             name={favorited ? 'heart' : 'heart-outline'}
-            size={24}
-            color={favorited ? colors.danger : colors.ink}
+            size={22}
+            color={favorited ? colors.primaryInk : colors.ink}
           />
         </CircleIconButton>
       </View>

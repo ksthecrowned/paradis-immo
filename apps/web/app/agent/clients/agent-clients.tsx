@@ -240,7 +240,7 @@ export function AgentClientsPage(): React.JSX.Element {
       {error ? <ApiErrorBanner message={error} /> : null}
 
       {isGerant ? (
-        <div className="space-y-4 rounded-lg border border-border bg-card p-5">
+        <div className="space-y-4 rounded-2xl border border-border bg-card shadow-card p-5">
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"

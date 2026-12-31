@@ -1,11 +1,14 @@
-import { colors, radii, spacing } from '@/constants/theme';
+import { Text } from '@/components/ui/Text';
+import { UserAvatar } from '@/components/ui/UserAvatar';
+import { colors, radii } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Props = {
-  showCta: boolean;
-  ctaAnim: Animated.Value;
+  contactName: string;
+  contactRole: string;
   available: boolean;
   ctaLabel: string;
   blockedTitle: string;
@@ -14,9 +17,12 @@ type Props = {
   onOpenActions: () => void;
 };
 
+/** Place à laisser sous le contenu pour la barre flottante. */
+export const DETAIL_FOOTER_SPACE = 112;
+
 export function PropertyDetailFooter({
-  showCta,
-  ctaAnim,
+  contactName,
+  contactRole,
   available,
   ctaLabel,
   blockedTitle,
@@ -27,127 +33,104 @@ export function PropertyDetailFooter({
   const insets = useSafeAreaInsets();
 
   return (
-    <Animated.View
-      pointerEvents={showCta ? 'auto' : 'none'}
-      style={[
-        styles.footer,
-        {
-          paddingBottom: Math.max(insets.bottom, 16),
-          opacity: ctaAnim,
-          transform: [
-            {
-              translateY: ctaAnim.interpolate({
-                inputRange: [0, 1],
-                outputRange: [72, 0],
-              }),
-            },
-          ],
-        },
-      ]}
+    <View
+      style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}
+      pointerEvents="box-none"
     >
+      <LinearGradient
+        colors={[`${colors.bg}00`, colors.bg]}
+        locations={[0, 0.6]}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
+      <View style={styles.bar}>
       {available ? (
-        <Pressable
-          style={({ pressed }) => [
-            styles.ctaPrimary,
-            pressed && styles.ctaPrimaryPressed,
-          ]}
-          onPress={onCtaPress}
-          accessibilityRole="button"
-          accessibilityLabel={ctaLabel}
-        >
-          <Text style={styles.ctaPrimaryText}>{ctaLabel}</Text>
-        </Pressable>
+        <>
+          <UserAvatar name={contactName} size={48} />
+          <View style={styles.contact}>
+            <Text style={styles.name} numberOfLines={1}>
+              {contactName}
+            </Text>
+            <Text style={styles.role} numberOfLines={1}>
+              {contactRole}
+            </Text>
+          </View>
+        </>
       ) : (
-        <View style={styles.unavailableBanner}>
-          <Text style={styles.unavailableTitle}>{blockedTitle}</Text>
+        <View style={[styles.contact, styles.blocked]}>
+          <Text style={[styles.name, { color: colors.danger }]} numberOfLines={1}>
+            {blockedTitle}
+          </Text>
           {statusBadge ? (
-            <Text style={styles.unavailableReason}>{statusBadge}</Text>
+            <Text style={styles.role} numberOfLines={1}>
+              {statusBadge}
+            </Text>
           ) : null}
         </View>
       )}
       <Pressable
-        style={({ pressed }) => [
-          styles.ctaSecondary,
-          pressed && styles.ctaSecondaryPressed,
-        ]}
+        style={({ pressed }) => [styles.more, pressed && styles.pressed]}
         onPress={onOpenActions}
         accessibilityRole="button"
-        accessibilityLabel="Actions supplémentaires"
+        accessibilityLabel="Appeler, partager et autres actions"
       >
-        <Ionicons name="ellipsis-horizontal" size={22} color={colors.primaryInk} />
+        <Ionicons name="ellipsis-horizontal" size={21} color={colors.ink} />
       </Pressable>
-    </Animated.View>
+      {available ? (
+        <Pressable
+          style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
+          onPress={onCtaPress}
+          accessibilityRole="button"
+        >
+          <Text style={styles.ctaText}>{ctaLabel}</Text>
+        </Pressable>
+      ) : null}
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  footer: {
+  wrap: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: spacing.md,
-    gap: 10,
-    backgroundColor: 'transparent',
+    paddingTop: 36,
+    paddingHorizontal: 14,
+  },
+  bar: {
+    height: 72,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 8,
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.floating,
   },
-  ctaPrimary: {
-    flex: 1,
-    minHeight: 54,
+  contact: { flex: 1, minWidth: 0 },
+  blocked: { paddingLeft: 16 },
+  name: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  role: { fontSize: 13, color: colors.muted },
+  more: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  pressed: { opacity: 0.7 },
+  cta: {
+    height: 54,
+    justifyContent: 'center',
+    paddingHorizontal: 24,
     borderRadius: radii.full,
     backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.navy,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.22,
-    shadowRadius: 16,
-    elevation: 8,
   },
-  ctaPrimaryPressed: {
-    backgroundColor: colors.primaryHover,
-  },
-  ctaPrimaryText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.onPrimary,
-  },
-  unavailableBanner: {
-    flex: 1,
-    minHeight: 54,
-    borderRadius: radii.lg,
-    backgroundColor: colors.dangerSoft,
-    borderWidth: 1,
-    borderColor: `${colors.danger}40`,
-    paddingHorizontal: 16,
-    justifyContent: 'center',
-    gap: 2,
-  },
-  unavailableTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: colors.danger,
-  },
-  unavailableReason: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.danger,
-  },
-  ctaSecondary: {
-    width: 54,
-    height: 54,
-    borderRadius: radii.full,
-    backgroundColor: colors.primaryMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.navy,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.16,
-    shadowRadius: 12,
-    elevation: 6,
-  },
-  ctaSecondaryPressed: {
-    opacity: 0.85,
-  },
+  ctaPressed: { backgroundColor: colors.primaryHover },
+  ctaText: { fontSize: 16, fontWeight: '600', color: colors.onPrimary },
 });

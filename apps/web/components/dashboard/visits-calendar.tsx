@@ -1,5 +1,6 @@
 'use client';
 
+import { usePropertyTitles } from '@/hooks/use-property-titles';
 import { appDialog } from '@/components/dialogs/app-dialog';
 import { Button } from '@/components/primitives/Button';
 import type { PublicVisitSlot } from '@/lib/owner/visit-slots';
@@ -90,7 +91,7 @@ function markerFor(bookings: VisitBookingSummary[]): DayMarker | null {
 
 const MARKER_CLASS: Record<DayMarker['tone'], string> = {
   pending: 'bg-warning text-white',
-  confirmed: 'bg-accent text-on-accent',
+  confirmed: 'bg-action text-on-action',
   cancelled: 'bg-danger/60 text-white',
 };
 
@@ -170,6 +171,7 @@ export function VisitsCalendar({
   onAssignAgent,
   onDayCreate,
 }: VisitsCalendarProps): React.JSX.Element {
+  const propertyTitle = usePropertyTitles();
   const today = useMemo(() => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -312,7 +314,7 @@ export function VisitsCalendar({
       </div>
 
       {/* Calendar grid */}
-      <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+      <div className="rounded-2xl border border-border bg-card shadow-card p-4 shadow-sm">
         {loading ? (
           <div className="grid grid-cols-7 gap-1.5" aria-hidden>
             {Array.from({ length: 42 }).map((_, i) => (
@@ -349,9 +351,9 @@ export function VisitsCalendar({
               month_caption: 'hidden',
               month_grid: 'w-full border-collapse',
               weekdays: 'text-xs text-muted',
-              weekday: 'py-2 font-medium',
+              weekday: 'py-2 text-center font-medium',
               week: '',
-              day: 'p-0',
+              day: 'p-0 [&>button]:mx-auto',
             }}
             components={{
               DayButton: (props) => (
@@ -423,14 +425,14 @@ export function VisitsCalendar({
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                     <span className="inline-flex items-center gap-1.5 text-muted">
                       <Icon icon="solar:home-2-linear" className="size-4" />
-                      <span className="font-mono text-xs">
-                        {booking.propertyId.slice(0, 8)}…
+                      <span>
+                        {propertyTitle(booking.propertyId)}
                       </span>
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-muted">
                       <Icon icon="solar:user-linear" className="size-4" />
-                      <span className="font-mono text-xs">
-                        {booking.userId.slice(0, 8)}…
+                      <span>
+                        {booking.requesterName ?? 'Visiteur'}
                       </span>
                     </span>
                   </div>

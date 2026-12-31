@@ -15,12 +15,12 @@ import { useCatalogProperty } from '@/hooks/use-catalog-property';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
+import { Text } from '@/components/ui/Text';
 import {
   ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: colors.ink,
   },
-  spacer: { width: 54 },
+  spacer: { width: 48 },
   content: { paddingHorizontal: spacing.md, gap: spacing.md },
   section: { fontSize: 15, fontWeight: '800', color: colors.ink },
   hint: {

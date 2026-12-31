@@ -53,11 +53,16 @@ export function mapPublicProperty(api: PublicProperty): Property {
   const city = api.quartier.arrondissement.city.name;
   const q = api.quartier.name;
   const org = api.organization ?? api.ownerOrg;
-  const mapViews = (api.mapViews?.length
+  const mapViews = (
+    api.mapViews?.length
     ? api.mapViews
     : api.lat != null
       ? ['neighborhood']
-      : []) as PropertyMapView[];
+      : []
+  ).filter(
+    // La visite 360° n'a pas encore de contenu : ne pas la proposer.
+    (view) => view !== 'tour360',
+  ) as PropertyMapView[];
 
   return {
     id: api.id,

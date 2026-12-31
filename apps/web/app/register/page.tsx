@@ -1,14 +1,15 @@
 'use client';
 
+import { AuthShell } from '@/components/auth-shell';
 import { registerWeb } from '@/lib/auth';
 import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 
 const inputClass =
-  'block w-full rounded-lg border border-input-border bg-search px-3 py-2.5 text-sm text-active placeholder:text-placeholder focus:border-input-focus-border focus:ring-input-focus-border';
+  'block w-full rounded-lg border border-input-border bg-card px-3.5 py-3 text-sm text-active placeholder:text-placeholder focus:border-input-focus-border focus:ring-input-focus-border';
 
 const btnPrimaryClass =
-  'inline-flex w-full items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent/90 disabled:opacity-50';
+  'inline-flex w-full items-center justify-center rounded-lg bg-action px-4 py-3.5 text-sm font-semibold text-on-action hover:bg-action-hover disabled:opacity-50';
 
 export default function RegisterPage(): React.JSX.Element {
   const [email, setEmail] = useState('');
@@ -31,13 +32,10 @@ export default function RegisterPage(): React.JSX.Element {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
-      <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-lg">
-        <h1 className="text-2xl font-bold text-foreground">Créer un compte</h1>
-        <p className="mt-2 text-sm text-muted">
-          Vous recevrez un email avec un lien pour vérifier votre adresse email.
-        </p>
-
+    <AuthShell
+      title="Créez votre compte de gestion"
+      description="Indiquez votre adresse : nous vous envoyons un lien pour la vérifier et choisir votre mot de passe."
+    >
         {sent ? (
           <div className="mt-4 space-y-3 text-sm text-muted">
             <p>
@@ -51,7 +49,7 @@ export default function RegisterPage(): React.JSX.Element {
         ) : (
           <form onSubmit={(e) => void onSubmit(e)} className="mt-4 space-y-4">
             <label className="block space-y-1.5">
-              <span className="text-sm font-medium">Email</span>
+              <span className="text-sm font-medium text-active">Email</span>
               <input
                 type="email"
                 required
@@ -78,7 +76,6 @@ export default function RegisterPage(): React.JSX.Element {
             Se connecter
           </Link>
         </p>
-      </div>
-    </main>
+    </AuthShell>
   );
 }

@@ -1368,7 +1368,7 @@ async function main() {
     address: 'Centre-ville, Pointe-Noire',
     phone: '+242 06 500 00 00',
     cityLabel: 'Pointe-Noire',
-    logoColor: '#D6B77C',
+    logoColor: '#0C4A3A',
     isOfficial: true,
     verified: true,
     foundedYear: 2012,

@@ -1,5 +1,6 @@
 import { colors, spacing } from '@/constants/theme';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { StyleSheet, View } from 'react-native';
 
 type Props = {
   title: string;
@@ -26,8 +27,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   sectionTitle: {
-    fontSize: 17,
-    fontWeight: '800',
+    fontSize: 18,
+    fontWeight: '600',
     color: colors.ink,
   },
   sectionSubtitle: {

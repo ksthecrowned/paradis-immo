@@ -1,6 +1,8 @@
 import { colors, radii, spacing } from '@/constants/theme';
+import { Backdrop } from '@/components/ui/Backdrop';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 export function SuccessScreen({
   title,
@@ -9,6 +11,7 @@ export function SuccessScreen({
   onPrimary,
   secondaryLabel,
   onSecondary,
+  icon = 'checkmark',
 }: {
   title: string;
   message: string;
@@ -16,11 +19,15 @@ export function SuccessScreen({
   onPrimary: () => void;
   secondaryLabel?: string;
   onSecondary?: () => void;
+  icon?: keyof typeof Ionicons.glyphMap;
 }): React.JSX.Element {
   return (
     <View style={styles.screen}>
-      <View style={styles.iconWrap}>
-        <Ionicons name="checkmark-circle" size={56} color={colors.success} />
+      <Backdrop />
+      <View style={styles.halo}>
+        <View style={styles.disc}>
+          <Ionicons name={icon} size={34} color={colors.onPrimary} />
+        </View>
       </View>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
@@ -55,25 +62,40 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     gap: spacing.sm,
   },
-  iconWrap: {
-    marginBottom: spacing.sm,
+  halo: {
+    width: 104,
+    height: 104,
+    borderRadius: 52,
+    marginBottom: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 182, 39, 0.18)',
+  },
+  disc: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
   },
   title: {
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: 28,
+    fontWeight: '600',
+    letterSpacing: -0.7,
     color: colors.ink,
     textAlign: 'center',
   },
   message: {
-    fontSize: 15,
-    lineHeight: 22,
+    fontSize: 17,
+    lineHeight: 25,
     color: colors.muted,
     textAlign: 'center',
     marginBottom: spacing.md,
   },
   primary: {
     alignSelf: 'stretch',
-    minHeight: 54,
+    minHeight: 56,
     borderRadius: radii.full,
     backgroundColor: colors.primary,
     alignItems: 'center',

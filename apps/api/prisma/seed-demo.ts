@@ -1,0 +1,263 @@
+/**
+ * Données de démonstration, en complément de `seed.ts` : baux, loyers,
+ * paiements, visites, tickets et candidature sur les biens de test.
+ *
+ *   bun run prisma:seed && bun run prisma:seed-demo
+ *
+ * Rejouable : les identifiants sont dérivés d'un nom stable. Refuse toute base
+ * qui n'est pas locale.
+ */
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
+import { createHash } from 'node:crypto';
+import 'dotenv/config';
+import { SEED_IDS } from './seed-ids';
+
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) throw new Error('DATABASE_URL is not set');
+const host = new URL(connectionString).hostname;
+if (
+  process.env.NODE_ENV === 'production' ||
+  !['localhost', '127.0.0.1', '::1', '[::1]'].includes(host)
+) {
+  throw new Error('seed-demo : base locale uniquement.');
+}
+
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString }),
+});
+
+function id(name: string): string {
+  const h = createHash('md5').update(`paradis-demo:${name}`).digest('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
+const now = new Date();
+/** Le `day` du mois décalé de `offset` mois, à midi UTC. */
+function month(offset: number, day = 5): Date {
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, day, 12),
+  );
+}
+
+async function seedLease(input: {
+  key: string;
+  propertyId: string;
+  tenantId: string;
+  rent: number;
+  charges: number;
+  /** Mois écoulés depuis le début du bail. */
+  since: number;
+  /** Derniers mois échus restés impayés. */
+  unpaid: number;
+}): Promise<void> {
+  const leaseId = id(`lease:${input.key}`);
+  const start = month(-input.since, 1);
+  const lease = {
+    propertyId: input.propertyId,
+    tenantId: input.tenantId,
+    startDate: start,
+    endDate: month(24 - input.since, 1),
+    monthlyRent: input.rent,
+    chargesAmount: input.charges,
+    currency: 'XAF',
+    deposit: input.rent * 2,
+    status: 'ACTIVE' as const,
+    dueDay: 5,
+    tenantSignedAt: start,
+    landlordSignedAt: start,
+    landlordSignedById: SEED_IDS.userOwner,
+    activatedAt: start,
+  };
+  await prisma.lease.upsert({
+    where: { id: leaseId },
+    create: { id: leaseId, ...lease },
+    update: lease,
+  });
+
+  const total = input.rent + input.charges;
+  for (let i = -input.since; i <= 2; i += 1) {
+    const due = month(i);
+    const elapsed = due < now;
+    const paid = elapsed && i <= -input.unpaid;
+    const scheduleId = id(`schedule:${input.key}:${due.toISOString()}`);
+    const schedule = {
+      leaseId,
+      dueDate: due,
+      amount: total,
+      currency: 'XAF',
+      rentPart: input.rent,
+      chargesPart: input.charges,
+      amountPaid: paid ? total : 0,
+      periodStart: month(i, 1),
+      periodEnd: month(i + 1, 0),
+      status: paid
+        ? ('PAID' as const)
+        : elapsed
+          ? ('OVERDUE' as const)
+          : ('PENDING' as const),
+    };
+    await prisma.rentSchedule.upsert({
+      where: { id: scheduleId },
+      create: { id: scheduleId, ...schedule },
+      update: schedule,
+    });
+    if (!paid) continue;
+
+    const paymentId = id(`payment:${input.key}:${due.toISOString()}`);
+    const mobile = i % 3 !== 0;
+    const payment = {
+      userId: input.tenantId,
+      amount: total,
+      currency: 'XAF',
+      method: mobile ? ('MOBILE_MONEY' as const) : ('CASH' as const),
+      provider: mobile ? ('MOMO' as const) : null,
+      status: 'VALIDATED' as const,
+      validatedAt: due,
+      validatedBy: mobile ? null : SEED_IDS.userAgent,
+      createdAt: due,
+    };
+    await prisma.payment.upsert({
+      where: { id: paymentId },
+      create: {
+        id: paymentId,
+        reference: `DEMO-${paymentId.slice(0, 8)}`,
+        idempotencyKey: `demo:${paymentId}`,
+        ...payment,
+        allocations: {
+          create: {
+            type: 'RENT_SCHEDULE',
+            refId: scheduleId,
+            rentScheduleId: scheduleId,
+            amount: total,
+          },
+        },
+      },
+      update: payment,
+    });
+  }
+}
+
+async function seedVisit(
+  key: string,
+  propertyId: string,
+  inHours: number,
+  status: 'PENDING' | 'CONFIRMED',
+): Promise<void> {
+  const startAt = new Date(now.getTime() + inHours * 3_600_000);
+  startAt.setUTCMinutes(0, 0, 0);
+  const endAt = new Date(startAt.getTime() + 45 * 60_000);
+  const slotId = id(`slot:${key}`);
+  await prisma.visitSlot.upsert({
+    where: { id: slotId },
+    create: {
+      id: slotId,
+      propertyId,
+      startAt,
+      endAt,
+      status: 'BOOKED',
+      source: 'MANUAL',
+    },
+    update: { startAt, endAt, status: 'BOOKED' },
+  });
+  const booking = {
+    slotId,
+    propertyId,
+    userId: SEED_IDS.userQaTenant,
+    agentId: SEED_IDS.userAgent,
+    agentOrganizationId: SEED_IDS.orgParadisImmo,
+    status,
+  };
+  await prisma.visitBooking.upsert({
+    where: { slotId },
+    create: { id: id(`visit:${key}`), ...booking },
+    update: booking,
+  });
+}
+
+async function seedTicket(
+  key: string,
+  data: {
+    propertyId: string;
+    reporterId: string;
+    title: string;
+    description: string;
+    priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+    status: 'OPEN' | 'IN_PROGRESS';
+    category: 'PLUMBING' | 'ELECTRICAL';
+  },
+): Promise<void> {
+  const ticketId = id(`ticket:${key}`);
+  await prisma.maintenanceTicket.upsert({
+    where: { id: ticketId },
+    create: { id: ticketId, ...data },
+    update: data,
+  });
+}
+
+async function main(): Promise<void> {
+  await seedLease({
+    key: 'centre-ville',
+    propertyId: SEED_IDS.propRentLong,
+    tenantId: SEED_IDS.userQaTenant,
+    rent: 100_000,
+    charges: 5_000,
+    since: 9,
+    unpaid: 1,
+  });
+  await seedLease({
+    key: 'lumumba',
+    propertyId: SEED_IDS.propRentSoon,
+    tenantId: SEED_IDS.userTenant,
+    rent: 75_000,
+    charges: 0,
+    since: 14,
+    unpaid: 0,
+  });
+  await seedVisit('villa-1', SEED_IDS.propSale, 2, 'CONFIRMED');
+  await seedVisit('villa-2', SEED_IDS.propSale, 26, 'PENDING');
+  await seedVisit('duplex', SEED_IDS.propUnderOffer, 50, 'PENDING');
+  await seedTicket('fuite', {
+    propertyId: SEED_IDS.propRentLong,
+    reporterId: SEED_IDS.userQaTenant,
+    title: 'Fuite sous l’évier de la cuisine',
+    description:
+      'L’eau goutte depuis hier soir, même robinet fermé. Un seau est en place.',
+    priority: 'HIGH',
+    status: 'OPEN',
+    category: 'PLUMBING',
+  });
+  await seedTicket('prise', {
+    propertyId: SEED_IDS.propRentSoon,
+    reporterId: SEED_IDS.userTenant,
+    title: 'Prise du salon hors service',
+    description: 'La prise près de la fenêtre ne fonctionne plus.',
+    priority: 'MEDIUM',
+    status: 'IN_PROGRESS',
+    category: 'ELECTRICAL',
+  });
+  const applicationId = id('application:lumumba');
+  await prisma.rentalApplication.upsert({
+    where: { id: applicationId },
+    create: {
+      id: applicationId,
+      propertyId: SEED_IDS.propRentSoon,
+      applicantId: SEED_IDS.userQaTenant,
+      desiredMoveIn: month(2, 1),
+      occupants: 2,
+      occupation: 'Technicien portuaire',
+      declaredIncome: 420_000,
+      message: 'Le quartier est proche de mon travail, je suis disponible.',
+      status: 'SUBMITTED',
+    },
+    update: { status: 'SUBMITTED' },
+  });
+  console.log('✓ Démo : 2 baux, loyers et paiements, 3 visites, 2 tickets, 1 candidature');
+}
+
+main()
+  .catch((error: unknown) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(() => void prisma.$disconnect());

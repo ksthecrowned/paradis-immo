@@ -8,6 +8,7 @@ export interface DashIconProps {
   className?: string;
   width?: number | string;
   height?: number | string;
+  color?: string;
 }
 
 export function DashIcon({
@@ -15,6 +16,7 @@ export function DashIcon({
   className,
   width,
   height,
+  color,
 }: DashIconProps): React.JSX.Element {
   return (
     <Icon
@@ -22,6 +24,7 @@ export function DashIcon({
       className={className}
       width={width}
       height={height}
+      color={color}
       aria-hidden
     />
   );

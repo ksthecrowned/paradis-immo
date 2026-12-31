@@ -79,7 +79,7 @@ export interface LeaseBalanceLine {
   amountPaid: string;
   balance: string;
   status: string;
-  /** Days past due, 0 when not due yet. */
+  /** Days past due, 0 when not due yet or fully paid. */
   daysOverdue: number;
 }
 
@@ -117,6 +117,14 @@ type OverdueLine = {
  * `DEPOSIT` lines are excluded from arrears on purpose: an unpaid deposit is
  * part of the deposit settlement, not of rent arrears.
  */
+/** « 105 000 FCFA » : le texte part tel quel au locataire. */
+function formatReminderAmount(amount: string, currency: string): string {
+  const value = Number(amount)
+    .toFixed(0)
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return `${value} ${currency === 'XAF' ? 'FCFA' : currency}`;
+}
+
 @Injectable()
 export class ArrearsService {
   constructor(
@@ -234,10 +242,13 @@ export class ArrearsService {
     const lines: LeaseBalanceLine[] = [];
     for (const s of schedules) {
       const balance = new Prisma.Decimal(s.amount).minus(s.amountPaid);
-      const daysOverdue = Math.max(
-        0,
-        Math.floor((now.getTime() - s.dueDate.getTime()) / DAY_MS),
-      );
+      // Une ligne soldée n'est jamais en retard, quelle que soit son échéance.
+      const daysOverdue = balance.gt(0)
+        ? Math.max(
+            0,
+            Math.floor((now.getTime() - s.dueDate.getTime()) / DAY_MS),
+          )
+        : 0;
       totalDue = totalDue.add(s.amount);
       totalPaid = totalPaid.add(s.amountPaid);
 
@@ -253,7 +264,11 @@ export class ArrearsService {
         }
         if (balance.gt(0) && s.dueDate >= now) {
           nextDueDate = nextDueDate ?? s.dueDate;
-          nextDueAmount = (nextDueAmount ?? new Prisma.Decimal(0)).add(balance);
+          if (s.dueDate.getTime() === nextDueDate.getTime()) {
+            nextDueAmount = (nextDueAmount ?? new Prisma.Decimal(0)).add(
+              balance,
+            );
+          }
         }
       }
 
@@ -340,7 +355,11 @@ export class ArrearsService {
 
     const message =
       input.message ??
-      `Paradis Immo — votre loyer de ${lease.property.title} est en retard : ${balance.overdueAmount} ${balance.currency} (${balance.overdueCount} échéance(s)). Merci de régulariser.`;
+      `Bonjour${lease.tenant?.name ? ` ${lease.tenant.name}` : ''}, ${
+        balance.overdueCount > 1
+          ? `${balance.overdueCount} loyers sont en retard`
+          : 'votre loyer est en retard'
+      } pour ${lease.property.title} : ${formatReminderAmount(balance.overdueAmount, balance.currency)}. Pouvez-vous le régler cette semaine ? Répondez-nous si vous avez une difficulté.`;
 
     let channel = input.channel ?? NotificationChannel.WHATSAPP;
     if (lease.tenantId) {

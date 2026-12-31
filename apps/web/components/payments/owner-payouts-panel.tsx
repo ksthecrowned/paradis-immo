@@ -173,7 +173,7 @@ export function OwnerPayoutsPanel(): React.JSX.Element {
             type="button"
             disabled={requesting}
             onClick={() => void handleRequest()}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
+            className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
           >
             {requesting ? 'Demande…' : 'Demander un reversement'}
           </button>

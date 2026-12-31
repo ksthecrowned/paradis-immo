@@ -1,3 +1,4 @@
+import { useTabBarSpace } from '@/components/ui/FloatingTabBar';
 import PropertyCard from '@/components/property/card';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { APP_MAP_USER_INTERFACE_STYLE } from '@/constants/maps';
@@ -12,7 +13,8 @@ import type { Property } from '@/types/property';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { Pressable, StyleSheet, View } from 'react-native';
 import MapView, { Marker, type Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -20,6 +22,7 @@ const PAGE_SIZE = 20;
 
 export default function DiscoverScreen(): React.JSX.Element {
   const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
   const { coords } = useUserLocation();
   const { city: cityParam } = useLocalSearchParams<{
     city?: string | string[];
@@ -216,7 +219,7 @@ export default function DiscoverScreen(): React.JSX.Element {
         mapPadding={{
           top: insets.top + 56,
           right: 0,
-          bottom: sheetHeight + 24,
+          bottom: tabBarSpace + sheetHeight + 8,
           left: 0,
         }}
       >
@@ -306,7 +309,7 @@ export default function DiscoverScreen(): React.JSX.Element {
       </View>
 
       <View
-        style={[styles.mapOverlay, { bottom: sheetHeight + 24 }]}
+        style={[styles.mapOverlay, { bottom: tabBarSpace + sheetHeight + 8 }]}
         pointerEvents="box-none"
       >
         <Pressable
@@ -320,7 +323,10 @@ export default function DiscoverScreen(): React.JSX.Element {
       </View>
 
       {selected && (
-        <BottomSheet onLayoutHeight={setSheetHeight}>
+        <BottomSheet
+          onLayoutHeight={setSheetHeight}
+          style={{ bottom: tabBarSpace - 24 }}
+        >
           <View style={styles.selectedBlock}>
             <View style={styles.selectedHeader}>
               <View />
@@ -344,7 +350,7 @@ export default function DiscoverScreen(): React.JSX.Element {
 
       {!loading && !loadError && visibleProperties.length === 0 ? (
         <View
-          style={[styles.emptyBanner, { bottom: insets.bottom + spacing.lg }]}
+          style={[styles.emptyBanner, { bottom: tabBarSpace }]}
         >
           <Text style={styles.emptyTitle}>Aucun bien géolocalisé</Text>
           <Text style={styles.emptySubtitle}>
@@ -386,7 +392,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radii.md,
-    backgroundColor: colors.navy,
+    backgroundColor: colors.floating,
     borderWidth: 1,
     borderColor: colors.danger,
   },
@@ -418,7 +424,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: radii.full,
-    backgroundColor: colors.navy,
+    backgroundColor: colors.floating,
     borderWidth: 1,
     borderColor: colors.border,
     shadowColor: '#000000',
@@ -481,7 +487,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.navy,
+    backgroundColor: colors.floating,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',
@@ -507,7 +513,7 @@ const styles = StyleSheet.create({
     right: spacing.md,
     padding: spacing.md,
     borderRadius: radii.xl,
-    backgroundColor: colors.navy,
+    backgroundColor: colors.floating,
     borderWidth: 1,
     borderColor: colors.border,
     gap: 4,

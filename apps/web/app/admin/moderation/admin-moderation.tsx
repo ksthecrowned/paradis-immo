@@ -162,7 +162,7 @@ export function AdminModerationPage(): React.JSX.Element {
                 type="button"
                 disabled={actionId === row.id}
                 onClick={() => void handleModerate(row.id, 'ACTIVE', 'Activer')}
-                className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
+                className="rounded-lg bg-action px-3 py-1.5 text-xs font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
               >
                 Activer
               </button>

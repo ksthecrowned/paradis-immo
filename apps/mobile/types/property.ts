@@ -133,17 +133,17 @@ export function resolvePropertyMapViews(
 }
 
 export function propertyStatusLabel(property: Property): string {
-  if (property.mode === 'RENT_SHORT') return 'Location journalière';
-  if (property.mode === 'RENT_LONG') return 'Location';
-  if (property.mode === 'SALE' || property.status === 'sale') return 'Vente';
-  if (property.status === 'rent') return 'Location';
+  if (property.mode === 'RENT_SHORT') return 'Séjour';
+  if (property.mode === 'RENT_LONG') return 'À louer';
+  if (property.mode === 'SALE' || property.status === 'sale') return 'À vendre';
+  if (property.status === 'rent') return 'À louer';
   return 'Bien';
 }
 
-/** Price with period: /mois (longue durée), /jour (journalière). */
+/** Prix avec sa période : par mois (longue durée), par nuit (séjour). */
 export function propertyPriceLabel(property: Property): string {
-  if (property.mode === 'RENT_LONG') return `${property.price} /mois`;
-  if (property.mode === 'RENT_SHORT') return `${property.price} /jour`;
+  if (property.mode === 'RENT_LONG') return `${property.price} / mois`;
+  if (property.mode === 'RENT_SHORT') return `${property.price} / nuit`;
   return property.price;
 }
 

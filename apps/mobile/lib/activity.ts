@@ -68,6 +68,46 @@ function glanceOf(
   return map.get(propertyId) ?? { title: 'Bien', location: 'Pointe-Noire' };
 }
 
+/** Chaque échéance de loyer, avec le mois et le logement qu'elle concerne. */
+async function resolveRentGlances(): Promise<Map<string, PropertyGlance>> {
+  const byScheduleId = new Map<string, PropertyGlance>();
+  try {
+    const leases = await listMyLeases();
+    const glances = await resolvePropertyGlances(
+      leases.map((lease) => lease.propertyId),
+    );
+    await Promise.all(
+      leases.map(async (lease) => {
+        const schedule = await getLeaseSchedule(lease.id);
+        for (const line of schedule.map(mapScheduleEntry)) {
+          byScheduleId.set(line.id, {
+            title: `Loyer, ${line.label.toLowerCase()}`,
+            location: glanceOf(glances, lease.propertyId).title,
+          });
+        }
+      }),
+    );
+  } catch {
+    // Le détail est un confort : la liste des paiements reste affichée sans lui.
+  }
+  return byScheduleId;
+}
+
+async function loadPaymentActivityItems(): Promise<ActivityItem[]> {
+  const [payments, rents] = await Promise.all([
+    listMyPayments(),
+    resolveRentGlances(),
+  ]);
+  return payments.map((payment) => {
+    const rentId = payment.allocations.find((a) => a.rentScheduleId)
+      ?.rentScheduleId;
+    return mapPaymentToActivityItem(
+      payment,
+      rentId ? rents.get(rentId) : undefined,
+    );
+  });
+}
+
 async function loadRentActivityItems(): Promise<ActivityItem[]> {
   const leases = await listMyLeases();
   const active = leases.filter((l) => l.status === 'ACTIVE');
@@ -125,8 +165,7 @@ export async function fetchActivity(
     );
   }
   if (segment === 'payments') {
-    const payments = await listMyPayments();
-    return payments.map((p) => mapPaymentToActivityItem(p));
+    return loadPaymentActivityItems();
   }
   return loadRentActivityItems();
 }

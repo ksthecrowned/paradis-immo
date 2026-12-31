@@ -1,6 +1,7 @@
-import { CircleIconButton } from '@/components/ui/CircleIconButton';
+import { Backdrop } from '@/components/ui/Backdrop';
 import { MonthCalendar } from '@/components/ui/MonthCalendar';
 import { PropertySummaryCard } from '@/components/property/PropertySummaryCard';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SuccessScreen } from '@/components/ui/SuccessScreen';
 import { colors, radii, spacing } from '@/constants/theme';
 import { useFeedback } from '@/context/FeedbackContext';
@@ -18,12 +19,12 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Text } from '@/components/ui/Text';
 import {
   ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -51,7 +52,7 @@ export default function VisitScreen(): React.JSX.Element {
   const [slotId, setSlotId] = useState<string | null>(null);
   const [slotsLoading, setSlotsLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [done, setDone] = useState(false);
+  const [bookedStatus, setBookedStatus] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
 
   const slots = useMemo(() => slotsByDay(dayKey), [slotsByDay, dayKey]);
@@ -137,7 +138,7 @@ export default function VisitScreen(): React.JSX.Element {
         router.push(`/payment/checkout?${qs.toString()}`);
         return;
       }
-      setDone(true);
+      setBookedStatus(booking.status);
     } catch (err) {
       showFeedback({
         type: 'error',
@@ -169,11 +170,17 @@ export default function VisitScreen(): React.JSX.Element {
     );
   }
 
-  if (done) {
+  if (bookedStatus) {
+    const confirmed = bookedStatus === 'CONFIRMED';
     return (
       <SuccessScreen
-        title="Visite réservée"
-        message="Votre créneau est confirmé. Retrouvez-le dans Mon activité."
+        icon="calendar"
+        title={confirmed ? 'Visite confirmée' : 'Demande envoyée'}
+        message={
+          confirmed
+            ? 'Votre créneau est réservé. Retrouvez-le dans Mon activité.'
+            : 'L’agence doit encore confirmer votre visite. Vous recevrez une notification.'
+        }
         primaryLabel="Voir mon activité"
         onPrimary={() => router.replace('/activity')}
         secondaryLabel="Retour au bien"
@@ -184,13 +191,8 @@ export default function VisitScreen(): React.JSX.Element {
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.topBar, { paddingTop: insets.top + spacing.sm }]}>
-        <CircleIconButton onPress={() => router.back()} accessibilityLabel="Retour">
-          <Ionicons name="chevron-back" size={24} color={colors.ink} />
-        </CircleIconButton>
-        <Text style={styles.topTitle}>Visite</Text>
-        <View style={styles.spacer} />
-      </View>
+      <Backdrop />
+      <ScreenHeader title="Demander une visite" />
 
       <ScrollView
         contentContainerStyle={[
@@ -201,11 +203,10 @@ export default function VisitScreen(): React.JSX.Element {
       >
         <PropertySummaryCard property={property} />
         <Text style={styles.attribution}>
-          Visite avec {agent?.displayName ?? property.agentName ?? 'un agent'} ·{' '}
-          {agency?.shortName ?? property.agencyName ?? 'Agence'}
+          Avec {agent?.displayName ?? property.agentName ?? 'un agent'},{' '}
+          {agency?.shortName ?? property.agencyName ?? 'agence partenaire'}
         </Text>
 
-        <Text style={styles.section}>Date</Text>
         {slotsLoading ? (
           <ActivityIndicator color={colors.primaryInk} />
         ) : days.length === 0 ? (
@@ -222,49 +223,51 @@ export default function VisitScreen(): React.JSX.Element {
                 setSlotId(null);
               }}
             />
-            {dayKey ? (
-              <Text style={styles.selectedHint}>{formatDayLongFr(dayKey)}</Text>
-            ) : null}
           </>
         )}
 
-        <Text style={styles.section}>Créneaux</Text>
+        <Text style={styles.section}>Heure</Text>
         {slotsLoading ? null : !dayKey ? (
           <Text style={styles.empty}>Choisissez une date sur le calendrier.</Text>
         ) : slots.length === 0 ? (
           <Text style={styles.empty}>Aucun créneau pour ce jour.</Text>
         ) : (
-          slots.map((slot) => {
-            const active = slot.id === slotId;
-            return (
-              <Pressable
-                key={slot.id}
-                style={[styles.slot, active && styles.slotActive]}
-                onPress={() => setSlotId(slot.id)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-              >
-                <View style={styles.slotLeft}>
+          <View style={styles.slots}>
+            {slots.map((slot) => {
+              const active = slot.id === slotId;
+              return (
+                <Pressable
+                  key={slot.id}
+                  style={[styles.slot, active && styles.slotActive]}
+                  onPress={() => setSlotId(slot.id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={`De ${slot.startLabel} à ${slot.endLabel}`}
+                >
                   <Text
                     style={[styles.slotTime, active && styles.slotTimeActive]}
                   >
-                    {slot.startLabel} – {slot.endLabel}
+                    {slot.startLabel}
                   </Text>
-                  <Text
-                    style={[styles.slotMeta, active && styles.slotMetaActive]}
-                  >
-                    {slot.paid ? slot.priceLabel : 'Gratuit'}
-                  </Text>
-                </View>
-                <Ionicons
-                  name={active ? 'radio-button-on' : 'radio-button-off'}
-                  size={22}
-                  color={active ? colors.onPrimary : colors.primaryInk}
-                />
-              </Pressable>
-            );
-          })
+                </Pressable>
+              );
+            })}
+          </View>
         )}
+        {slots.length > 0 ? (
+          <View style={styles.note}>
+            <Ionicons
+              name="information-circle-outline"
+              size={20}
+              color={colors.primaryInk}
+            />
+            <Text style={styles.noteText}>
+              {slots.some((slot) => slot.paid)
+                ? `Cette visite coûte ${slots.find((slot) => slot.paid)!.priceLabel}, à régler à l’étape suivante.`
+                : 'La visite est gratuite.'}
+            </Text>
+          </View>
+        ) : null}
       </ScrollView>
 
       <View
@@ -284,12 +287,15 @@ export default function VisitScreen(): React.JSX.Element {
             void handleConfirm();
           }}
           accessibilityRole="button"
-          accessibilityLabel="Confirmer la visite"
         >
           {submitting ? (
             <ActivityIndicator color={colors.onPrimary} />
           ) : (
-            <Text style={styles.ctaText}>Confirmer</Text>
+            <Text style={styles.ctaText}>
+              {selected
+                ? `Demander le ${formatDayLongFr(dayKey)} à ${selected.startLabel}`
+                : 'Choisissez une heure'}
+            </Text>
           )}
         </Pressable>
       </View>
@@ -301,67 +307,49 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   centered: { alignItems: 'center', justifyContent: 'center' },
   missing: { fontSize: 17, fontWeight: '700', color: colors.ink },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.md,
-  },
-  topTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 18,
-    fontWeight: '800',
-    color: colors.ink,
-  },
-  spacer: { width: 54 },
   content: { paddingHorizontal: spacing.md, gap: spacing.md },
   attribution: {
-    fontSize: 13,
-    fontWeight: '600',
+    marginTop: -4,
+    fontSize: 15,
     color: colors.muted,
   },
   section: {
-    fontSize: 15,
-    fontWeight: '800',
+    marginTop: 4,
+    fontSize: 18,
+    fontWeight: '600',
     color: colors.ink,
   },
-  selectedHint: {
-    marginTop: -8,
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.primaryInk,
-  },
   empty: { fontSize: 14, color: colors.muted },
+  slots: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   slot: {
-    flexDirection: 'row',
+    width: '31.5%',
+    height: 46,
     alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 14,
-    borderRadius: radii.lg,
+    justifyContent: 'center',
+    borderRadius: radii.full,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   slotActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    backgroundColor: colors.selected,
+    borderColor: colors.selected,
   },
-  slotLeft: { gap: 2 },
-  slotTime: { fontSize: 15, fontWeight: '700', color: colors.ink },
-  slotTimeActive: { color: colors.onPrimary },
-  slotMeta: { fontSize: 13, fontWeight: '500', color: colors.muted },
-  slotMetaActive: { color: colors.onPrimary },
+  slotTime: { fontSize: 16, fontWeight: '500', color: colors.ink },
+  slotTimeActive: { color: colors.onSelected },
+  note: { flexDirection: 'row', gap: 10, marginTop: 4 },
+  noteText: { flex: 1, fontSize: 15, lineHeight: 21, color: colors.muted },
   footer: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
     paddingHorizontal: spacing.md,
-    backgroundColor: 'transparent',
+    paddingTop: 12,
+    backgroundColor: colors.bg,
   },
   cta: {
-    minHeight: 54,
+    minHeight: 56,
     borderRadius: radii.full,
     backgroundColor: colors.primary,
     alignItems: 'center',

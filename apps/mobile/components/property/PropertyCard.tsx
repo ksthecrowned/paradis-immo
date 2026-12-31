@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radii.xl,
-    padding: spacing.sm,
+    padding: 8,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -167,7 +167,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    padding: 6,
   },
   cardPressed: {
     opacity: 0.98,

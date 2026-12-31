@@ -71,7 +71,7 @@ export function PropertyCardImage({
           <Ionicons
             name={favorited ? 'heart' : 'heart-outline'}
             size={20}
-            color={grayscale ? '#6B7280' : favorited ? colors.danger : colors.ink}
+            color={favorited ? colors.primary : colors.onMedia}
           />
         </Pressable>
       ) : null}
@@ -82,43 +82,36 @@ export function PropertyCardImage({
 const styles = StyleSheet.create({
   imageWrap: {
     position: 'relative',
-    borderRadius: radii.lg,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: 21,
   },
   imageWrapCompact: {
-    width: 120,
-    height: 120,
+    width: 108,
+    height: 108,
     flexShrink: 0,
   },
   image: {
     width: '100%',
-    height: 210,
+    height: 214,
   },
   imageCompact: {
-    width: 120,
-    height: 120,
+    width: 108,
+    height: 108,
   },
   imageEmpty: {
     backgroundColor: colors.primaryMuted,
   },
   favoriteBtn: {
     position: 'absolute',
-    top: spacing.md,
-    right: spacing.md,
-    width: 40,
-    height: 40,
+    top: 12,
+    right: 12,
+    width: 44,
+    height: 44,
     borderRadius: radii.full,
-    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
+    backgroundColor: 'rgba(10,18,15,0.5)',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.28,
-    shadowRadius: 4,
-    elevation: 3,
   },
 });

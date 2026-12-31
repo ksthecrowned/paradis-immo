@@ -8,6 +8,7 @@ import { formatDateFr } from '@/lib/format-date-fr';
 import {
   addMaintenanceComment,
   getMaintenanceTicket,
+  maintenancePriorityLabel,
   maintenanceStatusLabel,
   transitionMaintenanceTicket,
   type PublicMaintenanceTicketDetail,
@@ -15,14 +16,13 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { Text, TextInput } from '@/components/ui/Text';
 import {
   ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -196,7 +196,7 @@ export default function MaintenanceDetailScreen(): React.JSX.Element {
           <Text style={styles.ticketTitle}>{ticket.title}</Text>
           <Text style={styles.body}>{ticket.property.title}</Text>
           <Text style={styles.muted}>{ticket.description}</Text>
-          <Text style={styles.muted}>Priorité · {ticket.priority}</Text>
+          <Text style={styles.muted}>Priorité {maintenancePriorityLabel(ticket.priority)}</Text>
           <Text style={styles.muted}>
             Créé le {formatDateFr(ticket.createdAt)}
           </Text>

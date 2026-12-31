@@ -10,15 +10,15 @@ import {
 } from '@/lib/activity';
 import { getErrorMessage } from '@/lib/feedback';
 import { Ionicons } from '@expo/vector-icons';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { Text } from '@/components/ui/Text';
 import {
   ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -34,7 +34,7 @@ const EMPTY: Record<
   },
   bookings: {
     title: 'Aucune réservation',
-    subtitle: 'Vos locations journalières apparaîtront ici.',
+    subtitle: 'Vos séjours apparaîtront ici.',
     icon: 'key-outline',
   },
   sales: {
@@ -44,7 +44,7 @@ const EMPTY: Record<
   },
   payments: {
     title: 'Aucun paiement',
-    subtitle: 'Les paiements de visite et de séjour s’affichent ici.',
+    subtitle: 'Vos paiements et leurs reçus s’affichent ici.',
     icon: 'card-outline',
   },
   rents: {
@@ -56,7 +56,10 @@ const EMPTY: Record<
 
 export default function ActivityScreen(): React.JSX.Element {
   const insets = useSafeAreaInsets();
-  const [segment, setSegment] = useState<ActivitySegment>('visits');
+  const { tab } = useLocalSearchParams<{ tab?: string }>();
+  const [segment, setSegment] = useState<ActivitySegment>(
+    () => ACTIVITY_TABS.find((item) => item.key === tab)?.key ?? 'visits',
+  );
   const [ready, setReady] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -215,12 +218,14 @@ export default function ActivityScreen(): React.JSX.Element {
             <Text style={styles.cardTitle} numberOfLines={1}>
               {item.title}
             </Text>
-            <View style={styles.locationRow}>
-              <Ionicons name="location" size={13} color={colors.muted} />
-              <Text style={styles.location} numberOfLines={1}>
-                {item.location}
-              </Text>
-            </View>
+            {item.location ? (
+              <View style={styles.locationRow}>
+                <Ionicons name="location" size={13} color={colors.muted} />
+                <Text style={styles.location} numberOfLines={1}>
+                  {item.location}
+                </Text>
+              </View>
+            ) : null}
           </Pressable>
         )}
       />

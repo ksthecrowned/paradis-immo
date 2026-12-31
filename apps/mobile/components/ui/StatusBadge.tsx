@@ -1,5 +1,6 @@
 import { colors, radii } from '@/constants/theme';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { StyleSheet, View } from 'react-native';
 
 export type StatusTone = 'success' | 'warning' | 'danger' | 'neutral';
 

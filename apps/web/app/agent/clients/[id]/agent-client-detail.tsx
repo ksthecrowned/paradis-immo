@@ -143,7 +143,7 @@ export function AgentClientDetailPage(): React.JSX.Element {
       {loading || !client ? (
         <p className="text-sm text-muted">Chargement…</p>
       ) : (
-        <div className="space-y-4 rounded-lg border border-border bg-card p-5">
+        <div className="space-y-4 rounded-2xl border border-border bg-card shadow-card p-5">
           <StatusBadge
             tone={client.hasAccount ? 'success' : 'warning'}
             label={agencyClientKindLabel(client)}

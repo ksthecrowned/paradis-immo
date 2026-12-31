@@ -11,6 +11,7 @@ import {
 } from '@/components/dashboard';
 import { Button } from '@/components/primitives';
 import { ApiErrorBanner } from '@/components/forms';
+import { usePropertyTitles } from '@/hooks/use-property-titles';
 import { useRequireSession } from '@/hooks/use-require-session';
 import { ApiError } from '@/lib/api';
 import {
@@ -31,6 +32,7 @@ function formatDate(iso: string): string {
 }
 
 export function OwnerMaintenancePage(): React.JSX.Element {
+  const propertyTitle = usePropertyTitles();
   const { ready } = useRequireSession();
   const [rows, setRows] = useState<PublicMaintenanceTicket[]>([]);
   const [loading, setLoading] = useState(true);
@@ -74,12 +76,10 @@ export function OwnerMaintenancePage(): React.JSX.Element {
       {
         key: 'propertyId',
         label: 'Bien',
-        sortable: true,
+        getFilterValue: (row) => propertyTitle(row.propertyId),
         className: 'hidden sm:table-cell',
         render: (value) => (
-          <span className="font-mono text-sm text-muted">
-            {String(value).slice(0, 8)}…
-          </span>
+          <span>{propertyTitle(String(value))}</span>
         ),
       },
       {
@@ -117,7 +117,7 @@ export function OwnerMaintenancePage(): React.JSX.Element {
         ),
       },
     ],
-    [],
+    [propertyTitle],
   );
 
   if (!ready) {

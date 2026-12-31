@@ -8,7 +8,13 @@ import {
 import type { PropertyFeatureMeta } from '@/lib/property-features';
 import type { Property, PropertyMediaItem } from '@/types/property';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  type ImageSourcePropType,
+} from 'react-native';
 import { DESCRIPTION_PREVIEW_LINES } from './constants';
 import { PropertyDetailContact } from './PropertyDetailContact';
 import { PropertyDetailGalleryPreview } from './PropertyDetailGalleryPreview';
@@ -236,7 +242,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '600',
     color: colors.ink,
     letterSpacing: -0.2,
   },

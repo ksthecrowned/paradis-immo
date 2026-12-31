@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Épure, fiche d'un bien</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#14201c}a:hover{color:#0c4a3a}
+</style>
+<style>html{background:#d9dedb}#ecran{width:390px;margin:24px auto}</style>
+<script src="../maquette.js"></script>
+</head>
+<body>
+<div id="ecran"></div>
+<script type="text/html" id="modele">
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #14201c; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 15px">
+<img src="../photos/house2.jpg" alt="Villa contemporaine éclairée au crépuscule" style="display: block; width: 100%; height: 390px; object-fit: cover">
+<div style="position: absolute; top: 54px; left: 16px; right: 16px; display: flex; justify-content: space-between">
+<button type="button" aria-label="Retour" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: #ffffff; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#14201c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"></path></svg></button>
+<button type="button" aria-label="Ajouter aux favoris" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: #ffffff; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#14201c" stroke-width="1.7"><path d="M10 16.800S3 12.600 3 7.900A3.700 3.700 0 0 1 10 6a3.700 3.700 0 0 1 7 1.900c0 4.700-7 8.900-7 8.900z"></path></svg></button>
+</div>
+<div style="position: absolute; top: 344px; right: 16px; padding: 6px 12px; border-radius: 14px; background: rgba(20,32,28,0.78); color: #ffffff; font-size: 13px; font-weight: 500">1 sur 8</div>
+<div style="padding: 24px 20px 0">
+<h1 style="margin: 0; font-size: 28px; line-height: 1.12; font-weight: 600; letter-spacing: -1px">Villa Whispering Pines</h1>
+<div style="margin-top: 8px; color: #5b6863">Loandjili, Pointe-Noire</div>
+<div style="margin-top: 16px; padding-bottom: 20px; border-bottom: 1px solid #e4e8e6">4 chambres, 3 salles de bain, 180 m², jardin</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 18px 0; border-bottom: 1px solid #e4e8e6">
+<div style="width: 44px; height: 44px; border-radius: 22px; background: #0c4a3a; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 600">AT</div>
+<div style="flex-grow: 1"><strong style="font-weight: 600">Agent Test</strong><div style="margin-top: 2px; color: #5b6863">Agence Paradis Immo, vérifiée</div></div>
+<a href="#" style="padding: 12px 0; font-weight: 600; text-underline-offset: 4px">Écrire</a>
+</div>
+<p style="margin: 18px 0 0; line-height: 1.55; color: #3a4742">Grande villa familiale dans une rue calme de Loandjili, à dix minutes du centre. Séjour ouvert sur le jardin, cuisine équipée, garage deux voitures.</p>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 104px; box-sizing: border-box; padding: 16px 20px 30px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #ffffff; border-top: 1px solid #e4e8e6">
+<div><strong style="font-size: 18px; font-weight: 600; letter-spacing: -0.3px">70 000 000 FCFA</strong><div style="margin-top: 2px; color: #5b6863; font-size: 14px">Visite gratuite</div></div>
+<button type="button" style="height: 54px; padding: 0 26px; border: 0; border-radius: 27px; background: #0c4a3a; color: #ffffff; font: inherit; font-size: 16px; font-weight: 600">Visiter</button>
+</div>
+</div>
+</script>
+<script>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+demarrer(Component);
+</script>
+</body>
+</html>

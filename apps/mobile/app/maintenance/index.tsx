@@ -5,19 +5,20 @@ import { ensureAuthenticated } from '@/lib/auth-guard';
 import { getErrorMessage } from '@/lib/feedback';
 import {
   listMyMaintenanceTickets,
+  maintenancePriorityLabel,
   maintenanceStatusLabel,
   type PublicMaintenanceTicket,
 } from '@/lib/maintenance';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { Text } from '@/components/ui/Text';
 import {
   ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -172,7 +173,7 @@ export default function MaintenanceListScreen(): React.JSX.Element {
             <Text style={styles.subtitle} numberOfLines={2}>
               {item.description}
             </Text>
-            <Text style={styles.priority}>Priorité · {item.priority}</Text>
+            <Text style={styles.priority}>Priorité {maintenancePriorityLabel(item.priority)}</Text>
           </Pressable>
         )}
         ListFooterComponent={

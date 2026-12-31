@@ -17,10 +17,10 @@ export function Topbar({ role, onMenuClick }: TopbarProps): React.JSX.Element {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-3 px-4 lg:px-5 border-b border-border">
+    <div className="flex min-w-0 flex-1 items-center gap-3 px-4 lg:px-8 border-b border-border">
       <button
         type="button"
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-card text-muted transition-colors hover:bg-card-hover hover:text-active"
+        className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-card-hover hover:text-active"
         aria-label="Menu"
         onClick={onMenuClick}
       >
@@ -34,7 +34,7 @@ export function Topbar({ role, onMenuClick }: TopbarProps): React.JSX.Element {
         <NotificationsDropdown role={role} />
         <button
           type="button"
-          className="inline-flex size-11 items-center justify-center rounded-full bg-card text-muted transition-colors hover:bg-card-hover hover:text-active"
+          className="inline-flex size-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-card-hover hover:text-active"
           aria-label={
             theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'
           }

@@ -100,6 +100,30 @@ export function canCreateMaintenanceForLease(status: string): boolean {
   return status === 'ACTIVE' || status === 'TERMINATING';
 }
 
+export function maintenancePriorityLabel(priority: string): string {
+  const labels: Record<string, string> = {
+    LOW: 'basse',
+    MEDIUM: 'normale',
+    HIGH: 'haute',
+    URGENT: 'urgente',
+  };
+  return labels[priority] ?? 'normale';
+}
+
+/** Statuts qui ferment une demande : elle ne figure plus dans « en cours ». */
+const CLOSED_STATUSES = new Set(['RESOLVED', 'CLOSED', 'CANCELLED']);
+
+export function isOpenMaintenanceStatus(status: string): boolean {
+  return !CLOSED_STATUSES.has(status);
+}
+
+/** Étape affichée au locataire : 0 signalée, 1 prise en charge, 2 réparée. */
+export function maintenanceStep(status: string): 0 | 1 | 2 {
+  if (status === 'RESOLVED' || status === 'CLOSED') return 2;
+  if (status === 'OPEN' || status === 'CANCELLED') return 0;
+  return 1;
+}
+
 export function maintenanceStatusLabel(status: string): string {
   const labels: Record<string, string> = {
     OPEN: 'Ouvert',

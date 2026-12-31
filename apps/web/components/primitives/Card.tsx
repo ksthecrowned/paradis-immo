@@ -14,7 +14,7 @@ export function Card({
   return (
     <div
       className={[
-        'rounded-lg bg-card',
+        'rounded-2xl bg-card shadow-card',
         bordered ? 'border border-border' : '',
         className,
       ].join(' ')}

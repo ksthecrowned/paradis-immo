@@ -1,6 +1,7 @@
 import { colors, radii, spacing } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { StyleSheet, View } from 'react-native';
 
 type SetupPermissionPanelProps = {
   icon: keyof typeof Ionicons.glyphMap;

@@ -11,12 +11,12 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { Text } from '@/components/ui/Text';
 import {
   ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
-  spacer: { width: 54 },
+  spacer: { width: 48 },
   loader: { marginTop: 40 },
   content: { paddingHorizontal: spacing.md, gap: spacing.sm },
   hint: { fontSize: 14, color: colors.muted, lineHeight: 20 },

@@ -106,7 +106,7 @@ export function AgencyStorefrontGate({
               setPhase('boot');
               setRetry((value) => value + 1);
             }}
-            className="mt-4 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent"
+            className="mt-4 rounded-lg bg-action px-4 py-2 text-sm font-semibold text-on-action"
           >
             Réessayer
           </button>
@@ -165,7 +165,7 @@ export function AgencyStorefrontGate({
             <div className="mt-6 flex justify-end">
               <Link
                 href={STOREFRONT_ROUTE}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-action px-4 py-2.5 text-sm font-semibold text-on-action"
               >
                 Configurer la vitrine
                 <DashIcon

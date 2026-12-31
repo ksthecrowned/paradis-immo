@@ -15,13 +15,13 @@ import type { Property } from '@/types/property';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { Text } from '@/components/ui/Text';
 import {
   ActivityIndicator,
   Linking,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   contactText: { fontSize: 14, fontWeight: '700', color: colors.onPrimary },
   secondaryBtn: {
     minHeight: 48,
-    borderRadius: radii.full,
+    borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,

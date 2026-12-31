@@ -1,5 +1,6 @@
 'use client';
 
+import { usePropertyTitles } from '@/hooks/use-property-titles';
 import { appDialog } from '@/components/dialogs/app-dialog';
 import { Button } from '@/components/primitives/Button';
 import {
@@ -213,7 +214,7 @@ function buildWeeks(
 const STATUS_BAR: Record<string, string> = {
   PENDING:
     'bg-warning/85 text-white border border-warning hover:bg-warning',
-  CONFIRMED: 'bg-accent text-on-accent border border-accent-ink hover:bg-accent-light',
+  CONFIRMED: 'bg-action text-on-action border border-accent-ink hover:bg-action-hover',
   COMPLETED:
     'bg-accent/30 text-accent-ink border border-accent-ink/40 hover:bg-accent/40',
   CANCELLED:
@@ -229,6 +230,7 @@ function BookingBar({
   onClick?: (id: string) => void;
   title: string;
 }): React.JSX.Element {
+  const propertyTitle = usePropertyTitles();
   // Position computed from the week row's grid.
   // The week row is `grid-cols-7` so each cell is 1/7 ≈ 14.2857%.
   // Bars are inset by ~2px on each side (gap-px) — we approximate with %.
@@ -250,7 +252,7 @@ function BookingBar({
         />
       ) : null}
       <span className="truncate">
-        {segment.propertyId.slice(0, 6)}…
+        {propertyTitle(segment.propertyId)}
       </span>
       {segment.truncatedEnd ? (
         <Icon
@@ -289,7 +291,7 @@ function DayCell({
         className={[
           'inline-flex size-5 items-center justify-center rounded-full text-[11px] font-medium',
           cell.isToday
-            ? 'bg-accent text-on-accent'
+            ? 'bg-action text-on-action'
             : hasBookings
               ? 'font-semibold'
               : '',
@@ -308,6 +310,7 @@ export function BookingsCalendar({
   busyId = null,
   onBookingClick,
 }: BookingsCalendarProps): React.JSX.Element {
+  const propertyTitle = usePropertyTitles();
   const today = useMemo(() => {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -605,14 +608,14 @@ export function BookingsCalendar({
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                     <span className="inline-flex items-center gap-1.5 text-muted">
                       <Icon icon="solar:home-2-linear" className="size-4" />
-                      <span className="font-mono text-xs">
-                        {booking.propertyId.slice(0, 8)}…
+                      <span>
+                        {propertyTitle(booking.propertyId)}
                       </span>
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-muted">
                       <Icon icon="solar:user-linear" className="size-4" />
-                      <span className="font-mono text-xs">
-                        {booking.userId.slice(0, 8)}…
+                      <span>
+                        {booking.requesterName ?? 'Voyageur'}
                       </span>
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-muted">

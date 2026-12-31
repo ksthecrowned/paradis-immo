@@ -48,7 +48,7 @@ export function renderFormalNoticePdf(
 
     doc.moveDown();
     doc.text(
-      `Nous.constatons que le règlement du loyer n’a pas été effectué pour le bien ci-dessus. ` +
+      `Nous constatons que le règlement du loyer n’a pas été effectué pour le bien ci-dessus. ` +
         `Vous êtes mis en demeure de régulariser la somme de ${input.totalDue} ${input.currency} ` +
         `sous un délai de ${input.paymentDelayDays} jours à compter de la réception de la présente. ` +
         `À défaut, les pénalités contractuelles et les voies de recours seront entreprises.`,
@@ -59,30 +59,21 @@ export function renderFormalNoticePdf(
     doc.fontSize(12).font('Helvetica-Bold').text('Détail des impayés');
     doc.moveDown(0.5);
     doc.fontSize(10).font('Helvetica');
-    doc.text('Échéance', 50, doc.y, { continued: true, width: 110 });
-    doc.text('Montant', 160, doc.y, { continued: true, width: 90 });
-    doc.text('Solde', 250, doc.y, { continued: true, width: 90 });
-    doc.text('Retard', 340, doc.y);
-    doc.moveDown(0.3);
-    doc.moveTo(50, doc.y).lineTo(545, doc.y).strokeColor('#DCE8E0').stroke();
-    doc.moveDown(0.3);
+    drawTableRow(doc, ['Échéance', 'Montant', 'Solde', 'Retard']);
+    doc
+      .moveTo(50, doc.y)
+      .lineTo(545, doc.y)
+      .strokeColor('#DCE8E0')
+      .stroke();
+    doc.moveDown(0.4);
 
     for (const line of input.overdueLines) {
-      const y = doc.y;
-      doc.text(formatDate(line.dueDate), 50, y, {
-        continued: true,
-        width: 110,
-      });
-      doc.text(`${line.amount} ${input.currency}`, 160, y, {
-        continued: true,
-        width: 90,
-      });
-      doc.text(`${line.balance} ${input.currency}`, 250, y, {
-        continued: true,
-        width: 90,
-      });
-      doc.text(`${line.daysOverdue} j`, 340, y);
-      doc.moveDown(0.2);
+      drawTableRow(doc, [
+        formatDate(line.dueDate),
+        `${line.amount} ${input.currency}`,
+        `${line.balance} ${input.currency}`,
+        `${line.daysOverdue} j`,
+      ]);
     }
 
     doc.moveDown(2);
@@ -93,10 +84,27 @@ export function renderFormalNoticePdf(
         `Document généré automatiquement par Paradis Immo le ${formatDate(
           input.issuedAt,
         )}.`,
+        50,
       );
 
     doc.end();
   });
+}
+
+const COLUMNS = [50, 180, 310, 440] as const;
+
+/** Une ligne du tableau : chaque cellule repart de la même ordonnée. */
+function drawTableRow(
+  doc: PDFKit.PDFDocument,
+  cells: [string, string, string, string],
+): void {
+  if (doc.y > doc.page.height - doc.page.margins.bottom - 20) doc.addPage();
+  const y = doc.y;
+  cells.forEach((cell, index) => {
+    doc.text(cell, COLUMNS[index], y, { width: 120, lineBreak: false });
+  });
+  doc.x = 50;
+  doc.y = y + 18;
 }
 
 function drawRow(doc: PDFKit.PDFDocument, label: string, value: string): void {

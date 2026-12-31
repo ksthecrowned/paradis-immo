@@ -23,20 +23,15 @@ import type { PropertyCategory, PropertyFeatureId } from '@/types/property';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MODES: Array<{ key: SearchFilters['mode']; label: string }> = [
   { key: 'ALL', label: 'Tous' },
-  { key: 'RENT_LONG', label: 'Location' },
-  { key: 'SALE', label: 'Vente' },
-  { key: 'RENT_SHORT', label: 'Location journalière' },
+  { key: 'RENT_LONG', label: 'Louer' },
+  { key: 'SALE', label: 'Acheter' },
+  { key: 'RENT_SHORT', label: 'Séjourner' },
 ];
 
 function priceBoundsForFilterMode(mode: SearchFilters['mode']) {
@@ -294,85 +289,46 @@ export default function FiltersScreen(): React.JSX.Element {
           onPress={() => router.back()}
           accessibilityLabel="Fermer"
         >
-          <Ionicons name="close" size={22} color={colors.ink} />
+          <Ionicons name="chevron-back" size={22} color={colors.ink} />
         </CircleIconButton>
         <Text style={styles.title}>Filtres</Text>
-        <Pressable
-          onPress={handleReset}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Réinitialiser"
-        >
-          <Text style={styles.reset}>Réinit.</Text>
-        </Pressable>
+        <View style={styles.spacer} />
       </View>
 
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: insets.bottom + 85 },
+          { paddingBottom: insets.bottom + 100 },
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <FilterSection title="Type d’annonce">
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            nestedScrollEnabled
-            contentContainerStyle={[
-              styles.chipScroll,
-              {
-                backgroundColor: colors.surface,
-                borderRadius: radii.full,
-                borderWidth: 1,
-                borderColor: colors.border,
-                paddingVertical: 5,
-                paddingHorizontal: 8,
-              }
-            ]}
-          >
+        <FilterSection title="Je veux">
+          <View style={styles.segment}>
             {MODES.map((item) => {
               const active = mode === item.key;
               return (
                 <Pressable
                   key={item.key}
-                  style={[
-                    {
-                      paddingHorizontal: 24,
-                      paddingVertical: 16,
-                      borderRadius: radii.full,
-                    },
-                    active && styles.chipActive,
-                    {
-                      borderColor: "transparent",
-                    }
-                  ]}
+                  style={[styles.segmentItem, active && styles.chipActive]}
                   onPress={() => setMode(item.key)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
                 >
                   <Text
-                    style={[
-                      styles.chipText,
-                      active && styles.chipTextActive
-                    ]}
+                    style={[styles.chipText, active && styles.chipTextActive]}
+                    numberOfLines={1}
                   >
                     {item.label}
                   </Text>
                 </Pressable>
               );
             })}
-          </ScrollView>
+          </View>
         </FilterSection>
 
         <FilterSection title="Type de bien">
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            nestedScrollEnabled
-            contentContainerStyle={styles.categoryScroll}
-          >
+          <View style={styles.chipRow}>
             {PROPERTY_CATEGORIES.map((item) => {
               const active = categories.includes(item.key);
               return (
@@ -387,7 +343,7 @@ export default function FiltersScreen(): React.JSX.Element {
                   <Ionicons
                     name={item.icon}
                     size={16}
-                    color={active ? colors.onPrimary : colors.ink}
+                    color={active ? colors.onSelected : colors.ink}
                   />
                   <Text
                     style={[
@@ -400,7 +356,7 @@ export default function FiltersScreen(): React.JSX.Element {
                 </Pressable>
               );
             })}
-          </ScrollView>
+          </View>
         </FilterSection>
 
         <FilterSection title="Ville">
@@ -495,17 +451,30 @@ export default function FiltersScreen(): React.JSX.Element {
           />
         </FilterSection>
 
-        <FilterSection title="Plus de détails">
+        <FilterSection title="Chambres, au moins">
+          <View style={styles.counts}>
+            {[1, 2, 3, 4, 5].map((count) => {
+              const active = minBedrooms === count;
+              return (
+                <Pressable
+                  key={count}
+                  style={[styles.count, active && styles.chipActive]}
+                  onPress={() => setMinBedrooms(active ? null : count)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={`Au moins ${count} chambre${count > 1 ? 's' : ''}`}
+                >
+                  <Text
+                    style={[styles.chipText, active && styles.chipTextActive]}
+                  >
+                    {count}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
           <FilterStepper
-            label="Nbre de chambres"
-            icon="bed-outline"
-            value={minBedrooms}
-            min={0}
-            max={10}
-            onChange={setMinBedrooms}
-          />
-          <FilterStepper
-            label="Nbre de salles de bain"
+            label="Salles de bain"
             icon="water-outline"
             value={minBathrooms}
             min={0}
@@ -555,7 +524,7 @@ export default function FiltersScreen(): React.JSX.Element {
                       <Ionicons
                         name={item.icon}
                         size={15}
-                        color={active ? colors.onPrimary : colors.ink}
+                        color={active ? colors.onSelected : colors.ink}
                       />
                       <Text
                         style={[
@@ -630,14 +599,25 @@ export default function FiltersScreen(): React.JSX.Element {
       >
         <Pressable
           style={({ pressed }) => [
+            styles.resetBtn,
+            pressed && styles.resetBtnPressed,
+          ]}
+          onPress={handleReset}
+          accessibilityRole="button"
+          accessibilityLabel="Effacer tous les filtres"
+        >
+          <Text style={styles.resetText}>Effacer</Text>
+        </Pressable>
+        <Pressable
+          style={({ pressed }) => [
             styles.applyBtn,
             pressed && styles.applyBtnPressed,
           ]}
           onPress={handleApply}
           accessibilityRole="button"
-          accessibilityLabel="Appliquer les filtres"
+          accessibilityLabel="Voir les biens filtrés"
         >
-          <Text style={styles.applyBtnText}>Appliquer</Text>
+          <Text style={styles.applyBtnText}>Voir les biens</Text>
         </Pressable>
       </View>
     </View>
@@ -661,13 +641,45 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: colors.ink,
   },
-  reset: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.primaryInk,
-    minWidth: 54,
-    textAlign: 'right',
+  spacer: { width: 48 },
+  segment: {
+    flexDirection: 'row',
+    padding: 4,
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
+  segmentItem: {
+    flexGrow: 1,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+    borderRadius: radii.full,
+  },
+  counts: { flexDirection: 'row', gap: 8 },
+  count: {
+    flex: 1,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  resetBtn: {
+    minHeight: 56,
+    justifyContent: 'center',
+    paddingHorizontal: 22,
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.floating,
+  },
+  resetBtnPressed: { opacity: 0.7 },
+  resetText: { fontSize: 16, fontWeight: '500', color: colors.ink },
   scroll: {
     flex: 1,
   },
@@ -686,18 +698,12 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 2,
   },
-  categoryScroll: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingVertical: 2,
-  },
   categoryChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    minHeight: 46,
-    paddingHorizontal: 20,
+    minHeight: 44,
+    paddingHorizontal: 17,
     paddingVertical: 8,
     borderRadius: radii.full,
     backgroundColor: colors.surface,
@@ -723,8 +729,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    minHeight: 42,
-    paddingHorizontal: 20,
+    minHeight: 44,
+    paddingHorizontal: 17,
     paddingVertical: 8,
     borderRadius: radii.full,
     backgroundColor: colors.surface,
@@ -732,16 +738,16 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   chipActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    backgroundColor: colors.selected,
+    borderColor: colors.selected,
   },
   chipText: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '500',
     color: colors.ink,
   },
   chipTextActive: {
-    color: colors.onPrimary,
+    color: colors.onSelected,
   },
   hint: {
     fontSize: 13,
@@ -779,20 +785,19 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+    flexDirection: 'row',
+    gap: 10,
     paddingHorizontal: spacing.md,
-    backgroundColor: 'transparent',
+    paddingTop: 12,
+    backgroundColor: colors.bg,
   },
   applyBtn: {
-    minHeight: 54,
+    flex: 1,
+    minHeight: 56,
     borderRadius: radii.full,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.navy,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.22,
-    shadowRadius: 16,
-    elevation: 8,
   },
   applyBtnPressed: {
     backgroundColor: colors.primaryHover,

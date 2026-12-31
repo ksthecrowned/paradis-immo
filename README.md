@@ -72,6 +72,8 @@ pnpm prisma:migrate
 pnpm prisma:seed
 ```
 
+Pour remplir les écrans (bail en cours, paiements, visites, maintenance), en développement seulement : `pnpm --filter api prisma:seed-demo`.
+
 Le seed crée :
 
 - le pays Congo (CG), villes Brazzaville / Pointe-Noire

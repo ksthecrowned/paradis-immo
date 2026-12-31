@@ -1,8 +1,7 @@
 import { colors, radii, spacing } from '@/constants/theme';
+import { Text, TextInput } from '@/components/ui/Text';
 import {
   StyleSheet,
-  Text,
-  TextInput,
   View,
   type StyleProp,
   type TextInputProps,

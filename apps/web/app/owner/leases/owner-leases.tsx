@@ -9,6 +9,7 @@ import {
   type ListColumn,
 } from '@/components/dashboard';
 import { Button } from '@/components/primitives/Button';
+import { usePropertyTitles } from '@/hooks/use-property-titles';
 import { useRequireSession } from '@/hooks/use-require-session';
 import { ApiError } from '@/lib/api';
 import { fetchManagedLeases } from '@/lib/owner/lease-queries';
@@ -43,6 +44,7 @@ function formatMoney(amount: string, currency: string): string {
 }
 
 export function OwnerLeasesPage(): React.JSX.Element {
+  const propertyTitle = usePropertyTitles();
   const { ready } = useRequireSession();
   const [error, setError] = useState<string | null>(null);
   const [actionId, setActionId] = useState<string | null>(null);
@@ -71,13 +73,13 @@ export function OwnerLeasesPage(): React.JSX.Element {
       {
         key: 'propertyId',
         label: 'Bien',
-        sortable: true,
+        getFilterValue: (row) => propertyTitle(row.propertyId),
         render: (value) => (
           <Link
             href={ROUTES.owner.property(String(value))}
-            className="font-mono text-xs text-muted hover:text-accent-ink hover:underline"
+            className="font-medium text-active hover:text-accent-ink"
           >
-            {String(value).slice(0, 8)}…
+            {propertyTitle(String(value))}
           </Link>
         ),
       },
@@ -140,7 +142,7 @@ export function OwnerLeasesPage(): React.JSX.Element {
         ),
       },
     ],
-    [],
+    [propertyTitle],
   );
 
   const query = useMemo(
@@ -280,7 +282,7 @@ export function OwnerLeasesPage(): React.JSX.Element {
                     activateLease(row.id),
                   );
                 }}
-                className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
+                className="rounded-lg bg-action px-3 py-1.5 text-xs font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
               >
                 Activer
               </button>
@@ -335,7 +337,7 @@ export function OwnerLeasesPage(): React.JSX.Element {
                       closeLease(row.id),
                     );
                   }}
-                  className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
+                  className="rounded-lg bg-action px-3 py-1.5 text-xs font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
                 >
                   Clôturer
                 </button>

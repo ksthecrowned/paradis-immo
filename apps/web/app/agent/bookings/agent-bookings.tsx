@@ -176,7 +176,7 @@ export function AgentBookingsPage(): React.JSX.Element {
       ) : null}
 
       {showCreate ? (
-        <div className="space-y-4 rounded-lg border border-border bg-card p-5">
+        <div className="space-y-4 rounded-2xl border border-border bg-card shadow-card p-5">
           <h2 className="text-base font-semibold text-heading">
             Réserver pour un voyageur
           </h2>

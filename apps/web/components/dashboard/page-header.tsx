@@ -73,10 +73,10 @@ export function PageHeader({
   const hasActions = hasTypedItems || actions != null;
 
   return (
-    <div className="mb-4">
+    <div className="mb-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-[28px]">
+          <h1 className="font-display text-[27px] font-bold leading-tight tracking-[-0.03em] text-foreground sm:text-[32px]">
             {title}
           </h1>
           {description ? (
@@ -120,7 +120,7 @@ function LinkButton({
 }: LinkButtonProps): React.JSX.Element {
   const variantClass =
     variant === 'primary'
-      ? 'bg-accent text-on-accent hover:bg-accent-light focus:bg-accent-light'
+      ? 'bg-action text-on-action hover:bg-action-hover focus:bg-action-hover'
       : 'bg-card text-active border border-border hover:bg-card-hover';
   return (
     <Link
@@ -129,7 +129,7 @@ function LinkButton({
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : undefined}
       className={[
-        'inline-flex items-center justify-center rounded-md px-4 py-2.5 text-base font-medium gap-2 transition-colors',
+        'inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold gap-2 transition-colors',
         'focus:outline-none focus:ring-2 focus:ring-accent-ink/40',
         disabled ? 'pointer-events-none opacity-50' : '',
         variantClass,

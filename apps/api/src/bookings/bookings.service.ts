@@ -30,6 +30,8 @@ export interface PublicBooking {
   quote: PricingQuote | null;
   refundAmount?: string | null;
   refundPercent?: number;
+  /** Nom du voyageur — uniquement dans la liste gestionnaire. */
+  requesterName?: string | null;
   createdAt: string;
 }
 
@@ -273,10 +275,14 @@ export class BookingsService {
     if (propertyIds.length === 0) return [];
     const rows = await this.prisma.booking.findMany({
       where: { propertyId: { in: propertyIds } },
+      include: { user: { select: { name: true } } },
       orderBy: { createdAt: 'desc' },
       take: 200,
     });
-    return rows.map((b) => this.toPublic(b));
+    return rows.map((b) => ({
+      ...this.toPublic(b),
+      requesterName: b.user.name,
+    }));
   }
 
   /**

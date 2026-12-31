@@ -70,7 +70,7 @@ export function CancelDeletionScreen(): React.JSX.Element {
           className="inline-flex items-center gap-2.5 text-foreground"
         >
           <BrandGlyph size={36} />
-          <span className="text-lg font-extrabold tracking-[-0.04em]">
+          <span className="text-lg font-display font-extrabold tracking-[-0.04em]">
             Paradis Immo
           </span>
         </Link>

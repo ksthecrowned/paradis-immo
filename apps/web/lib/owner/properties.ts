@@ -298,7 +298,7 @@ export function propertyModeLabel(mode: string): string {
 export function propertyCardModeLabel(mode: string): string {
   const map: Record<string, string> = {
     RENT_LONG: 'Location',
-    RENT_SHORT: 'Location journalière',
+    RENT_SHORT: 'Séjour',
     SALE: 'Vente',
   };
   return map[mode] ?? mode;
@@ -329,8 +329,8 @@ export function formatCardPriceLabel(property: PublicProperty): string {
           currency: property.currency,
           maximumFractionDigits: 0,
         }).format(property.price);
-  if (property.mode === 'RENT_LONG') return `${amount} /mois`;
-  if (property.mode === 'RENT_SHORT') return `${amount} /jour`;
+  if (property.mode === 'RENT_LONG') return `${amount} / mois`;
+  if (property.mode === 'RENT_SHORT') return `${amount} / nuit`;
   return amount;
 }
 
@@ -402,7 +402,7 @@ export function formatPropertyPrice(
     currency,
     maximumFractionDigits: 0,
   }).format(price);
-  return `${formatted}${unitLabels[priceUnit] ?? ''}`;
+  return `${formatted} ${unitLabels[priceUnit] ?? ''}`.trim();
 }
 
 export function listingStatusLabel(status: string | undefined | null): string {

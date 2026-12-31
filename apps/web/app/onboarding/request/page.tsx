@@ -74,7 +74,7 @@ function RequestForm(): React.JSX.Element {
   if (reference) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
-        <div className="w-full max-w-lg space-y-3 rounded-lg border border-border bg-card p-6 shadow-sm">
+        <div className="w-full max-w-lg space-y-3 rounded-2xl border border-border bg-card shadow-card p-6 shadow-sm">
           <h1 className="text-xl font-bold text-foreground">Demande enregistrée</h1>
           <p className="text-sm text-muted">
             Votre dossier est en attente d’examen. Vous n’avez rien d’autre à
@@ -91,7 +91,7 @@ function RequestForm(): React.JSX.Element {
     <main className="flex min-h-screen items-start justify-center bg-background px-4 py-12">
       <form
         onSubmit={(e) => void submit(e)}
-        className="w-full max-w-lg space-y-4 rounded-lg border border-border bg-card p-6 shadow-sm"
+        className="w-full max-w-lg space-y-4 rounded-2xl border border-border bg-card shadow-card p-6 shadow-sm"
       >
         <h1 className="text-xl font-bold text-foreground">Demande d’ouverture</h1>
         <p className="text-sm text-muted">
@@ -262,7 +262,7 @@ function RequestForm(): React.JSX.Element {
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition disabled:opacity-50"
+          className="w-full rounded-md bg-action px-4 py-2 text-sm font-semibold text-on-action transition disabled:opacity-50"
         >
           {busy ? 'Envoi…' : 'Envoyer ma demande'}
         </button>

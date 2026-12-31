@@ -55,7 +55,11 @@ export async function getPayment(id: string): Promise<PublicPayment> {
 }
 
 export async function listMyPayments(): Promise<PublicPayment[]> {
-  return apiFetch<PublicPayment[]>('/payments/my');
+  // Réponse paginée : 100 est la taille maximale acceptée par l'API.
+  const page = await apiFetch<{ data: PublicPayment[] }>(
+    '/payments/my?pageSize=100',
+  );
+  return page.data;
 }
 
 export function paymentStatusLabel(status: string): string {

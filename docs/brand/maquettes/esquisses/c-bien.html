@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Littoral, fiche d'un bien</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#0a3550}a:hover{color:#c23b1c}
+</style>
+<style>html{background:#d9dedb}#ecran{width:390px;margin:24px auto}</style>
+<script src="../maquette.js"></script>
+</head>
+<body>
+<div id="ecran"></div>
+<script type="text/html" id="modele">
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #e6f1f5; color: #0a3550; font-family: 'Gabarito', system-ui, sans-serif; font-size: 16px">
+<div style="position: relative; padding: 50px 12px 0">
+<img src="../photos/house4.jpg" alt="Maison en pierre avec jardin" style="display: block; width: 100%; height: 300px; object-fit: cover; border-radius: 32px">
+<button type="button" aria-label="Retour" style="position: absolute; top: 64px; left: 26px; width: 46px; height: 46px; border: 0; border-radius: 23px; background: #ffffff; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#0a3550" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"></path></svg></button>
+<div style="position: absolute; left: 26px; bottom: 14px; padding: 9px 16px; border-radius: 20px; background: #ff7a59; color: #0a2538; font-weight: 700">Coup de cœur</div>
+</div>
+<div style="padding: 20px 22px 0">
+<h1 style="margin: 0; font-size: 32px; line-height: 1.05; font-weight: 700; letter-spacing: -0.8px">Maison Tié-Tié</h1>
+<div style="margin-top: 6px; color: #42647a">À 12 minutes de la plage, Pointe-Noire</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px">
+<div style="padding: 14px; border-radius: 22px; background: #ffffff"><strong style="font-size: 24px; font-weight: 800">3</strong><div>chambres</div></div><div style="padding: 14px; border-radius: 22px; background: #ffffff"><strong style="font-size: 24px; font-weight: 800">2</strong><div>bains</div></div><div style="padding: 14px; border-radius: 22px; background: #ffffff"><strong style="font-size: 24px; font-weight: 800">120</strong><div>m²</div></div>
+</div>
+<div style="margin-top: 12px; padding: 18px; border-radius: 24px; background: #a9d3e4"><strong style="font-size: 18px; font-weight: 700">Du 2 au 4 janvier</strong><div style="display: flex; justify-content: space-between; margin-top: 4px"><span>2 nuits</span><strong style="font-weight: 700">90 000 FCFA</strong></div></div>
+<p style="margin: 16px 0 0; line-height: 1.45; color: #274a61">Maison entière avec wifi, climatisation, groupe électrogène et parking.</p>
+</div>
+<div style="position: absolute; left: 18px; right: 18px; bottom: 22px; padding: 8px 8px 8px 24px; border-radius: 36px; background: #0a3550; color: #ffffff; display: flex; justify-content: space-between; align-items: center"><div><strong style="font-size: 19px; font-weight: 700">45 000 FCFA</strong><div style="font-size: 14px; color: #bfdbe7">la nuit</div></div><button type="button" style="height: 56px; padding: 0 30px; border: 0; border-radius: 28px; background: #ff7a59; color: #0a2538; font: inherit; font-size: 17px; font-weight: 700">Réserver</button></div>
+</div>
+</script>
+<script>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+demarrer(Component);
+</script>
+</body>
+</html>

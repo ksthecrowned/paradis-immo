@@ -1,13 +1,8 @@
 import { colors, radii, spacing } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 type Props = {
   minBound: number;

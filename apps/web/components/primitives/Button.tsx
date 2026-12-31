@@ -16,7 +16,7 @@ export type ButtonProps = {
 
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
   primary:
-    'bg-accent text-on-accent hover:bg-accent-light focus:bg-accent-light disabled:bg-accent/50',
+    'bg-action text-on-action hover:bg-action-hover focus:bg-action-hover disabled:opacity-50',
   secondary:
     'bg-card text-active border border-border hover:bg-card-hover disabled:opacity-50',
   danger:
@@ -27,7 +27,7 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
 
 const SIZE_CLASS: Record<ButtonSize, string> = {
   sm: 'px-3 py-1.5 text-sm gap-1.5',
-  md: 'px-4 py-2.5 text-base gap-2',
+  md: 'px-4 py-2.5 text-sm gap-2',
   lg: 'px-5 py-3 text-base gap-2',
 };
 
@@ -47,7 +47,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       className={[
-        'inline-flex items-center justify-center rounded-md font-medium transition-colors text-sm',
+        'inline-flex items-center justify-center rounded-lg font-semibold transition-colors text-sm',
         'focus:outline-none focus:ring-2 focus:ring-accent-ink/40',
         'disabled:cursor-not-allowed',
         VARIANT_CLASS[variant],

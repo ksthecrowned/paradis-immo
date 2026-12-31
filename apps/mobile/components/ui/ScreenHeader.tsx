@@ -2,7 +2,8 @@ import { CircleIconButton } from '@/components/ui/CircleIconButton';
 import { colors, radii, spacing } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export type ScreenHeaderProps = {
@@ -53,7 +54,7 @@ export function ScreenHeader({
           onPress={onBack ?? (() => router.back())}
           accessibilityLabel={backAccessibilityLabel}
         >
-          <Ionicons name="chevron-back" size={24} color={colors.ink} />
+          <Ionicons name="chevron-back" size={22} color={colors.ink} />
         </CircleIconButton>
       ) : (
         <View style={styles.spacer} />
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   title: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '800',
     color: colors.ink,
     textAlign: 'center',
@@ -99,8 +100,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   iconBadge: {
-    width: 50,
-    height: 50,
+    width: 48,
+    height: 48,
     borderRadius: radii.full,
     backgroundColor: colors.primaryMuted,
     borderWidth: 1,
@@ -109,7 +110,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   spacer: {
-    width: 50,
-    height: 50,
+    width: 48,
+    height: 48,
   },
 });

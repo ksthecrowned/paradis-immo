@@ -205,7 +205,7 @@ export function RecordCashFromPaymentsPanel({
           Enregistrer un paiement espèces
         </Button>
       ) : (
-        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card shadow-card p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-heading">
               Enregistrer un paiement espèces

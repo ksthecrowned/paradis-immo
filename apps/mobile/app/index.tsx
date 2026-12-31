@@ -1,5 +1,6 @@
 import { colors, spacing } from '@/constants/theme';
 import { isAuthenticated } from '@/lib/auth';
+import { hasCompletedOnboarding } from '@/lib/onboarding-storage';
 import { Redirect, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
@@ -13,14 +14,19 @@ export default function IndexScreen(): React.JSX.Element {
   const insets = useSafeAreaInsets();
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
+  const [introSeen, setIntroSeen] = useState(true);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
       setReady(false);
-      void isAuthenticated().then((ok) => {
+      void Promise.all([
+        isAuthenticated(),
+        hasCompletedOnboarding().catch(() => true),
+      ]).then(([ok, seen]) => {
         if (!active) return;
         setAuthed(ok);
+        setIntroSeen(seen);
         setReady(true);
       });
       return () => {
@@ -48,7 +54,7 @@ export default function IndexScreen(): React.JSX.Element {
     return <Redirect href="/(tabs)" />;
   }
 
-  return <Redirect href="/welcome" />;
+  return <Redirect href={introSeen ? '/welcome' : '/onboarding'} />;
 }
 
 const styles = StyleSheet.create({

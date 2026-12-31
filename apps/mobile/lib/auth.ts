@@ -192,7 +192,12 @@ function nestErrorMessage(
   const raw = body.message;
   if (typeof raw === 'string' && raw.trim()) return raw;
   if (Array.isArray(raw) && typeof raw[0] === 'string') return raw[0];
-  if (raw && typeof raw === 'object' && typeof raw.message === 'string') {
+  if (
+    raw &&
+    typeof raw === 'object' &&
+    !Array.isArray(raw) &&
+    typeof raw.message === 'string'
+  ) {
     return raw.message;
   }
   return fallback;

@@ -11,7 +11,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 const btnClass =
-  'flex w-full flex-col items-start rounded-lg border border-border bg-card p-5 text-left shadow-sm transition hover:border-accent-ink hover:bg-sidebar disabled:opacity-50';
+  'flex w-full flex-col items-start rounded-2xl border border-border bg-card shadow-card p-5 text-left shadow-sm transition hover:border-accent-ink hover:bg-sidebar disabled:opacity-50';
 
 interface MyOrgRequest {
   id: string;
@@ -90,7 +90,7 @@ export default function OnboardingRolePage(): React.JSX.Element {
   if (myRequest?.status === 'PENDING') {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
-        <div className="w-full max-w-lg space-y-3 rounded-lg border border-border bg-card p-6 shadow-sm">
+        <div className="w-full max-w-lg space-y-3 rounded-2xl border border-border bg-card shadow-card p-6 shadow-sm">
           <h1 className="text-xl font-bold text-foreground">
             Votre demande est en cours d’examen
           </h1>
@@ -119,7 +119,7 @@ export default function OnboardingRolePage(): React.JSX.Element {
   if (myRequest?.status === 'REJECTED') {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
-        <div className="w-full max-w-lg space-y-3 rounded-lg border border-border bg-card p-6 shadow-sm">
+        <div className="w-full max-w-lg space-y-3 rounded-2xl border border-border bg-card shadow-card p-6 shadow-sm">
           <h1 className="text-xl font-bold text-foreground">
             Votre demande a été refusée
           </h1>
@@ -132,7 +132,7 @@ export default function OnboardingRolePage(): React.JSX.Element {
           <button
             type="button"
             onClick={submitNewRequest}
-            className="w-full rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent"
+            className="w-full rounded-md bg-action px-4 py-2 text-sm font-semibold text-on-action"
           >
             Déposer une nouvelle demande
           </button>

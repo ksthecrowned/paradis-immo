@@ -28,7 +28,7 @@ export default function JoinAgencyPage(): React.JSX.Element {
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
       <form
         onSubmit={submit}
-        className="w-full max-w-lg space-y-4 rounded-lg border border-border bg-card p-6 shadow-sm"
+        className="w-full max-w-lg space-y-4 rounded-2xl border border-border bg-card shadow-card p-6 shadow-sm"
       >
         <h1 className="text-xl font-bold text-foreground">
           Rejoindre une agence
@@ -58,7 +58,7 @@ export default function JoinAgencyPage(): React.JSX.Element {
         ) : null}
         <button
           type="submit"
-          className="w-full rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition"
+          className="w-full rounded-md bg-action px-4 py-2 text-sm font-semibold text-on-action transition"
         >
           Continuer
         </button>

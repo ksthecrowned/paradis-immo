@@ -125,7 +125,7 @@ export interface NavGroup {
 }
 
 export const OWNER_NAV: NavItem[] = [
-  { href: ROUTES.owner.dashboard, label: 'Tableau de bord', exact: true },
+  { href: ROUTES.owner.dashboard, label: 'Aujourd’hui', exact: true },
   { href: ROUTES.owner.properties, label: 'Biens' },
   { href: ROUTES.owner.mandate, label: 'Mandats' },
   { href: ROUTES.owner.maintenance, label: 'Maintenance' },
@@ -141,7 +141,7 @@ export const OWNER_NAV: NavItem[] = [
 ];
 
 export const AGENT_NAV: NavItem[] = [
-  { href: ROUTES.agent.dashboard, label: 'Tableau de bord', exact: true },
+  { href: ROUTES.agent.dashboard, label: 'Aujourd’hui', exact: true },
   { href: ROUTES.agent.portfolio, label: 'Biens' },
   { href: ROUTES.agent.clients, label: 'Clients' },
   { href: ROUTES.agent.mandates, label: 'Mandats' },
@@ -182,7 +182,7 @@ export const OWNER_NAV_GROUPS: NavGroup[] = [
   {
     label: 'Vue d’ensemble',
     items: [
-      { href: ROUTES.owner.dashboard, label: 'Tableau de bord', exact: true },
+      { href: ROUTES.owner.dashboard, label: 'Aujourd’hui', exact: true },
     ],
   },
   {
@@ -218,7 +218,7 @@ export const AGENT_NAV_GROUPS: NavGroup[] = [
   {
     label: 'Vue d’ensemble',
     items: [
-      { href: ROUTES.agent.dashboard, label: 'Tableau de bord', exact: true },
+      { href: ROUTES.agent.dashboard, label: 'Aujourd’hui', exact: true },
     ],
   },
   {

@@ -33,6 +33,8 @@ Les règles de rôle définies côté serveur sont prioritaires. Le web ne doit 
 
 La liste des routes évolue avec le code ; pour l'inventaire exact, consulter `apps/web/app/`. Les labels visibles sont en français alors que plusieurs routes sont en anglais.
 
+La page d'accueil des espaces agence et propriétaire est le même composant, `components/dashboard/management-home.tsx`. Couleurs et polices : [charte](../brand/charte.md).
+
 ### Appels API et erreurs
 
 Utiliser `apiFetch`/`apiFetchPaginated` dans `lib/api.ts` et les clients spécialisés existants (`lib/owner`, `lib/agent`, `lib/admin`, etc.). Conserver les erreurs distinguées de l'état vide ; ne pas convertir un échec réseau en liste vide ou compteur zéro. Les contrats de pagination peuvent varier : vérifier le DTO serveur et le helper du client concerné.

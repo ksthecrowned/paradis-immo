@@ -14,6 +14,7 @@ export interface PublicVisitBooking {
   // without an extra fetch.
   slotStartAt?: string;
   slotEndAt?: string;
+  requesterName?: string | null;
 }
 
 export interface PublicAssignableVisitAgent {

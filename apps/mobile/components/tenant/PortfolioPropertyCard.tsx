@@ -8,7 +8,8 @@ import {
 } from '@/lib/portfolio';
 import type { Property } from '@/types/property';
 import { Ionicons } from '@expo/vector-icons';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 function relationTone(relation: PortfolioRelation): StatusTone {
   switch (relation) {
@@ -73,11 +74,11 @@ export function PortfolioPropertyCard({
         </Text>
         {dueLine ? (
           <Text style={styles.due} numberOfLines={1}>
-            Échéance · {dueLine}
+            Échéance le {dueLine}
           </Text>
         ) : (
           <Text style={styles.activity} numberOfLines={1}>
-            Dernière activité · {formatDateFr(item.lastAt)}
+            Dernière activité le {formatDateFr(item.lastAt)}
           </Text>
         )}
       </View>
@@ -91,15 +92,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    padding: 12,
-    borderRadius: radii.lg,
+    padding: 10,
+    paddingRight: 16,
+    borderRadius: radii.xl,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
   thumb: {
-    width: 72,
-    height: 72,
+    width: 84,
+    height: 92,
     borderRadius: radii.md,
     backgroundColor: colors.primaryMuted,
   },
@@ -113,23 +115,23 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   title: {
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 17,
+    fontWeight: '600',
     color: colors.ink,
   },
   meta: {
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: 14,
+    fontWeight: '400',
     color: colors.muted,
   },
   due: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 14,
+    fontWeight: '500',
     color: colors.primaryInk,
   },
   activity: {
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: 14,
+    fontWeight: '400',
     color: colors.muted,
   },
 });

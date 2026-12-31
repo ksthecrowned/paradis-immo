@@ -12,15 +12,14 @@ import {
 import { Button } from '@/components/primitives';
 import { ApiError } from '@/lib/api';
 import {
-  assignMaintenanceTicket,
   listManagedMaintenance,
   maintenancePriorityLabel,
   maintenanceStatusLabel,
   maintenanceStatusTone,
-  updateMaintenanceTicket,
   type PublicMaintenanceTicket,
 } from '@/lib/agent/maintenance';
 import { ROUTES } from '@/lib/routes';
+import { usePropertyTitles } from '@/hooks/use-property-titles';
 import { useRequireSession } from '@/hooks/use-require-session';
 
 function formatDate(iso: string): string {
@@ -31,24 +30,13 @@ function formatDate(iso: string): string {
   }).format(new Date(iso));
 }
 
-const STATUS_OPTIONS = [
-  'OPEN',
-  'ASSIGNED',
-  'IN_PROGRESS',
-  'DONE',
-  'CLOSED',
-] as const;
-
 export function AgentMaintenancePage(): React.JSX.Element {
   const router = useRouter();
   const { ready } = useRequireSession();
   const [rows, setRows] = useState<PublicMaintenanceTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [actionId, setActionId] = useState<string | null>(null);
-  const [assigneeByTicket, setAssigneeByTicket] = useState<
-    Record<string, string>
-  >({});
+  const propertyTitle = usePropertyTitles();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -71,46 +59,6 @@ export function AgentMaintenancePage(): React.JSX.Element {
     if (!ready) return;
     void Promise.resolve().then(() => load());
   }, [load, ready]);
-
-  const handleAssign = useCallback(
-    async (ticketId: string) => {
-      const assigneeId = assigneeByTicket[ticketId]?.trim();
-      if (!assigneeId) return;
-      setActionId(ticketId);
-      try {
-        await assignMaintenanceTicket(ticketId, assigneeId);
-        await load();
-      } catch (err) {
-        setError(
-          err instanceof ApiError
-            ? err.message
-            : 'Impossible d’assigner le ticket.',
-        );
-      } finally {
-        setActionId(null);
-      }
-    },
-    [assigneeByTicket, load],
-  );
-
-  const handleStatus = useCallback(
-    async (ticketId: string, status: string) => {
-      setActionId(ticketId);
-      try {
-        await updateMaintenanceTicket(ticketId, { status });
-        await load();
-      } catch (err) {
-        setError(
-          err instanceof ApiError
-            ? err.message
-            : 'Impossible de mettre à jour le ticket.',
-        );
-      } finally {
-        setActionId(null);
-      }
-    },
-    [load],
-  );
 
   const columns = useMemo<ListColumn<PublicMaintenanceTicket>[]>(
     () => [
@@ -136,13 +84,14 @@ export function AgentMaintenancePage(): React.JSX.Element {
       {
         key: 'propertyId',
         label: 'Bien',
+        getFilterValue: (row) => propertyTitle(row.propertyId),
         className: 'hidden sm:table-cell',
         render: (value) => (
           <Link
             href={ROUTES.agent.property(String(value))}
-            className="font-mono text-xs text-muted hover:text-accent-ink hover:underline"
+            className="font-medium text-active hover:text-accent-ink"
           >
-            {String(value).slice(0, 8)}…
+            {propertyTitle(String(value))}
           </Link>
         ),
       },
@@ -164,7 +113,7 @@ export function AgentMaintenancePage(): React.JSX.Element {
         ),
       },
     ],
-    [],
+    [propertyTitle],
   );
 
   return (
@@ -198,52 +147,7 @@ export function AgentMaintenancePage(): React.JSX.Element {
           router.push(ROUTES.agent.maintenanceTicket(row.id));
         }}
         actions={(row) => (
-          <div
-            className="flex min-w-[220px] flex-col gap-2"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex gap-2">
-              <Link
-                href={ROUTES.agent.maintenanceEdit(row.id)}
-                className="rounded-lg border border-border px-2 py-1 text-xs font-medium hover:bg-card-hover"
-              >
-                Modifier
-              </Link>
-              <input
-                value={assigneeByTicket[row.id] ?? ''}
-                onChange={(e) =>
-                  setAssigneeByTicket((prev) => ({
-                    ...prev,
-                    [row.id]: e.target.value,
-                  }))
-                }
-                placeholder="ID technicien"
-                aria-label="ID du technicien à assigner"
-                className="min-w-0 flex-1 rounded-lg border border-border bg-background px-2 py-1 text-xs font-mono"
-              />
-              <button
-                type="button"
-                disabled={actionId === row.id}
-                onClick={() => void handleAssign(row.id)}
-                className="rounded-lg border border-border px-2 py-1 text-xs font-medium hover:bg-card-hover disabled:opacity-50"
-              >
-                Assigner
-              </button>
-            </div>
-            <select
-              defaultValue={row.status}
-              disabled={actionId === row.id}
-              onChange={(e) => void handleStatus(row.id, e.target.value)}
-              aria-label="Changer le statut du ticket"
-              className="rounded-lg border border-border bg-background px-2 py-1 text-xs"
-            >
-              {STATUS_OPTIONS.map((s) => (
-                <option key={s} value={s}>
-                  {maintenanceStatusLabel(s)}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Link href={ROUTES.agent.maintenanceEdit(row.id)}>Modifier</Link>
         )}
       />
     </section>

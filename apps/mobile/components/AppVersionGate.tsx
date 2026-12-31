@@ -6,13 +6,13 @@ import {
 import { compareSemanticVersions } from '@/lib/semantic-version';
 import Constants from 'expo-constants';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Text } from '@/components/ui/Text';
 import {
   AppState,
   Linking,
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

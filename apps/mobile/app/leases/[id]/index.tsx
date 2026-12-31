@@ -21,13 +21,13 @@ import type { Property } from '@/types/property';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { Text } from '@/components/ui/Text';
 import {
   ActivityIndicator,
   Linking,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -226,7 +226,9 @@ export default function LeaseDetailScreen(): React.JSX.Element {
                   <View style={styles.lineMain}>
                     <Text style={styles.lineTitle}>{line.label}</Text>
                     <Text style={styles.muted}>
-                      {formatFcfa(line.amount)} · {formatDueLabel(line.dueDate)}
+                      {formatFcfa(line.amount)} · {line.status === 'PAID'
+                        ? formatDateFr(line.dueDate)
+                        : formatDueLabel(line.dueDate)}
                     </Text>
                     <StatusBadge
                       label={rentScheduleStatusLabel(line.status)}
@@ -285,7 +287,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '600',
     color: colors.ink,
   },
   card: {
@@ -336,8 +338,9 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   payBtn: {
+    alignItems: 'center',
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingVertical: 13,
     borderRadius: radii.full,
     backgroundColor: colors.primary,
   },

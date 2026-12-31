@@ -1,6 +1,7 @@
 import { colors, radii } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 type Props = {
   label: string;
@@ -53,7 +54,7 @@ export function FilterStepper({
           <Ionicons
             name="remove"
             size={18}
-            color={atMin ? colors.muted : colors.onPrimary}
+            color={atMin ? colors.muted : colors.ink}
           />
         </Pressable>
         <Text style={styles.value}>{value == null ? 'Tous' : String(value)}</Text>

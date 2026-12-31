@@ -12,13 +12,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import MapView, { Marker, type Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -168,7 +163,7 @@ export default function NeighborhoodScreen(): React.JSX.Element {
                   <Ionicons
                     name={meta.icon}
                     size={16}
-                    color={active ? colors.onPrimary : colors.primaryInk}
+                    color={active ? colors.onSelected : colors.primaryInk}
                   />
                 </View>
                 <Text
@@ -267,8 +262,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   placeCardActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    backgroundColor: colors.selected,
+    borderColor: colors.selected,
   },
   placeIcon: {
     width: 32,
@@ -287,7 +282,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   placeNameActive: {
-    color: colors.onPrimary,
+    color: colors.onSelected,
   },
   placeMeta: {
     fontSize: 12,
@@ -295,7 +290,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   placeMetaActive: {
-    color: colors.onPrimary,
+    color: colors.onSelected,
   },
   missing: {
     fontSize: 17,

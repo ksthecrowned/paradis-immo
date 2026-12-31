@@ -4,13 +4,20 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { ThemeScript } from '@/components/theme-script';
 import { AppDialogProvider } from '@/components/dialogs/app-dialog-provider';
 import type { Metadata } from 'next';
-import { Bricolage_Grotesque } from 'next/font/google';
+import { Bricolage_Grotesque, Instrument_Sans } from 'next/font/google';
 import './globals.css';
 
 const brandFont = Bricolage_Grotesque({
   variable: '--font-brand',
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+});
+
+const uiFont = Instrument_Sans({
+  variable: '--font-ui',
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
   display: 'swap',
 });
 
@@ -35,7 +42,7 @@ export default function RootLayout({
       data-topbar-color="dark"
       data-sidebar-color="dark"
       suppressHydrationWarning
-      className={`${brandFont.variable} h-full antialiased`}
+      className={`${brandFont.variable} ${uiFont.variable} h-full antialiased`}
     >
       <head>
         <ThemeScript />

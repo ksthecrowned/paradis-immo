@@ -4,20 +4,20 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useState } from 'react';
+import { Text } from '@/components/ui/Text';
 import {
   Image,
   Modal,
   Pressable,
   StyleSheet,
-  Text,
   View,
   type ImageSourcePropType,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const GALLERY_GAP = 8;
-const GALLERY_CELL = 130;
-const GALLERY_HEIGHT = GALLERY_CELL * 2 + GALLERY_GAP;
+/** Une grande photo, puis deux vignettes. */
+const PREVIEW_COUNT = 3;
 
 function GalleryImage({
   source,
@@ -128,7 +128,7 @@ export function PropertyDetailGalleryPreview({
   > = [];
 
   if (mediaItems && mediaItems.length > 0) {
-    for (const item of mediaItems.slice(0, 4)) {
+    for (const item of mediaItems.slice(0, PREVIEW_COUNT)) {
       if (item.type === 'VIDEO') {
         slots.push({ kind: 'video', url: item.url });
       } else {
@@ -140,13 +140,17 @@ export function PropertyDetailGalleryPreview({
       }
     }
   } else {
-    previewPhotos.forEach((source, index) => {
+    previewPhotos.slice(0, PREVIEW_COUNT).forEach((source, index) => {
       slots.push({ kind: 'photo', source, index });
     });
   }
 
-  const left = slots.slice(0, 2);
-  const right = slots.slice(2, 4);
+  const left = slots.slice(0, 1);
+  const right = slots.slice(1);
+  const total = Math.max(gallery.length, mediaItems?.length ?? 0);
+  const hidden = total - slots.length;
+
+  if (slots.length === 0) return <></>;
 
   return (
     <>
@@ -173,6 +177,7 @@ export function PropertyDetailGalleryPreview({
             ),
           )}
         </View>
+        {right.length > 0 ? (
         <View style={styles.gallerySquareCol}>
           {right.map((slot, i) =>
             slot.kind === 'video' ? (
@@ -189,16 +194,16 @@ export function PropertyDetailGalleryPreview({
                 onPress={() => openGallery(slot.index)}
                 accessibilityRole="imagebutton"
                 accessibilityLabel={
-                  i === 1 && gallery.length > 4
-                    ? `Tout afficher (${gallery.length})`
+                  i === 1 && hidden > 0
+                    ? `Voir les ${total} photos`
                     : `Voir la photo ${slot.index + 1}`
                 }
               >
                 <GalleryImage source={slot.source} square />
-                {i === 1 && gallery.length > 4 ? (
+                {i === 1 && hidden > 0 ? (
                   <View style={styles.galleryMoreOverlay}>
                     <Text style={styles.galleryMoreText}>
-                      Tout afficher ({gallery.length})
+                      + {hidden}
                     </Text>
                   </View>
                 ) : null}
@@ -206,6 +211,7 @@ export function PropertyDetailGalleryPreview({
             ),
           )}
         </View>
+        ) : null}
       </View>
       {videoUrl ? (
         <VideoPlayerModal
@@ -221,26 +227,26 @@ export function PropertyDetailGalleryPreview({
 const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '600',
     color: colors.ink,
     letterSpacing: -0.2,
   },
   gallery: {
-    height: GALLERY_HEIGHT,
+    height: 206,
     flexDirection: 'row',
     gap: GALLERY_GAP,
-    borderRadius: radii.lg,
+    borderRadius: radii.xl,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.sm,
     backgroundColor: colors.surface,
   },
   galleryLandscapeCol: {
-    flex: 1,
+    flex: 2,
     gap: GALLERY_GAP,
   },
   gallerySquareCol: {
-    width: GALLERY_CELL,
+    flex: 1,
     gap: GALLERY_GAP,
   },
   galleryLandscapeCell: {
@@ -248,25 +254,25 @@ const styles = StyleSheet.create({
     width: '100%',
     overflow: 'hidden',
     borderRadius: radii.md,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.primaryMuted,
   },
   gallerySquareCell: {
-    width: GALLERY_CELL,
-    height: 121,
+    flex: 1,
+    width: '100%',
     overflow: 'hidden',
     borderRadius: radii.md,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.primaryMuted,
   },
   galleryMoreOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(8, 39, 31, 0.55)',
+    backgroundColor: 'rgba(10, 18, 15, 0.6)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 6,
   },
   galleryMoreText: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 17,
+    fontWeight: '600',
     color: colors.onMedia,
     textAlign: 'center',
   },

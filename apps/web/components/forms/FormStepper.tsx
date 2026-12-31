@@ -35,7 +35,7 @@ export function FormStepper({
               className={[
                 'flex items-center gap-2 rounded-full px-3 py-1.5 text-sm transition-colors',
                 isActive
-                  ? 'bg-accent text-on-accent'
+                  ? 'bg-action text-on-action'
                   : isComplete
                     ? 'bg-accent/15 text-accent-ink'
                     : 'bg-card-hover text-muted',

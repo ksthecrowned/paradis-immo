@@ -149,7 +149,6 @@ export function PaymentDetail({
 
   const canValidate =
     payment.method === 'CASH' && payment.status === 'PENDING_VALIDATION';
-  const shortId = `${payment.id.slice(0, 8)}…`;
 
   return (
     <section className="space-y-6">
@@ -158,7 +157,7 @@ export function PaymentDetail({
         breadcrumb={[
           { label: 'Paradis Immo', href: dashboardHref },
           { label: listLabel, href: listHref },
-          { label: shortId },
+          { label: payment.reference },
         ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -171,7 +170,7 @@ export function PaymentDetail({
                 type="button"
                 disabled={busy}
                 onClick={() => void handleValidate()}
-                className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
+                className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
               >
                 {busy ? 'Validation…' : 'Valider le paiement'}
               </button>

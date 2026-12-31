@@ -1,6 +1,7 @@
 import { colors, radii, spacing } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 type SetupOptionCardProps = {
   label: string;

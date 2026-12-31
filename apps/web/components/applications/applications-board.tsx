@@ -56,7 +56,7 @@ const SOLVENCY_LABELS: Record<string, string> = {
 const buttonClass =
   'rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-active hover:bg-card-hover disabled:opacity-50';
 const primaryButtonClass =
-  'rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50';
+  'rounded-lg bg-action px-3 py-1.5 text-xs font-medium text-on-action hover:bg-action-hover disabled:opacity-50';
 const dangerButtonClass =
   'rounded-lg border border-danger/40 px-3 py-1.5 text-xs font-medium text-danger hover:bg-danger/10 disabled:opacity-50';
 

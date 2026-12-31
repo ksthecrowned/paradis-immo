@@ -65,7 +65,7 @@ function ChildRow({
           aria-hidden
           className={
             'size-1.5 shrink-0 rounded-full ' +
-            (active ? 'bg-active' : 'bg-muted/40 group-hover:bg-muted')
+            (active ? 'bg-accent' : 'bg-muted/40 group-hover:bg-muted')
           }
         />
         <span className="min-w-0 flex-1 truncate">{child.label}</span>
@@ -200,9 +200,9 @@ function NavItemRow({
     <div ref={wrapperRef} className="relative">
       <div
         className={
-          'group flex items-center gap-1 rounded-lg transition-colors ' +
+          'group relative flex items-center gap-1 rounded-lg transition-colors ' +
           (active
-            ? 'bg-card-hover text-active'
+            ? 'bg-card-hover font-semibold text-active before:absolute before:inset-y-2 before:inset-s-0 before:w-[3px] before:rounded-full before:bg-accent'
             : 'text-muted hover:bg-card-hover hover:text-active')
         }
       >
@@ -219,7 +219,7 @@ function NavItemRow({
             height={20}
             className={
               active
-                ? 'shrink-0 text-active'
+                ? 'shrink-0 text-accent-ink'
                 : 'shrink-0 text-muted group-hover:text-active'
             }
           />
@@ -287,13 +287,13 @@ export function SidebarNav({
         {groups.map((group) => {
           if (group.items.length === 0) return null;
           return (
-            <div key={group.label} className="mb-5 last:mb-0">
+            <div key={group.label} className="mb-6 last:mb-0">
               {!collapsed ? (
-                <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-heading/70">
+                <p className="mb-2 px-3 text-xs font-medium text-heading">
                   {group.label}
                 </p>
               ) : <div className="h-0.5 w-full bg-border mb-5" />}
-              <ul className="space-y-2">
+              <ul className="space-y-0.5">
                 {group.items.map((item) => (
                   <li key={item.href + item.label}>
                     <NavItemRow

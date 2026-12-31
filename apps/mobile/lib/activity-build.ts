@@ -197,7 +197,7 @@ export function mapPaymentToActivityItem(
     segment: 'payments',
     propertyId: '',
     title: glance?.title ?? 'Paiement',
-    location: glance?.location ?? '—',
+    location: glance?.location ?? '',
     statusLabel: st.label,
     tone: st.tone,
     meta: `${METHOD[payment.method] ?? payment.method} · ${formatFcfa(payment.amount)}`,

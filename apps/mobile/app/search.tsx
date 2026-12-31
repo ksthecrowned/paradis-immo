@@ -22,14 +22,13 @@ import type { Property } from '@/types/property';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Text, TextInput, type TextInputRef } from '@/components/ui/Text';
 import {
   FlatList,
   Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -47,10 +46,19 @@ const PAGE_SIZE = 20;
 export default function SearchScreen(): React.JSX.Element {
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<Record<string, string | string[]>>();
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputRef>(null);
   const loadRequestId = useRef(0);
 
-  const initial = useMemo(() => paramsToFilters(params), [params]);
+  // Expo Router peut renvoyer un nouvel objet à chaque rendu : on compare le
+  // contenu, sinon la recherche se relance sans fin.
+  const paramsKey = JSON.stringify(params);
+  const initial = useMemo(
+    () =>
+      paramsToFilters(
+        JSON.parse(paramsKey) as Record<string, string | string[]>,
+      ),
+    [paramsKey],
+  );
   const [query, setQuery] = useState(initial.q);
   const [catalog, setCatalog] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
@@ -306,7 +314,7 @@ export default function SearchScreen(): React.JSX.Element {
           <Ionicons
             name="options-outline"
             size={18}
-            color={activeFilterCount > 0 ? colors.onPrimary : colors.ink}
+            color={activeFilterCount > 0 ? colors.onSelected : colors.ink}
             style={styles.filterIcon}
           />
           <Text
@@ -546,8 +554,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   filterChipActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    backgroundColor: colors.selected,
+    borderColor: colors.selected,
   },
   filterChipText: {
     fontSize: 13,
@@ -555,7 +563,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   filterChipTextActive: {
-    color: colors.onPrimary,
+    color: colors.onSelected,
   },
   filterIcon: {
     transform: [{ rotate: '90deg' }],

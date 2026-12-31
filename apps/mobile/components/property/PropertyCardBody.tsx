@@ -4,9 +4,9 @@ import {
   listingStatusCardLabel,
 } from '@/lib/listing-status';
 import type { Property } from '@/types/property';
-import { Ionicons, Octicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Text } from '@/components/ui/Text';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { PropertyCardBadges } from './PropertyCardBadges';
 
 type Amenity = {
@@ -37,6 +37,48 @@ export function PropertyCardBody({
     compact &&
     (property.isFeatured || listingStatusCardLabel(property) != null);
 
+  if (!compact) {
+    return (
+      <View style={styles.body}>
+        <View style={styles.topRow}>
+          <View style={styles.locationRow}>
+            <Ionicons name="location-outline" size={15} color={colors.muted} />
+            <Text style={styles.location} numberOfLines={1}>
+              {property.location?.split(',')[0] ?? 'Congo'}
+            </Text>
+          </View>
+          <Text style={[styles.price, muted ? { color: muted } : null]}>
+            {priceLabel}
+          </Text>
+        </View>
+        <Text
+          style={[styles.title, muted ? { color: muted } : null]}
+          numberOfLines={1}
+        >
+          {property.title}
+        </Text>
+        <View style={styles.footer}>
+          <View style={styles.amenities}>
+            {amenities.map((item) => (
+              <View key={item.label} style={styles.chip}>
+                <Ionicons name={item.icon} size={14} color={colors.muted} />
+                <Text style={styles.chipText}>{item.label}</Text>
+              </View>
+            ))}
+          </View>
+          <View style={styles.open}>
+            <Ionicons
+              name="arrow-forward"
+              size={19}
+              color={colors.onSelected}
+              style={styles.openIcon}
+            />
+          </View>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.body, compact && styles.bodyCompact]}>
       <View style={styles.locationRow}>
@@ -52,12 +94,6 @@ export function PropertyCardBody({
           {property.location ?? 'Congo'}
         </Text>
       </View>
-
-      {!compact ? (
-        <Text style={[styles.price, muted ? { color: muted } : null]}>
-          {priceLabel}
-        </Text>
-      ) : null}
 
       <Text
         style={[
@@ -124,21 +160,6 @@ export function PropertyCardBody({
               </View>
             ))}
           </View>
-          {!compact ? (
-            <Pressable
-              onPress={() => router.push(`/property/${property.id}`)}
-              style={[
-                styles.ctaBtn,
-                grayscale && { backgroundColor: '#6B7280', opacity: 0.5 },
-              ]}
-            >
-              <Octicons
-                name="arrow-up-right"
-                size={24}
-                color={colors.onPrimary}
-              />
-            </Pressable>
-          ) : null}
         </View>
       ) : null}
     </View>
@@ -147,11 +168,26 @@ export function PropertyCardBody({
 
 const styles = StyleSheet.create({
   body: {
-    paddingHorizontal: spacing.sm,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.sm,
-    gap: spacing.sm,
+    paddingHorizontal: 8,
+    paddingTop: 12,
+    paddingBottom: 6,
+    gap: 4,
   },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  open: {
+    width: 46,
+    height: 46,
+    borderRadius: radii.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.selected,
+  },
+  openIcon: { transform: [{ rotate: '-45deg' }] },
   bodyCompact: {
     flex: 1,
     paddingHorizontal: 4,
@@ -166,21 +202,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     minWidth: 0,
+    flexShrink: 1,
   },
   location: {
     flexShrink: 1,
-    fontSize: 13,
+    fontSize: 14,
     color: colors.muted,
-    fontWeight: '500',
+    fontWeight: '400',
   },
   locationCompact: {
-    fontSize: 11,
+    fontSize: 13,
   },
   price: {
-    fontSize: 20,
-    fontWeight: '800',
+    flexShrink: 0,
+    fontSize: 19,
+    fontWeight: '600',
     color: colors.primaryInk,
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
   },
   priceCompact: {
     fontSize: 15,
@@ -189,8 +227,8 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '700',
+    fontSize: 20,
+    fontWeight: '600',
     color: colors.ink,
     letterSpacing: -0.2,
   },
@@ -210,7 +248,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
-    marginTop: 4,
+    marginTop: 7,
   },
   footerCompact: {
     marginTop: 0,
@@ -239,22 +277,12 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   chipText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 13,
+    fontWeight: '500',
     color: colors.muted,
   },
-  ctaBtn: {
-    marginTop: -20,
-    height: 50,
-    width: 50,
-    padding: 12,
-    borderRadius: radii.full,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   chipTextCompact: {
-    fontSize: 10,
+    fontSize: 12,
   },
   favoriteBtnCompact: {
     width: 32,

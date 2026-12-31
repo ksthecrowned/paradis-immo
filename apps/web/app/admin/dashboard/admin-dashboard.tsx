@@ -2,11 +2,14 @@
 
 import {
   adaptSummaryColumns,
+  DashboardHero,
   AdminActivityChart,
   ListDataTable,
   PropertyModeChart,
   StatCard,
   StatusBadge,
+  TaskList,
+  type DashboardTask,
   UserIdentity,
 } from '@/components/dashboard';
 import {
@@ -79,117 +82,100 @@ export function AdminDashboard({
   reportsError,
 }: AdminDashboardProps): React.JSX.Element {
   const router = useRouter();
+  const tasks: DashboardTask[] = [
+    {
+      label: 'Reversements échoués',
+      count: stats.failedPayouts,
+      icon: 'solar:card-linear',
+      urgent: true,
+    },
+    {
+      label: 'Litiges ouverts',
+      count: stats.openDisputes,
+      icon: 'solar:danger-triangle-linear',
+      urgent: true,
+    },
+    {
+      label: 'Signalements ouverts',
+      count: stats.openReports,
+      icon: 'solar:flag-linear',
+      href: ROUTES.admin.reports,
+      urgent: true,
+    },
+    {
+      label: 'Dossiers d’ouverture',
+      count: stats.pendingOrgRequests,
+      icon: 'solar:folder-open-linear',
+      href: ROUTES.admin.onboarding,
+    },
+    {
+      label: 'Identités à vérifier',
+      count: stats.pendingKyc,
+      icon: 'solar:user-id-linear',
+      href: ROUTES.admin.users,
+    },
+    {
+      label: 'Paiements à valider',
+      count: stats.pendingPaymentValidations,
+      icon: 'solar:wallet-money-linear',
+    },
+  ];
+  const pending = tasks.reduce((sum, task) => sum + task.count, 0);
 
   return (
     <section className="space-y-6">
-      <div className="space-y-3">
-        <h2 className="text-sm font-semibold text-muted">Vue plateforme</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            label="Utilisateurs"
-            value={formatCount(stats.totalUsers)}
-            href={ROUTES.admin.users}
-            icon={DASH_STAT_ICONS.users}
-            iconColor={DASH_CHART_COLORS.purple}
-          />
-          <StatCard
-            label="Biens actifs"
-            value={formatCount(stats.activeProperties)}
-            href={ROUTES.admin.moderation}
-            icon={DASH_STAT_ICONS.buildings}
-            iconColor={DASH_CHART_COLORS.green}
-          />
-          <StatCard
-            label="Baux actifs"
-            value={formatCount(stats.activeLeases)}
-            icon={DASH_STAT_ICONS.document}
-            iconColor={DASH_CHART_COLORS.blue}
-          />
-          <StatCard
-            label="Organisations"
-            value={formatCount(stats.totalOrganizations)}
-            href={ROUTES.admin.organizations}
-            icon={DASH_STAT_ICONS.handshake}
-            iconColor={DASH_CHART_COLORS.teal}
-          />
-          <StatCard
-            label="Biens (total)"
-            value={formatCount(stats.totalProperties)}
-            href={ROUTES.admin.moderation}
-            icon={DASH_STAT_ICONS.chart}
-            iconColor={DASH_CHART_COLORS.slate}
-          />
-          <StatCard
-            label="Comptes suspendus"
-            value={formatCount(stats.suspendedUsers)}
-            href={ROUTES.admin.users}
-            icon={DASH_STAT_ICONS.userBlock}
-            iconColor={DASH_CHART_COLORS.rose}
-          />
-          <StatCard
-            label="Échéances en attente"
-            value={formatCount(stats.pendingRentSchedules)}
-            icon={DASH_STAT_ICONS.clock}
-            iconColor={DASH_CHART_COLORS.violet}
-          />
-          <StatCard
-            label="Visites en attente"
-            value={formatCount(stats.pendingVisits)}
-            icon={DASH_STAT_ICONS.calendar}
-            iconColor={DASH_CHART_COLORS.blue}
-          />
-        </div>
-      </div>
+      <DashboardHero
+        pending={pending}
+        actions={[
+          {
+            label: 'Modérer les biens',
+            href: ROUTES.admin.moderation,
+            icon: 'solar:shield-check-linear',
+          },
+          {
+            label: 'Dossiers d’ouverture',
+            href: ROUTES.admin.onboarding,
+            icon: 'solar:folder-open-linear',
+          },
+          {
+            label: 'Utilisateurs',
+            href: ROUTES.admin.users,
+            icon: 'solar:users-group-rounded-linear',
+          },
+        ]}
+      />
 
-      <div className="space-y-3 hidden">
-        <h2 className="text-sm font-semibold text-muted">À traiter</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            label="Dossiers d’ouverture"
-            value={formatCount(stats.pendingOrgRequests)}
-            href={ROUTES.admin.onboarding}
-            icon={DASH_STAT_ICONS.bag}
-            iconColor={DASH_CHART_COLORS.amber}
-          />
-          <StatCard
-            label="Signalements ouverts"
-            value={formatCount(stats.openReports)}
-            href={ROUTES.admin.reports}
-            icon={DASH_STAT_ICONS.flag}
-            iconColor={DASH_CHART_COLORS.rose}
-          />
-          <StatCard
-            label="Échéances en retard"
-            value={formatCount(stats.overdueSchedules)}
-            icon={DASH_STAT_ICONS.bills}
-            iconColor={DASH_CHART_COLORS.amber}
-          />
-          <StatCard
-            label="KYC en attente"
-            value={formatCount(stats.pendingKyc)}
-            href={ROUTES.admin.users}
-            icon={DASH_STAT_ICONS.userId}
-            iconColor={DASH_CHART_COLORS.violet}
-          />
-          <StatCard
-            label="Paiements à valider"
-            value={formatCount(stats.pendingPaymentValidations)}
-            icon={DASH_STAT_ICONS.wallet}
-            iconColor={DASH_CHART_COLORS.teal}
-          />
-          <StatCard
-            label="Litiges ouverts"
-            value={formatCount(stats.openDisputes)}
-            icon={DASH_STAT_ICONS.danger}
-            iconColor={DASH_CHART_COLORS.rose}
-          />
-          <StatCard
-            label="Reversements échoués"
-            value={formatCount(stats.failedPayouts)}
-            icon={DASH_STAT_ICONS.card}
-            iconColor={DASH_CHART_COLORS.amber}
-          />
-        </div>
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          label="Utilisateurs"
+          value={formatCount(stats.totalUsers)}
+          href={ROUTES.admin.users}
+          icon={DASH_STAT_ICONS.users}
+          iconColor={DASH_CHART_COLORS.amber}
+          hint={`Comptes suspendus : ${formatCount(stats.suspendedUsers)}`}
+        />
+        <StatCard
+          label="Biens actifs"
+          value={formatCount(stats.activeProperties)}
+          href={ROUTES.admin.moderation}
+          icon={DASH_STAT_ICONS.buildings}
+          iconColor={DASH_CHART_COLORS.green}
+          hint={`sur ${formatCount(stats.totalProperties)} au total`}
+        />
+        <StatCard
+          label="Baux actifs"
+          value={formatCount(stats.activeLeases)}
+          icon={DASH_STAT_ICONS.document}
+          iconColor={DASH_CHART_COLORS.blue}
+          hint={`Échéances en retard : ${formatCount(stats.overdueSchedules)}`}
+        />
+        <StatCard
+          label="Organisations"
+          value={formatCount(stats.totalOrganizations)}
+          href={ROUTES.admin.organizations}
+          icon={DASH_STAT_ICONS.handshake}
+          iconColor={DASH_CHART_COLORS.teal}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
@@ -201,13 +187,18 @@ export function AdminDashboard({
           />
         </div>
         <div className="xl:col-span-4">
+          <TaskList tasks={tasks} />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <div className="xl:col-span-4">
           <PropertyModeChart
             data={modeSeries}
             emptyMessage="Aucun bien à analyser"
           />
         </div>
-      </div>
-
+        <div className="min-w-0 xl:col-span-8">
       <ListDataTable
         title="Signalements ouverts"
         subtitle="À traiter en priorité"
@@ -248,6 +239,8 @@ export function AdminDashboard({
         }
         onRowClick={(row) => router.push(ROUTES.admin.report(row.id))}
       />
+        </div>
+      </div>
 
       <ListDataTable
         title="Nouveaux comptes"

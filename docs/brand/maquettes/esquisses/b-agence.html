@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier, espace agence</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#f3f4f5}
+a{color:#3f454d;text-decoration:none}a:hover{color:#15181c}
+.loyers{border-collapse:separate;border-spacing:0;overflow:clip}
+.loyers tbody tr:last-child td,.loyers tbody tr:last-child th{border-bottom:0}
+</style>
+
+<script src="../maquette.js"></script>
+</head>
+<body>
+<div id="ecran"></div>
+<script type="text/html" id="modele">
+<div style="min-height: 820px; display: flex; flex-wrap: wrap; background: #f3f4f5; color: #15181c; font-family: 'Geist', system-ui, sans-serif; font-size: 14px">
+<nav aria-label="Navigation principale" style="flex: 1 1 208px; max-width: 100%; box-sizing: border-box; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px">
+<div style="padding: 6px 10px 18px; font-size: 15px; font-weight: 700; letter-spacing: -0.3px">Paradis Immo</div>
+<a href="#" style="display: flex; justify-content: space-between; padding: 9px 10px; border-radius: 7px; background: #ffffff; color: #15181c; font-weight: 600; box-shadow: 0 0 0 1px #e2e4e7"><span>À traiter</span><span>5</span></a>
+<a href="#" style="display: flex; justify-content: space-between; padding: 9px 10px"><span>Messages</span><span>2</span></a>
+<a href="#" style="padding: 9px 10px">Agenda</a>
+<div style="padding: 18px 10px 6px; font-size: 12px; color: #626973">Patrimoine</div>
+<a href="#" style="display: flex; justify-content: space-between; padding: 9px 10px"><span>Biens</span><span style="color: #626973">6</span></a>
+<a href="#" style="display: flex; justify-content: space-between; padding: 9px 10px"><span>Baux</span><span style="color: #626973">2</span></a>
+<a href="#" style="padding: 9px 10px">Locataires</a>
+<a href="#" style="padding: 9px 10px">Mandats</a>
+<div style="padding: 18px 10px 6px; font-size: 12px; color: #626973">Argent</div>
+<a href="#" style="padding: 9px 10px">Paiements</a>
+<a href="#" style="padding: 9px 10px">Impayés</a>
+<a href="#" style="padding: 9px 10px">Relevés</a>
+</nav>
+<main style="flex: 999 1 760px; min-width: 0; box-sizing: border-box; padding: 12px 12px 12px 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch">
+<section style="flex: 1 1 340px; min-width: 0; background: #ffffff; border-radius: 10px; box-shadow: 0 0 0 1px #e2e4e7">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #e8eaec"><h1 style="margin: 0; font-size: 16px; font-weight: 600">À traiter</h1><button type="button" style="height: 32px; padding: 0 12px; border: 1px solid #d5d8dc; border-radius: 7px; background: #ffffff; font: inherit; font-weight: 500">Trier</button></div>
+<div style="display: flex; gap: 12px; padding: 14px 16px; background: #eef6f2; border-bottom: 1px solid #e8eaec"><span style="flex-shrink: 0; width: 8px; height: 8px; margin-top: 6px; border-radius: 4px; background: #c4321c"></span><div style="flex-grow: 1"><div style="display: flex; justify-content: space-between; gap: 8px"><strong style="font-weight: 600">Loyer en retard</strong><span style="color: #a82915; font-weight: 600">26 jours</span></div><div style="margin-top: 4px; color: #4d545d">Appartement Centre-ville</div><div style="margin-top: 2px; color: #4d545d">105 000 FCFA, Locataire QA</div></div></div>
+<div style="display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #e8eaec"><span style="flex-shrink: 0; width: 8px; height: 8px; margin-top: 6px; border-radius: 4px; background: #d98200"></span><div style="flex-grow: 1"><div style="display: flex; justify-content: space-between; gap: 8px"><strong style="font-weight: 600">Fuite sous l’évier</strong><span style="color: #4d545d">Haute</span></div><div style="margin-top: 4px; color: #4d545d">Appartement Centre-ville</div><div style="margin-top: 2px; color: #4d545d">Pris en charge par Agent Test</div></div></div>
+<div style="display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #e8eaec"><span style="flex-shrink: 0; width: 8px; height: 8px; margin-top: 6px; border-radius: 4px; background: #d98200"></span><div style="flex-grow: 1"><div style="display: flex; justify-content: space-between; gap: 8px"><strong style="font-weight: 600">Visite à confirmer</strong><span style="color: #4d545d">1 janv.</span></div><div style="margin-top: 4px; color: #4d545d">Villa Whispering Pines, 16:00</div></div></div>
+<div style="display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #e8eaec"><span style="flex-shrink: 0; width: 8px; height: 8px; margin-top: 6px; border-radius: 4px; background: #d98200"></span><div style="flex-grow: 1"><div style="display: flex; justify-content: space-between; gap: 8px"><strong style="font-weight: 600">Visite à confirmer</strong><span style="color: #4d545d">2 janv.</span></div><div style="margin-top: 4px; color: #4d545d">Duplex Mpaka, 16:00</div></div></div>
+<div style="display: flex; gap: 12px; padding: 14px 16px"><span style="flex-shrink: 0; width: 8px; height: 8px; margin-top: 6px; border-radius: 4px; background: #2f6fd0"></span><div style="flex-grow: 1"><div style="display: flex; justify-content: space-between; gap: 8px"><strong style="font-weight: 600">Nouvelle candidature</strong><span style="color: #4d545d">Aujourd’hui</span></div><div style="margin-top: 4px; color: #4d545d">Studio Lumumba, 2 occupants</div></div></div>
+</section>
+<section style="flex: 999 1 560px; min-width: 0; background: #ffffff; border-radius: 10px; box-shadow: 0 0 0 1px #e2e4e7">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #e8eaec"><div style="color: #4d545d">Impayés / Appartement Centre-ville</div><div style="display: flex; gap: 8px"><button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #d5d8dc; border-radius: 7px; background: #ffffff; font: inherit; font-weight: 500">Appeler</button><button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #d5d8dc; border-radius: 7px; background: #ffffff; font: inherit; font-weight: 500">Enregistrer un paiement</button><button type="button" style="height: 36px; padding: 0 14px; border: 0; border-radius: 7px; background: #0b6b4b; color: #ffffff; font: inherit; font-weight: 600">Relancer</button></div></div>
+<div style="padding: 24px 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center"><img src="../photos/house6.jpg" alt="Maison blanche avec véranda" style="width: 116px; height: 84px; object-fit: cover; border-radius: 8px"><div style="flex: 1 1 260px"><h2 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.7px">105 000 FCFA en retard de 26 jours</h2><div style="margin-top: 6px; color: #4d545d">Locataire QA, +242 06 000 00 00. Bail du 1 mars 2026 au 1 mars 2028.</div></div></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; margin-top: 24px; background: #e2e4e7; border: 1px solid #e2e4e7; border-radius: 8px; overflow: hidden">
+<div style="background: #ffffff; padding: 14px 16px"><div style="color: #4d545d">Loyer mensuel</div><div style="margin-top: 5px; font-size: 18px; font-weight: 600">105 000</div></div>
+<div style="background: #ffffff; padding: 14px 16px"><div style="color: #4d545d">Déjà réglé</div><div style="margin-top: 5px; font-size: 18px; font-weight: 600">945 000</div></div>
+<div style="background: #ffffff; padding: 14px 16px"><div style="color: #4d545d">Payé à l’heure</div><div style="margin-top: 5px; font-size: 18px; font-weight: 600">9 sur 10</div></div>
+<div style="background: #ffffff; padding: 14px 16px"><div style="color: #4d545d">Prochaine échéance</div><div style="margin-top: 5px; font-size: 18px; font-weight: 600">5 janv.</div></div>
+</div>
+<h3 style="margin: 28px 0 10px; font-size: 15px; font-weight: 600">Échéancier</h3>
+<div style="overflow-x: auto">
+<table class="loyers" style="width: 100%; border: 1px solid #e2e4e7; border-radius: 8px">
+<thead><tr><th scope="col" style="width: 28%; padding: 10px 14px; text-align: left; font-weight: 500; color: #4d545d; background: #f8f9fa; border-bottom: 1px solid #e2e4e7">Échéance</th><th scope="col" style="width: 24%; padding: 10px 14px; text-align: right; font-weight: 500; color: #4d545d; background: #f8f9fa; border-bottom: 1px solid #e2e4e7">Montant</th><th scope="col" style="width: 26%; padding: 10px 14px; text-align: left; font-weight: 500; color: #4d545d; background: #f8f9fa; border-bottom: 1px solid #e2e4e7">Moyen</th><th scope="col" style="width: 22%; padding: 10px 14px; text-align: left; font-weight: 500; color: #4d545d; background: #f8f9fa; border-bottom: 1px solid #e2e4e7">État</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="padding: 11px 14px; text-align: left; font-weight: 500; border-bottom: 1px solid #eceef0">5 janvier 2027</th><td style="padding: 11px 14px; text-align: right; border-bottom: 1px solid #eceef0">105 000</td><td style="padding: 11px 14px; border-bottom: 1px solid #eceef0">À venir</td><td style="padding: 11px 14px; color: #4d545d; border-bottom: 1px solid #eceef0">À payer</td></tr>
+<tr><th scope="row" style="padding: 11px 14px; text-align: left; font-weight: 500; border-bottom: 1px solid #eceef0">5 décembre 2026</th><td style="padding: 11px 14px; text-align: right; border-bottom: 1px solid #eceef0">105 000</td><td style="padding: 11px 14px; border-bottom: 1px solid #eceef0">Non reçu</td><td style="padding: 11px 14px; color: #a82915; font-weight: 600; border-bottom: 1px solid #eceef0">En retard</td></tr>
+<tr><th scope="row" style="padding: 11px 14px; text-align: left; font-weight: 500; border-bottom: 1px solid #eceef0">5 novembre 2026</th><td style="padding: 11px 14px; text-align: right; border-bottom: 1px solid #eceef0">105 000</td><td style="padding: 11px 14px; border-bottom: 1px solid #eceef0">MTN MoMo</td><td style="padding: 11px 14px; color: #0b6b4b; font-weight: 600; border-bottom: 1px solid #eceef0">Payé</td></tr>
+<tr><th scope="row" style="padding: 11px 14px; text-align: left; font-weight: 500; border-bottom: 1px solid #eceef0">5 octobre 2026</th><td style="padding: 11px 14px; text-align: right; border-bottom: 1px solid #eceef0">105 000</td><td style="padding: 11px 14px; border-bottom: 1px solid #eceef0">MTN MoMo</td><td style="padding: 11px 14px; color: #0b6b4b; font-weight: 600; border-bottom: 1px solid #eceef0">Payé</td></tr>
+<tr><th scope="row" style="padding: 11px 14px; text-align: left; font-weight: 500; border-bottom: 1px solid #eceef0">5 septembre 2026</th><td style="padding: 11px 14px; text-align: right; border-bottom: 1px solid #eceef0">105 000</td><td style="padding: 11px 14px; border-bottom: 1px solid #eceef0">Espèces</td><td style="padding: 11px 14px; color: #0b6b4b; font-weight: 600; border-bottom: 1px solid #eceef0">Payé</td></tr>
+</tbody>
+</table>
+</div>
+<h3 style="margin: 28px 0 10px; font-size: 15px; font-weight: 600">Relance prête à partir</h3>
+<div style="padding: 14px 16px; border: 1px solid #e2e4e7; border-radius: 8px; line-height: 1.55; color: #33383f">Bonjour, votre loyer de décembre (105 000 FCFA) n’est pas encore réglé. Pouvez-vous nous dire quand vous pourrez le payer ?</div>
+</div>
+</section>
+</main>
+</div>
+</script>
+<script>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+demarrer(Component);
+</script>
+</body>
+</html>

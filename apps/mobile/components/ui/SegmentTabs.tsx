@@ -1,5 +1,7 @@
 import { colors, radii } from '@/constants/theme';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { useRef } from 'react';
+import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
 export type SegmentTab = {
   key: string;
@@ -10,22 +12,38 @@ export function SegmentTabs({
   tabs,
   value,
   onChange,
+  inset = 0,
 }: {
   tabs: SegmentTab[];
   value: string;
   onChange: (key: string) => void;
+  /** Marge latérale à l'intérieur du défilement, pour un bord à bord. */
+  inset?: number;
 }): React.JSX.Element {
+  const scroll = useRef<ScrollView>(null);
+
   return (
     <ScrollView
+      ref={scroll}
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.row}
+      contentContainerStyle={[styles.row, { paddingHorizontal: inset }]}
     >
       {tabs.map((tab) => {
         const active = tab.key === value;
         return (
           <Pressable
             key={tab.key}
+            onLayout={
+              // L'onglet ouvert au départ peut être hors de l'écran.
+              active
+                ? (event) =>
+                    scroll.current?.scrollTo({
+                      x: Math.max(0, event.nativeEvent.layout.x - 60),
+                      animated: false,
+                    })
+                : undefined
+            }
             style={[styles.chip, active && styles.chipActive]}
             onPress={() => onChange(tab.key)}
             accessibilityRole="button"
@@ -60,15 +78,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   chipActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    backgroundColor: colors.selected,
+    borderColor: colors.selected,
   },
   text: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '500',
     color: colors.ink,
   },
   textActive: {
-    color: colors.onPrimary,
+    color: colors.onSelected,
   },
 });

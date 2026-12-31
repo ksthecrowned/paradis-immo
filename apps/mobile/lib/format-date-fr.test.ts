@@ -39,7 +39,7 @@ describe('formatRelativeDue', () => {
 describe('formatDueLabel', () => {
   test('combines absolute and relative', () => {
     expect(formatDueLabel('2026-07-16', noon('2026-07-10'))).toBe(
-      '16 juillet 2026 · dans 6 jours',
+      '16 juillet 2026, dans 6 jours',
     );
   });
 });

@@ -194,7 +194,7 @@ function DialogForm({
             className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
               request.variant === 'danger'
                 ? 'bg-danger text-white hover:bg-danger/90'
-                : 'bg-accent text-on-accent hover:bg-accent/90'
+                : 'bg-action text-on-action hover:bg-action-hover'
             }`}
           >
             {request.confirmLabel ?? (isAlert ? 'Fermer' : 'Confirmer')}

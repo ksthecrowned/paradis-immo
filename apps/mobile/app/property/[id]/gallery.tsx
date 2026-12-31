@@ -5,13 +5,13 @@ import { getPropertyGallery } from '@/lib/property-gallery';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Text } from '@/components/ui/Text';
 import {
   Dimensions,
   FlatList,
   Image,
   Pressable,
   StyleSheet,
-  Text,
   View,
   type ImageSourcePropType,
   type NativeScrollEvent,

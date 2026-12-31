@@ -1,3 +1,4 @@
+import { Text } from '@/components/ui/Text';
 import { CircleIconButton } from '@/components/ui/CircleIconButton';
 import { colors, radii, spacing } from '@/constants/theme';
 import { getPropertyGallery } from '@/lib/property-gallery';
@@ -12,7 +13,6 @@ import {
   Image,
   Pressable,
   StyleSheet,
-  Text,
   View,
   type ImageSourcePropType,
   type NativeScrollEvent,
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     color: colors.onMedia,
   },
   hotspot: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
   },

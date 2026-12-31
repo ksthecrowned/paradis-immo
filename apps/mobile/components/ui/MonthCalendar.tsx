@@ -9,7 +9,8 @@ import {
 } from '@/lib/calendar';
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 type Props = {
   /** Controlled visible month (YYYY-MM-DD of any day in month). */
@@ -114,6 +115,7 @@ export function MonthCalendar({
               <View
                 style={[
                   styles.dayInner,
+                  marked && !disabled && styles.dayInnerOpen,
                   isSelected && styles.dayInnerSelected,
                   disabled && styles.dayInnerDisabled,
                 ]}
@@ -128,8 +130,7 @@ export function MonthCalendar({
                 >
                   {Number(day.slice(8))}
                 </Text>
-                {marked && !isSelected ? <View style={styles.dot} /> : null}
-              </View>
+                              </View>
             </Pressable>
           );
         })}
@@ -143,8 +144,9 @@ const CELL_PCT = '14.2857%';
 const styles = StyleSheet.create({
   wrap: {
     gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radii.lg,
+    paddingHorizontal: 10,
+    paddingVertical: 14,
+    borderRadius: radii.xl,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
@@ -174,8 +176,8 @@ const styles = StyleSheet.create({
   weekday: {
     width: CELL_PCT,
     textAlign: 'center',
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '400',
     color: colors.muted,
     paddingVertical: 4,
   },
@@ -201,21 +203,24 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: radii.full,
   },
   dayInner: {
-    width: 36,
-    height: 36,
+    width: 40,
+    height: 40,
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  dayInnerOpen: {
+    backgroundColor: colors.primaryMuted,
   },
   dayInnerSelected: {
     backgroundColor: colors.primary,
   },
   dayInnerDisabled: {
-    opacity: 0.35,
+    opacity: 0.6,
   },
   dayText: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '600',
     color: colors.ink,
   },
   dayTextSelected: {
@@ -226,13 +231,5 @@ const styles = StyleSheet.create({
   },
   dayTextInRange: {
     color: colors.primaryInk,
-  },
-  dot: {
-    position: 'absolute',
-    bottom: 4,
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.primary,
   },
 });

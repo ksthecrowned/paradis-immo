@@ -10,7 +10,8 @@ export type UserPreferences = {
 };
 
 export const DEFAULT_PREFS: UserPreferences = {
-  theme: 'system',
+  /** La charte mobile est pensée sombre ; le clair reste au choix. */
+  theme: 'dark',
   pushEnabled: true,
 };
 

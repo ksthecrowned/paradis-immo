@@ -258,8 +258,7 @@ export function rentScheduleStatusTone(
 ): 'success' | 'warning' | 'danger' | 'neutral' {
   if (status === 'PAID') return 'success';
   if (status === 'OVERDUE') return 'danger';
-  if (status === 'PENDING' || status === 'PARTIAL') return 'warning';
-  if (status === 'CANCELLED') return 'neutral';
+  if (status === 'PARTIAL') return 'warning';
   return 'neutral';
 }
 

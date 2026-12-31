@@ -124,6 +124,8 @@ export interface PublicMaintenanceTicket {
 
 export interface PublicMaintenanceTicketDetail extends PublicMaintenanceTicket {
   property: { title: string };
+  reporterName: string | null;
+  assigneeName: string | null;
   history: Array<{
     from: MaintenanceStatus;
     to: MaintenanceStatus;
@@ -536,6 +538,8 @@ export class MaintenanceService {
       where: { id: ticketId },
       include: {
         property: { select: { title: true } },
+        reporter: { select: { name: true } },
+        assignee: { select: { name: true } },
         history: {
           orderBy: { createdAt: 'asc' },
           select: { from: true, to: true, createdAt: true },
@@ -557,6 +561,8 @@ export class MaintenanceService {
     return {
       ...this.toPublic(ticket),
       property: { title: ticket.property.title },
+      reporterName: ticket.reporter.name,
+      assigneeName: ticket.assignee?.name ?? null,
       history: ticket.history.map((item) => ({
         from: item.from,
         to: item.to,

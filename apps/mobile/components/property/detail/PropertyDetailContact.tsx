@@ -5,7 +5,8 @@ import { formatDate } from '@/lib/format';
 import type { Property } from '@/types/property';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 type Props = {
   property: Property;
@@ -171,7 +172,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '600',
     color: colors.ink,
     letterSpacing: -0.2,
   },

@@ -5,7 +5,8 @@ import type {
   ProspectSection,
 } from '@/lib/activity-build';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 type Props = {
   sections: ProspectSection[];
@@ -64,8 +65,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   sectionTitle: {
-    fontSize: 17,
-    fontWeight: '800',
+    fontSize: 18,
+    fontWeight: '600',
     color: colors.ink,
   },
   empty: {

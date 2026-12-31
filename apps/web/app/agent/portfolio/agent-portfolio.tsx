@@ -1,13 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import {
-  DashboardPageHeader,
-  ListDataTable,
-  StatusBadge,
-  type ListColumn,
-} from '@/components/dashboard';
+import { DashboardPageHeader, StatusBadge } from '@/components/dashboard';
+import { PropertyBrowser } from '@/components/properties/property-browser';
 import { Button } from '@/components/primitives';
 import { useRequireSession } from '@/hooks/use-require-session';
 import {
@@ -24,18 +19,11 @@ import {
   isAgencyGerant,
   listMyOrganizations,
 } from '@/lib/me';
-import {
-  formatPropertyPrice,
-  propertyModeLabel,
-  propertyStatusLabel,
-  propertyStatusTone,
-  type PublicProperty,
-} from '@/lib/owner/properties';
+import type { PublicProperty } from '@/lib/owner/properties';
 import { ROUTES } from '@/lib/routes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export function AgentPortfolioPage(): React.JSX.Element {
-  const router = useRouter();
   const { ready } = useRequireSession();
   const [rows, setRows] = useState<PublicProperty[]>([]);
   const [mandates, setMandates] = useState<PublicMandate[]>([]);
@@ -111,74 +99,10 @@ export function AgentPortfolioPage(): React.JSX.Element {
     [],
   );
 
-  const columns = useMemo<ListColumn<PublicProperty>[]>(
-    () => [
-      {
-        key: 'title',
-        label: 'Titre',
-        sortable: true,
-        render: (_value, row) => (
-          <Link
-            href={ROUTES.agent.property(row.id)}
-            className="font-medium text-heading hover:text-accent-ink hover:underline"
-          >
-            {row.title}
-          </Link>
-        ),
-      },
-      {
-        key: 'mode',
-        label: 'Mode',
-        sortable: true,
-        filterable: true,
-        filterType: 'select',
-        filterOptions: [
-          { value: 'RENT_LONG', label: 'Location longue' },
-          { value: 'RENT_SHORT', label: 'Location courte' },
-          { value: 'SALE', label: 'Vente' },
-        ],
-        render: (value) => propertyModeLabel(String(value)),
-      },
-      {
-        key: 'price',
-        label: 'Prix',
-        sortable: true,
-        render: (value, row) =>
-          formatPropertyPrice(Number(value), row.currency, row.priceUnit),
-      },
-      {
-        key: 'status',
-        label: 'Statut',
-        sortable: true,
-        filterable: true,
-        filterType: 'select',
-        filterOptions: [
-          { value: 'ACTIVE', label: 'Actif' },
-          { value: 'DRAFT', label: 'Brouillon' },
-          { value: 'PAUSED', label: 'En pause' },
-          { value: 'ARCHIVED', label: 'Archivé' },
-        ],
-        render: (value) => (
-          <StatusBadge
-            label={propertyStatusLabel(String(value))}
-            tone={propertyStatusTone(String(value))}
-          />
-        ),
-      },
-      {
-        key: 'quartier',
-        label: 'Quartier',
-        className: 'hidden md:table-cell',
-        render: (_value, row) => row.quartier.name,
-      },
-    ],
-    [],
-  );
-
   return (
     <section className="space-y-6">
       <DashboardPageHeader
-        title="Portefeuille"
+        title="Biens"
         actions={
           <Link href={ROUTES.agent.portfolioAdd}>
             <Button type="button">Ajouter un bien</Button>
@@ -192,41 +116,17 @@ export function AgentPortfolioPage(): React.JSX.Element {
         </div>
       ) : null}
 
-      <ListDataTable
-        data={rows}
-        columns={columns}
+      <PropertyBrowser
+        role="agent"
+        rows={rows}
         loading={loading}
-        onRefresh={load}
-        entityLabel="biens"
-        searchPlaceholder="Rechercher un bien…"
+        onRefresh={() => void load()}
         emptyMessage="Aucun bien dans votre portefeuille."
-        tableId="agent-portfolio-table"
-        onRowClick={(row) => {
-          router.push(ROUTES.agent.property(row.id));
-        }}
-        actions={(row) => (
-          <div className="flex items-center gap-2">
-            <Link
-              href={ROUTES.agent.property(row.id)}
-              className="text-xs font-medium text-accent-ink hover:underline"
-              onClick={(e) => e.stopPropagation()}
-            >
-              Voir
-            </Link>
-            <Link
-              href={ROUTES.agent.propertyEdit(row.id)}
-              className="text-xs font-medium text-muted hover:text-accent-ink hover:underline"
-              onClick={(e) => e.stopPropagation()}
-            >
-              Modifier
-            </Link>
-          </div>
-        )}
       />
 
-      <div className="space-y-3 rounded-lg border border-border bg-card p-5">
+      <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
         <div>
-          <h2 className="text-base font-semibold text-heading">
+          <h2 className="text-[17px] font-bold text-active">
             Mandats à affecter
           </h2>
           <p className="mt-1 text-sm text-muted">

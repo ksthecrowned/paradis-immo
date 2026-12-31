@@ -1,8 +1,8 @@
 import { colors } from '@/constants/theme';
+import { Text } from '@/components/ui/Text';
 import {
   Image,
   StyleSheet,
-  Text,
   View,
   type ImageStyle,
   type StyleProp,

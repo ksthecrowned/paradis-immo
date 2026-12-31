@@ -5,7 +5,8 @@ import {
 } from '@/lib/listing-status';
 import { propertyStatusLabel, type Property } from '@/types/property';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { StyleSheet, View } from 'react-native';
 
 type OverlayProps = {
   property: Property;
@@ -44,33 +45,17 @@ function FeaturedRibbon({
   horizontalSpacing,
 }: FeaturedProps): React.JSX.Element | null {
   if (!property.isFeatured) return null;
-  const grayscale = isGrayscaleCard(property);
 
   return (
-    <View style={[styles.featuredWrap, { left: horizontalSpacing ? 7 : 0 }]}>
-      <View
-        style={[
-          styles.featuredBadge,
-          grayscale && { backgroundColor: '#6B7280' },
-        ]}
-      >
-        <Ionicons
-          name="sparkles-outline"
-          size={14}
-          color={grayscale ? '#FEFEFE' : colors.onPrimary}
-        />
-        <Text
-          style={[styles.featuredText, grayscale && { color: '#FEFEFE' }]}
-        >
-          Coup de cœur
-        </Text>
-      </View>
-      <View
-        style={[
-          styles.featuredTriangle,
-          grayscale && { borderTopColor: '#4B5563' },
-        ]}
-      />
+    <View
+      style={[
+        styles.featured,
+        { left: (horizontalSpacing ? spacing.md : 0) + 20 },
+      ]}
+      pointerEvents="none"
+    >
+      <Ionicons name="sparkles" size={13} color={colors.primaryInk} />
+      <Text style={styles.featuredText}>Coup de cœur</Text>
     </View>
   );
 }
@@ -156,46 +141,33 @@ export const PropertyCardBadges = {
 const styles = StyleSheet.create({
   badge: {
     position: 'absolute',
-    top: spacing.md,
-    left: spacing.md,
+    top: 12,
+    left: 12,
     backgroundColor: colors.primary,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: radii.full,
   },
   badgeText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     color: colors.onPrimary,
   },
-  featuredWrap: {
+  featured: {
     position: 'absolute',
-    top: 185,
-    left: -10,
-  },
-  featuredBadge: {
+    top: 180,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 16,
-    paddingVertical: 7,
-    borderRadius: radii.sm,
-    borderBottomLeftRadius: 0,
-    backgroundColor: colors.primary,
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radii.full,
+    backgroundColor: colors.floating,
   },
   featuredText: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '700',
-    color: colors.onPrimary,
-  },
-  featuredTriangle: {
-    width: 0,
-    height: 0,
-    borderStyle: 'solid',
-    borderTopWidth: 10,
-    borderLeftWidth: 10,
-    borderTopColor: '#C98A0B',
-    borderLeftColor: 'transparent',
+    color: colors.primaryInk,
   },
   compactMeta: {
     flexDirection: 'row',

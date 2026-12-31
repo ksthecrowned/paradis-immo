@@ -1,6 +1,6 @@
 # Charte graphique « Claustra »
 
-Identité de Paradis Immo adoptée le 30 décembre 2026. Elle remplace la palette charbon / champagne / ivoire. Aperçu : ouvrir [planches/claustra.html](planches/claustra.html) dans un navigateur. Avancement : [reprise.md](reprise.md).
+Identité de Paradis Immo adoptée le 30 décembre 2026. Elle remplace la palette charbon / champagne / ivoire. Aperçu : ouvrir [planches/claustra.html](planches/claustra.html) dans un navigateur. Avancement : [reprise.md](reprise.md). Écrans de référence, cliquables : [maquettes/](maquettes/README.md).
 
 ## L'idée
 
@@ -28,9 +28,14 @@ Le nom s'écrit **Paradis Immo** partout, jamais « Paradis Immobilier ».
 | Nom | Valeur | Rôle |
 |---|---|---|
 | Palmeraie | `#0C4A3A` | Couleur dominante : grands fonds, titres, liens en thème clair |
-| Mangue | `#FFB627` | Boutons, badges, sélection |
+| Mangue | `#FFB627` | Boutons en thème sombre, repères, badges |
 | Feuille | `#1F7A55` | Motif, succès, avatars |
 | Embrun | `#EDF5EF` | Fonds doux, champs |
+| Nuit | `#0A120F`, cartes `#151F1B` | Fond de l'application mobile, sombre par défaut |
+
+**Bouton principal.** Sur l'espace de gestion, il est palmeraie en clair et mangue en sombre : utiliser `bg-action` avec `text-on-action`, jamais `bg-accent`. Dans l'application mobile, il est mangue sur la nuit et palmeraie en clair. L'élément choisi (onglet, date, filtre) y est blanc sur la nuit : `colors.selected` et `colors.onSelected`.
+
+**Rouge et orange.** Le rouge signale un retard ou un échec, l'orange une action attendue. Un loyer à venir reste gris.
 
 **La mangue est une couleur de fond.** Sur blanc, un texte mangue est illisible. Pour un texte, une icône ou un contour d'accent, utiliser la variante « ink », qui vaut palmeraie en clair et mangue en sombre :
 
@@ -44,7 +49,12 @@ Sur le site public, poser la classe `lp-dark` sur toute section à fond palmerai
 
 ## Typographie
 
-Bricolage Grotesque, chargée dans `apps/web/app/layout.tsx`. Titres en 800, interlettrage serré (-0,04 em) ; textes en 400 à 600. L'application mobile utilise encore la police du système.
+| Police | Usage |
+|---|---|
+| Bricolage Grotesque | Logo, titres et montants du web (`font-display`), site public. Titres en 800, interlettrage serré |
+| Instrument Sans | Tout le reste du web et toute l'application mobile, de 400 à 700 |
+
+Le web charge les deux dans `apps/web/app/layout.tsx`. Le mobile embarque Instrument Sans dans `apps/mobile/assets/fonts` : toujours passer par `Text` et `TextInput` de `components/ui/Text.tsx`, qui choisissent le bon fichier selon la graisse.
 
 ## Motif
 

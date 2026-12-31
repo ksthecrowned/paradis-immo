@@ -2,7 +2,8 @@ import { colors, radii } from '@/constants/theme';
 import { formatDateFr } from '@/lib/format-date-fr';
 import type { TimelineEvent } from '@/lib/portfolio';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 const KIND_ICON: Record<
   TimelineEvent['kind'],

@@ -49,7 +49,8 @@ export interface DashboardShellProps {
   children: React.ReactNode;
 }
 
-const SIDEBAR_FULL = 250;
+const SIDEBAR_FULL = 256;
+const SIDEBAR_COLLAPSED = 76;
 
 export function DashboardShell({
   role,
@@ -67,7 +68,7 @@ export function DashboardShell({
     return <div className="min-h-screen bg-background" aria-hidden />;
   }
 
-  const sidebarWidth = collapsed ? 'auto' : SIDEBAR_FULL;
+  const sidebarWidth = collapsed ? SIDEBAR_COLLAPSED : SIDEBAR_FULL;
   const mainOffset = isLg ? sidebarWidth : 0;
 
   function toggleSidebar(): void {
@@ -81,13 +82,10 @@ export function DashboardShell({
   return (
     <div className="min-h-screen bg-background text-foreground">
       <WebPushBootstrap />
-      <header className="sticky top-0 z-40 flex h-17.5 bg-topbar">
-        <div
-          className="hidden shrink-0 items-center border-e border-border px-5 transition-[width] duration-200 lg:flex"
-          style={{ width: isLg ? sidebarWidth : SIDEBAR_FULL }}
-        >
-          <BrandMark compact={collapsed} />
-        </div>
+      <header
+        className="sticky top-0 z-40 flex h-17.5 bg-topbar/90 backdrop-blur-md transition-[margin] duration-200"
+        style={{ marginInlineStart: mainOffset }}
+      >
         <Topbar role={role} onMenuClick={toggleSidebar} />
       </header>
 
@@ -102,34 +100,43 @@ export function DashboardShell({
 
       <aside
         className={
-          'fixed bottom-0 inset-s-0 top-17.5 z-50 border-e border-border bg-sidebar transition-[width,transform] duration-200 lg:translate-x-0 ' +
+          'brand-sidebar fixed inset-y-0 inset-s-0 z-50 flex flex-col bg-sidebar transition-[width,transform] duration-200 lg:translate-x-0 ' +
           (mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0')
         }
         style={{ width: mobileOpen ? SIDEBAR_FULL : sidebarWidth }}
       >
-        <div className="flex items-center justify-between border-b border-border px-4 py-3 lg:hidden">
-          <BrandMark />
+        <div
+          className={
+            'flex h-17.5 shrink-0 items-center justify-between ' +
+            (collapsed && !mobileOpen ? 'justify-center px-2' : 'px-5')
+          }
+        >
+          <BrandMark compact={collapsed && !mobileOpen} />
           <button
             type="button"
-            className="inline-flex size-8 items-center justify-center rounded-lg text-muted hover:bg-card"
+            className="lg:hidden inline-flex size-8 items-center justify-center rounded-lg text-muted hover:bg-card"
             aria-label="Fermer"
             onClick={() => setMobileOpen(false)}
           >
             <DashIcon icon={DASH_ICONS.close} width={20} height={20} />
           </button>
         </div>
-        <SidebarNav
-          role={role}
-          collapsed={collapsed && !mobileOpen}
-          onNavigate={() => setMobileOpen(false)}
-        />
+        <div className="min-h-0 flex-1">
+          <SidebarNav
+            role={role}
+            collapsed={collapsed && !mobileOpen}
+            onNavigate={() => setMobileOpen(false)}
+          />
+        </div>
       </aside>
 
       <main
         className="min-h-[calc(100vh-70px)] transition-[margin] duration-200"
         style={{ marginInlineStart: mainOffset }}
       >
-        <div className="p-4 sm:p-6 lg:p-8">{children}</div>
+        <div className="mx-auto w-full max-w-[1480px] p-4 sm:p-6 lg:p-8">
+          {children}
+        </div>
       </main>
     </div>
   );

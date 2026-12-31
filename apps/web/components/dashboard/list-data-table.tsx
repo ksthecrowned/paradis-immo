@@ -1,6 +1,7 @@
 'use client';
 
 import { DashIcon } from '@/components/dash-icon';
+import { EmptyState } from './empty-state';
 import {
   Children,
   Fragment,
@@ -359,7 +360,7 @@ const TableCell = memo(function TableCell<T extends object>({
     return (
       <td
         key={`${col.id ?? String(col.key)}-${rowIndex}-${colIndex}`}
-        className={`max-w-65 overflow-hidden p-3 text-sm font-normal text-active [&_a]:no-underline ${col.className ?? ''}`}
+        className={`max-w-65 overflow-hidden px-3 py-3.5 text-sm font-normal text-active [&_a]:no-underline ${col.className ?? ''}`}
       >
         <span
           className="block truncate"
@@ -378,7 +379,7 @@ const TableCell = memo(function TableCell<T extends object>({
   return (
     <td
       key={`${col.id ?? String(col.key)}-${rowIndex}-${colIndex}`}
-      className={`max-w-65 overflow-hidden p-3 text-sm font-normal text-active [&_a]:no-underline ${col.className ?? ''}`}
+      className={`max-w-65 overflow-hidden px-3 py-3.5 text-sm font-normal text-active [&_a]:no-underline ${col.className ?? ''}`}
     >
       <span className="block truncate" title={shouldTruncate ? rawText : undefined}>
         {truncateCellValue(rawValue)}
@@ -414,7 +415,10 @@ const TableRow = memo(function TableRow<T extends object>({
   const rowClasses = [
     'transition-colors',
     clickable ? 'cursor-pointer' : '',
-    isSelected ? 'bg-accent/5' : 'hover:bg-card-hover/40',
+    isSelected ? 'bg-card-hover' : 'hover:bg-card-hover/40',
+    clickable
+      ? 'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-ink'
+      : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -423,6 +427,17 @@ const TableRow = memo(function TableRow<T extends object>({
     <tr
       className={rowClasses}
       onClick={clickable ? () => onRowClick!(row) : undefined}
+      tabIndex={clickable ? 0 : undefined}
+      onKeyDown={
+        clickable
+          ? (event) => {
+              // Entrée sur un lien ou un bouton de la ligne reste à cet élément.
+              if (event.key === 'Enter' && event.target === event.currentTarget) {
+                onRowClick!(row);
+              }
+            }
+          : undefined
+      }
       aria-current={isSelected ? 'true' : undefined}
       data-row-id={String((row as Record<string, unknown>)[String(rowIdKeyProp ?? 'id')] ?? '')}
     >
@@ -622,7 +637,7 @@ export function ListDataTable<T extends object>({
     'inline-flex items-center gap-x-2 rounded-lg border border-border bg-card px-3 py-2.5 text-sm text-muted shadow-sm transition-colors hover:bg-card-hover focus:outline-none';
 
   return (
-    <div className="mx-auto flex w-full flex-col rounded-xl border border-border bg-table shadow-sm">
+    <div className="mx-auto flex w-full flex-col rounded-2xl border border-border bg-table shadow-card">
       {title ? (
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
           <div>
@@ -761,7 +776,7 @@ export function ListDataTable<T extends object>({
           <div className="inline-block min-w-full align-middle">
             <div className="overflow-hidden">
               <table id={tableId} className="min-w-full table-fixed">
-                <thead className="border-b border-border bg-card">
+                <thead className="border-y border-border bg-card-hover/50">
                   <tr>
 
                     {columns.map((col, colIndex) => (
@@ -772,7 +787,7 @@ export function ListDataTable<T extends object>({
                       >
                         {enableClientFilters && col.filterable ? (
                           <div className="flex items-center">
-                            <span className="rounded-md px-2.5 py-1 text-sm text-muted">
+                            <span className="rounded-md px-2.5 py-1.5 text-xs font-medium text-muted">
                               {col.label}
                             </span>
                             <div className="relative ms-2">
@@ -855,7 +870,7 @@ export function ListDataTable<T extends object>({
                           </div>
                         ) : (
                           <div
-                            className={`inline-flex items-center rounded-md border border-transparent px-2.5 py-1 text-muted hover:border-border ${col.sortable ? 'cursor-pointer select-none' : ''}`}
+                            className={`inline-flex items-center rounded-md border border-transparent px-2.5 py-1.5 text-xs font-medium text-muted hover:text-active ${col.sortable ? 'cursor-pointer select-none' : ''}`}
                             onClick={() =>
                               col.sortable && handleSort(String(col.key))
                             }
@@ -874,7 +889,7 @@ export function ListDataTable<T extends object>({
                     {hasActions ? (
                       <th
                         scope="col"
-                        className="px-3 py-2 text-end text-sm font-normal text-muted"
+                        className="px-3 py-2 text-end text-xs font-medium text-muted"
                       >
                         Actions
                       </th>
@@ -895,16 +910,24 @@ export function ListDataTable<T extends object>({
                       <TableSkeletonRows
                         columnCount={columns.length}
                         hasActions={hasActions}
-                        rowCount={pageSize}
+                        rowCount={Math.min(pageSize, compact ? 4 : 8)}
                       />
                     </>
                   ) : paginated.length === 0 ? (
                     <tr>
                       <td
                         colSpan={columns.length + (hasActions ? 1 : 0)}
-                        className="p-8 text-center text-sm text-muted"
+                        className="p-0"
                       >
-                        {emptyMessage}
+                        <EmptyState
+                          compact={compact}
+                          title={searchValue ? 'Aucun résultat' : emptyMessage}
+                          description={
+                            searchValue
+                              ? `Rien ne correspond à « ${searchValue} ». Essayez un autre mot.`
+                              : undefined
+                          }
+                        />
                       </td>
                     </tr>
                   ) : (
@@ -943,9 +966,10 @@ export function ListDataTable<T extends object>({
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="inline-flex min-w-10 items-center justify-center rounded-full p-2.5 text-sm text-active hover:bg-card-hover disabled:pointer-events-none disabled:opacity-50"
+                className="inline-flex size-9 items-center justify-center rounded-lg text-sm text-active hover:bg-card-hover disabled:pointer-events-none disabled:opacity-50"
               >
-                «
+                <DashIcon icon="solar:alt-arrow-left-linear" className="size-4" />
+                <span className="sr-only">Page précédente</span>
               </button>
               {pageItems.map((item, index) =>
                 item === 'ellipsis' ? (
@@ -960,9 +984,9 @@ export function ListDataTable<T extends object>({
                     key={item}
                     type="button"
                     onClick={() => setPage(item)}
-                    className={`inline-flex min-w-10 items-center justify-center rounded-full p-2.5 text-sm ${
+                    className={`inline-flex size-9 items-center justify-center rounded-lg text-sm ${
                       item === page
-                        ? 'bg-accent/10 text-accent-ink font-medium'
+                        ? 'bg-action text-on-action font-semibold'
                         : 'text-active hover:bg-card-hover'
                     }`}
                   >
@@ -974,9 +998,10 @@ export function ListDataTable<T extends object>({
                 type="button"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="inline-flex min-w-10 items-center justify-center rounded-full p-2.5 text-sm text-active hover:bg-card-hover disabled:pointer-events-none disabled:opacity-50"
+                className="inline-flex size-9 items-center justify-center rounded-lg text-sm text-active hover:bg-card-hover disabled:pointer-events-none disabled:opacity-50"
               >
-                »
+                <DashIcon icon="solar:alt-arrow-right-linear" className="size-4" />
+                <span className="sr-only">Page suivante</span>
               </button>
             </div>
             <div className="ms-auto text-sm text-muted">

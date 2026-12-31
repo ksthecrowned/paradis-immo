@@ -119,7 +119,7 @@ export function LeaseTemplatesManager(): React.JSX.Element {
         </div>
       ) : null}
 
-      <section className="space-y-3 rounded-lg border border-border bg-card p-5">
+      <section className="space-y-3 rounded-2xl border border-border bg-card shadow-card p-5">
         <h2 className="text-base font-semibold text-heading">
           {editingId ? 'Modifier le modèle' : 'Nouveau modèle'}
         </h2>
@@ -176,7 +176,7 @@ export function LeaseTemplatesManager(): React.JSX.Element {
             type="button"
             disabled={busy !== null || !orgId}
             onClick={handleSubmit}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
+            className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
           >
             {busy === 'create' || busy?.startsWith('edit-')
               ? 'Enregistrement…'

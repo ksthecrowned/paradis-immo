@@ -16,7 +16,7 @@ type CircleIconButtonProps = Omit<PressableProps, 'style'> & {
 /** Circular icon button — same style as auth back buttons. */
 export function CircleIconButton({
   style,
-  size = 54,
+  size = 48,
   children,
   accessibilityRole = 'button',
   ...rest
@@ -40,10 +40,5 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.28,
-    shadowRadius: 7,
-    elevation: 4,
   },
 });

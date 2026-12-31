@@ -1,4 +1,5 @@
 import 'react-native-gesture-handler';
+import { FONT_FILES } from '@/constants/fonts';
 import { colors, getBootColorScheme } from '@/constants/theme';
 import { FeedbackProvider } from '@/context/FeedbackContext';
 import { LocationProvider } from '@/context/LocationContext';
@@ -9,17 +10,26 @@ import { AppVersionGate } from '@/components/AppVersionGate';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-export default function RootLayout(): React.JSX.Element {
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+export default function RootLayout(): React.JSX.Element | null {
   const statusBarStyle =
     getBootColorScheme() === 'light' ? 'dark' : 'light';
 
+  const [fontsLoaded, fontsError] = useFonts(FONT_FILES);
+  // Une police absente ne doit jamais bloquer l'ouverture.
+  const ready = fontsLoaded || fontsError != null;
+
   useEffect(() => {
-    void SplashScreen.hideAsync();
-  }, []);
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -40,6 +50,10 @@ export default function RootLayout(): React.JSX.Element {
               >
               <Stack.Screen name="index" />
               <Stack.Screen name="welcome" />
+              <Stack.Screen
+                name="help"
+                options={{ animation: 'slide_from_right' }}
+              />
               <Stack.Screen name="onboarding/index" />
               <Stack.Screen name="(auth)/login" />
               <Stack.Screen
@@ -73,14 +87,6 @@ export default function RootLayout(): React.JSX.Element {
               />
               <Stack.Screen
                 name="property/[id]/neighborhood"
-                options={{
-                  headerShown: false,
-                  animation: 'slide_from_bottom',
-                  presentation: 'fullScreenModal',
-                }}
-              />
-              <Stack.Screen
-                name="property/[id]/tour-360"
                 options={{
                   headerShown: false,
                   animation: 'slide_from_bottom',

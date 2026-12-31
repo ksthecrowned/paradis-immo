@@ -86,7 +86,7 @@ export function AdminMandateReviewsPage(): React.JSX.Element {
           {rows.map((row) => (
             <li
               key={row.id}
-              className="space-y-3 rounded-lg border border-border bg-card p-5"
+              className="space-y-3 rounded-2xl border border-border bg-card shadow-card p-5"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-medium text-heading">{row.property.title}</p>

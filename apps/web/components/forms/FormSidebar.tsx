@@ -28,7 +28,7 @@ export function FormSidebar({
       {sections.map((s, idx) => (
         <section
           key={`${s.title}-${idx}`}
-          className="rounded-lg border border-border bg-card p-5"
+          className="rounded-2xl border border-border bg-card shadow-card p-5"
         >
           <header className="mb-3 flex items-center gap-2">
             {s.icon ? (
@@ -115,7 +115,7 @@ export function ActionList({
         return 'border-transparent text-muted hover:bg-card-hover hover:text-active';
       case 'primary':
       default:
-        return 'border-accent-ink bg-accent text-on-accent hover:bg-accent-light';
+        return 'border-accent-ink bg-action text-on-action hover:bg-action-hover';
     }
   };
   return (

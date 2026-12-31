@@ -1,43 +1,32 @@
-/**
- * Onboarding copy — inspired by Figma community kit:
- * @see resources/figma-design.md
- * https://www.figma.com/design/O7Qjja3hW6GUvYUyO99RkX/Real-Estate-App-Onboarding-Screens--Community-
- */
+import type { ImageSourcePropType } from 'react-native';
 
 export type OnboardingSlide = {
   id: string;
   title: string;
   subtitle: string;
-  /** Accent for illustration background */
-  accent: string;
-  emoji?: string;
-  /** First slide — Paradis Immo logo instead of emoji */
-  showLogo?: boolean;
+  image: ImageSourcePropType;
 };
 
 export const ONBOARDING_SLIDES: OnboardingSlide[] = [
   {
-    id: 'welcome',
-    title: 'Bienvenue sur Paradis Immo',
+    id: 'find',
+    title: 'Trouvez votre prochain chez-vous',
     subtitle:
-      'La plateforme immobilière du Congo : location, vente et gestion simplifiées.',
-    accent: '#EDF5EF',
-    showLogo: true,
+      'Locations, séjours et ventes à Pointe-Noire et Brazzaville, avec les photos, le prix et le quartier.',
+    image: require('@/assets/images/house4.jpg'),
   },
   {
-    id: 'visits',
-    title: 'Réservez une visite facilement',
+    id: 'visit',
+    title: 'Réservez votre visite en ligne',
     subtitle:
-      'Choisissez un créneau, confirmez en ligne et visitez le bien en toute sérénité.',
-    accent: '#EDF5EF',
-    emoji: '📅',
+      'Choisissez un créneau. L’agence confirme, et vous recevez un rappel avant le rendez-vous.',
+    image: require('@/assets/images/house2.jpg'),
   },
   {
     id: 'pay',
-    title: 'Payez en toute confiance',
+    title: 'Suivez vos loyers et vos reçus',
     subtitle:
-      'Loyers et réservations via mobile money ou espèces, avec suivi transparent.',
-    accent: '#FFE9BC',
-    emoji: '💳',
+      'Vos échéances, vos paiements et vos quittances restent dans votre cahier de loyer.',
+    image: require('@/assets/images/house6.jpg'),
   },
 ];

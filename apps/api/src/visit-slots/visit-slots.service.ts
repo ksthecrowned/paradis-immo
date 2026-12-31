@@ -61,6 +61,8 @@ export interface PublicVisitBooking {
   createdAt: string;
   slotStartAt?: string;
   slotEndAt?: string;
+  /** Nom du visiteur — uniquement dans la liste gestionnaire. */
+  requesterName?: string | null;
 }
 
 export interface PublicAssignableVisitAgent {
@@ -1246,6 +1248,7 @@ export class VisitSlotsService {
       include: {
         slot: true,
         property: { select: { organizationId: true } },
+        user: { select: { name: true } },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -1267,6 +1270,7 @@ export class VisitSlotsService {
         ...this.bookingToPublic(b),
         slotStartAt: b.slot.startAt.toISOString(),
         slotEndAt: b.slot.endAt.toISOString(),
+        requesterName: b.user.name,
       }));
   }
 

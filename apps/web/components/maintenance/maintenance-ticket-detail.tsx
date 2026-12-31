@@ -6,9 +6,10 @@ import { Icon } from '@iconify/react';
 import { DashboardPageHeader, StatusBadge } from '@/components/dashboard';
 import {
   DetailCard,
-  DetailHeader,
   DetailRow,
 } from '@/components/detail';
+import { TicketActions } from './ticket-actions';
+import { TicketThread } from './ticket-thread';
 import { ApiErrorBanner, StatusPill } from '@/components/forms';
 import { Button } from '@/components/primitives';
 import { useResourceDetail } from '@/hooks/use-resource-detail';
@@ -18,7 +19,7 @@ import {
   maintenancePriorityLabel,
   maintenanceStatusLabel,
   maintenanceStatusTone,
-  type PublicMaintenanceTicket,
+  type PublicMaintenanceTicketDetail,
 } from '@/lib/owner/maintenance';
 import { ROUTES } from '@/lib/routes';
 
@@ -66,13 +67,13 @@ export function MaintenanceTicketDetail({
         };
   const { ready } = useRequireSession();
 
-  const load = useCallback(async (id: string): Promise<PublicMaintenanceTicket> => {
+  const load = useCallback(async (id: string): Promise<PublicMaintenanceTicketDetail> => {
     return getMaintenanceTicket(id);
   }, []);
 
-  const { data: ticket, loading, error } = useResourceDetail(ticketId, load);
+  const { data: ticket, loading, error, reload } = useResourceDetail(ticketId, load);
 
-  if (!ready || loading) {
+  if (!ready || (loading && !ticket)) {
     return <p className="text-base text-muted">Chargement…</p>;
   }
 
@@ -104,31 +105,13 @@ export function MaintenanceTicketDetail({
           { label: 'Maintenance', href: paths.list },
           { label: shortTitle },
         ]}
-      />
-
-      <DetailHeader
-        title={ticket.title}
-        subtitle={`Priorité ${maintenancePriorityLabel(ticket.priority).toLowerCase()}`}
-        meta={
-          <StatusBadge
-            label={maintenanceStatusLabel(ticket.status)}
-            tone={maintenanceStatusTone(ticket.status)}
-          />
-        }
-        avatarFallback="TK"
+        description={`${ticket.property.title}, signalé par ${ticket.reporterName ?? 'un locataire'}`}
         actions={
-          <>
-            <Link href={paths.edit(ticketId)}>
-              <Button icon="mdi:pencil" variant="primary">
-                Modifier
-              </Button>
-            </Link>
-            <Link href={paths.list}>
-              <Button icon="mdi:arrow-left" variant="secondary">
-                Retour
-              </Button>
-            </Link>
-          </>
+          <Link href={paths.edit(ticketId)}>
+            <Button icon="mdi:pencil" variant="secondary">
+              Modifier
+            </Button>
+          </Link>
         }
       />
 
@@ -156,22 +139,24 @@ export function MaintenanceTicketDetail({
               value={
                 <Link
                   href={paths.property(ticket.propertyId)}
-                  className="font-mono text-accent-ink hover:underline"
+                  className="text-accent-ink hover:underline"
                 >
-                  {ticket.propertyId}
+                  {ticket.property.title}
                 </Link>
               }
             />
             <DetailRow
-              label="Signaleur"
-              value={
-                <span className="font-mono text-sm">{ticket.reporterId}</span>
-              }
+              label="Signalé par"
+              value={ticket.reporterName ?? '—'}
             />
           </DetailCard>
+
+          <TicketThread ticket={ticket} onChanged={reload} />
         </div>
 
         <div className="space-y-6">
+          <TicketActions ticket={ticket} role={role} onChanged={reload} />
+
           <DetailCard title="Statut">
             <div className="px-5 py-4">
               <StatusPill
@@ -189,13 +174,7 @@ export function MaintenanceTicketDetail({
           <DetailCard title="Suivi">
             <DetailRow
               label="Assigné à"
-              value={
-                ticket.assigneeId ? (
-                  <span className="font-mono text-sm">{ticket.assigneeId}</span>
-                ) : (
-                  'Non assigné'
-                )
-              }
+              value={ticket.assigneeName ?? 'Personne'}
             />
             <DetailRow label="Coût estimé" value={formatMoney(ticket.estimatedCost)} />
           </DetailCard>

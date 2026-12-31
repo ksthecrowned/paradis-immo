@@ -260,7 +260,7 @@ export function OwnerPayoutSettingsPage(): React.JSX.Element {
       ) : null}
 
       {/* Paramètres de reversement */}
-      <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card shadow-card p-4 space-y-3">
         <h2 className="text-sm font-medium">Paramètres de reversement</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">
@@ -291,7 +291,7 @@ export function OwnerPayoutSettingsPage(): React.JSX.Element {
           type="button"
           disabled={savingSettings || !orgId}
           onClick={() => void handleSaveSettings()}
-          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
+          className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
         >
           {savingSettings ? 'Enregistrement…' : 'Enregistrer'}
         </button>
@@ -304,7 +304,7 @@ export function OwnerPayoutSettingsPage(): React.JSX.Element {
       </div>
 
       {/* Liste des comptes */}
-      <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card shadow-card p-4 space-y-3">
         <h2 className="text-sm font-medium">Comptes</h2>
         {loading ? (
           <p className="text-sm text-muted">Chargement…</p>
@@ -347,7 +347,7 @@ export function OwnerPayoutSettingsPage(): React.JSX.Element {
                     <button
                       type="button"
                       onClick={() => void handleVerify(account)}
-                      className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-on-accent hover:bg-accent/90"
+                      className="rounded-lg bg-action px-3 py-1.5 text-xs font-medium text-on-action hover:bg-action-hover"
                     >
                       Vérifier
                     </button>
@@ -376,7 +376,7 @@ export function OwnerPayoutSettingsPage(): React.JSX.Element {
       </div>
 
       {/* Création */}
-      <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card shadow-card p-4 space-y-3">
         <h2 className="text-sm font-medium">Ajouter un compte</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">
@@ -443,7 +443,7 @@ export function OwnerPayoutSettingsPage(): React.JSX.Element {
           type="button"
           disabled={creating || !orgId || !holderName}
           onClick={() => void handleCreate()}
-          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent/90 disabled:opacity-50"
+          className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
         >
           {creating ? 'Création…' : 'Créer le compte'}
         </button>

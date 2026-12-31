@@ -126,35 +126,6 @@ export function buildRevenueSeries(
   };
 }
 
-/** Donut + table rows from managed property modes. */
-export function buildPropertyModeSeries(
-  properties: Array<Pick<PublicProperty, 'mode'>>,
-): PropertyModeSeries {
-  const counts: Record<PropertyMode, number> = {
-    RENT_SHORT: 0,
-    RENT_LONG: 0,
-    SALE: 0,
-  };
-  for (const p of properties) {
-    if (p.mode in counts) counts[p.mode as PropertyMode] += 1;
-  }
-  const total = MODE_ORDER.reduce((sum, m) => sum + counts[m], 0);
-  const series: [number, number, number] = [
-    counts.RENT_SHORT,
-    counts.RENT_LONG,
-    counts.SALE,
-  ];
-  return {
-    series,
-    rows: MODE_ORDER.map((mode) => {
-      const count = counts[mode];
-      const percent =
-        total === 0 ? '0%' : `${Math.round((count / total) * 100)}%`;
-      return { name: MODE_LABELS[mode], count, percent };
-    }),
-  };
-}
-
 export function buildDailySparkline(
   valueOf: (isoDay: string) => number,
   now = new Date(),

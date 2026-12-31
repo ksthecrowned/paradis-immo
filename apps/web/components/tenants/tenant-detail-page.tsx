@@ -212,7 +212,7 @@ export function TenantDetailPage({
         </div>
       ) : null}
 
-      <div className="rounded-lg border border-border bg-card p-5">
+      <div className="rounded-2xl border border-border bg-card shadow-card p-5">
         <dl className="grid gap-3 sm:grid-cols-3">
           <div>
             <dt className="text-xs text-muted">Téléphone</dt>

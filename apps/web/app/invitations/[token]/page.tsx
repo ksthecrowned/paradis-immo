@@ -103,7 +103,7 @@ export default function InvitationPage(): React.JSX.Element {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
-      <div className="w-full max-w-lg space-y-4 rounded-lg border border-border bg-card p-6 shadow-sm">
+      <div className="w-full max-w-lg space-y-4 rounded-2xl border border-border bg-card shadow-card p-6 shadow-sm">
         <h1 className="text-xl font-bold text-foreground">
           {preview.organization.name}
         </h1>
@@ -124,7 +124,7 @@ export default function InvitationPage(): React.JSX.Element {
               type="button"
               disabled={busy}
               onClick={() => void accept()}
-              className="w-full rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition disabled:opacity-50"
+              className="w-full rounded-md bg-action px-4 py-2 text-sm font-semibold text-on-action transition disabled:opacity-50"
             >
               {busy ? 'Acceptation…' : 'Accepter l’invitation'}
             </button>

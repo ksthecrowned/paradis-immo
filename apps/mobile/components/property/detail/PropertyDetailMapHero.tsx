@@ -3,7 +3,8 @@ import { colors, radii, spacing } from '@/constants/theme';
 import type { Property, PropertyMapView } from '@/types/property';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import MapView from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -56,12 +57,8 @@ export function PropertyDetailMapHero({
         />
 
         <LinearGradient
-          colors={[
-            'rgba(245, 249, 246, 0.25)',
-            'rgba(245, 249, 246, 0.25)',
-            colors.bg,
-          ]}
-          locations={[0, 0.45, 1]}
+          colors={[`${colors.bg}59`, `${colors.bg}26`, colors.bg]}
+          locations={[0, 0.4, 0.86]}
           style={styles.mapGradient}
           pointerEvents="none"
         />
@@ -72,7 +69,7 @@ export function PropertyDetailMapHero({
               <Ionicons
                 name={activeMapMeta.pinIcon}
                 size={20}
-                color={colors.ink}
+                color={colors.onPrimary}
               />
             </View>
           </View>
@@ -101,7 +98,7 @@ export function PropertyDetailMapHero({
                     <Ionicons
                       name={meta.icon}
                       size={15}
-                      color={active ? colors.ink : colors.onMedia}
+                      color={colors.ink}
                     />
                     <Text
                       style={[
@@ -121,16 +118,16 @@ export function PropertyDetailMapHero({
 
       <View style={styles.overlayContent}>
         <View style={styles.heroHeader}>
-          <Text style={styles.price}>{priceLabel}</Text>
-          <Text style={styles.title} numberOfLines={2}>
-            {property.title}
-          </Text>
           <View style={styles.locationRow}>
-            <Ionicons name="location" size={15} color={colors.primaryInk} />
+            <Ionicons name="location-outline" size={16} color={colors.muted} />
             <Text style={styles.location} numberOfLines={1}>
               {property.location ?? 'Congo'}
             </Text>
           </View>
+          <Text style={styles.title} numberOfLines={2}>
+            {property.title}
+          </Text>
+          <Text style={styles.price}>{priceLabel}</Text>
         </View>
 
         <View style={styles.trustRow}>
@@ -192,7 +189,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    top: '26%',
+    top: '30%',
     zIndex: 10,
     alignItems: 'center',
     gap: 14,
@@ -201,15 +198,15 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(108, 114, 127, 0.55)',
+    backgroundColor: 'rgba(255, 182, 39, 0.28)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   mapPinInner: {
-    width: 38,
-    height: 38,
+    width: 44,
+    height: 44,
     borderRadius: radii.full,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -230,41 +227,43 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(28, 28, 30, 0.55)',
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.floating,
   },
   mapViewChipActive: {
-    backgroundColor: colors.surface,
+    borderColor: colors.muted,
   },
   mapViewChipText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.onMedia,
+    fontSize: 15,
+    fontWeight: '500',
+    color: colors.ink,
   },
   mapViewChipTextActive: {
     color: colors.ink,
   },
   overlayContent: {
-    marginTop: -132,
+    marginTop: -76,
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.md,
     gap: spacing.md,
     zIndex: 5,
   },
   heroHeader: {
-    gap: 8,
+    gap: 4,
   },
   price: {
-    fontSize: 26,
-    fontWeight: '800',
+    fontSize: 24,
+    fontWeight: '600',
     color: colors.primaryInk,
     letterSpacing: -0.5,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '800',
+    fontSize: 28,
+    fontWeight: '600',
     color: colors.ink,
-    letterSpacing: -0.5,
-    lineHeight: 30,
+    letterSpacing: -0.7,
+    lineHeight: 33,
   },
   locationRow: {
     flexDirection: 'row',
@@ -275,9 +274,8 @@ const styles = StyleSheet.create({
   },
   location: {
     flexShrink: 1,
-    fontSize: 14,
+    fontSize: 15,
     color: colors.muted,
-    fontWeight: '600',
   },
   trustRow: {
     flexDirection: 'row',
@@ -292,8 +290,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
   },
   statusBadgeText: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '600',
     color: colors.onPrimary,
   },
   indispoBadge: {
@@ -303,8 +301,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
   },
   indispoBadgeText: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '600',
     color: colors.danger,
   },
   favoriteBadge: {
@@ -319,8 +317,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   favoriteBadgeText: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '600',
     color: colors.ink,
   },
   featureRow: {
@@ -331,16 +329,16 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    paddingVertical: 16,
+    gap: 6,
+    paddingVertical: 14,
     borderRadius: radii.xl,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
   featureLabel: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '500',
     color: colors.ink,
     textAlign: 'center',
   },

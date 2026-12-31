@@ -1,7 +1,8 @@
 import { colors, radii, spacing } from '@/constants/theme';
 import type { PublicLease } from '@/lib/leases';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 export type LeaseSwitcherItem = {
   lease: PublicLease;
@@ -47,7 +48,7 @@ export function TenantLeaseSwitcher({
                 <Ionicons
                   name="home"
                   size={16}
-                  color={selected ? colors.onPrimary : colors.primaryInk}
+                  color={selected ? colors.onSelected : colors.primaryInk}
                 />
               </View>
               <View style={styles.body}>
@@ -110,7 +111,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconWrapActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.selected,
   },
   body: {
     flex: 1,

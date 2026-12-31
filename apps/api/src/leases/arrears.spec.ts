@@ -293,6 +293,43 @@ describe('Leases HTTP — impayés (spec 04 P1)', () => {
       .expect(403);
   });
 
+  it('a paid line is never counted as late, and the next due date stands alone', async () => {
+    const leaseId = await leaseWithArrears();
+    const now = Date.now();
+    await prisma.rentSchedule.create({
+      data: {
+        leaseId,
+        dueDate: new Date(now - 300 * DAY),
+        kind: 'RENT',
+        amount: 100000,
+        amountPaid: 100000,
+        currency: 'XAF',
+        status: 'PAID',
+      },
+    });
+    await prisma.rentSchedule.create({
+      data: {
+        leaseId,
+        dueDate: new Date(now + 35 * DAY),
+        kind: 'RENT',
+        amount: 100000,
+        currency: 'XAF',
+        status: 'PENDING',
+      },
+    });
+    const res = await request(app.getHttpServer())
+      .get(`/api/v1/leases/${leaseId}/balance`)
+      .set('x-test-user', ownerUserId)
+      .expect(200);
+    const lines = res.body.lines as Array<{
+      status: string;
+      daysOverdue: number;
+    }>;
+    expect(lines.find((l) => l.status === 'PAID')?.daysOverdue).toBe(0);
+    expect(Math.max(...lines.map((l) => l.daysOverdue))).toBe(70);
+    expect(res.body.nextDueAmount).toBe('100000');
+  });
+
   it('the manager chases an overdue tenant, never an up-to-date one', async () => {
     const leaseId = await leaseWithArrears();
 
