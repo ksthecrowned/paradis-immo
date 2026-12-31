@@ -23,6 +23,8 @@ export const ROUTES = {
     leases: '/owner/leases',
     leasesAdd: '/owner/leases/add',
     lease: (id: string) => `/owner/leases/${id}`,
+    inspection: (id: string) => `/owner/inspections/${id}`,
+    staySettings: (id: string) => `/owner/properties/${id}/stay`,
     leaseEdit: (id: string) => `/owner/leases/${id}/edit`,
     applications: '/owner/applications',
     applicationsFor: (id: string) => `/owner/applications/${id}`,
@@ -61,6 +63,8 @@ export const ROUTES = {
     leases: '/agent/leases',
     leasesAdd: '/agent/leases/add',
     lease: (id: string) => `/agent/leases/${id}`,
+    inspection: (id: string) => `/agent/inspections/${id}`,
+    staySettings: (id: string) => `/agent/portfolio/${id}/stay`,
     leaseEdit: (id: string) => `/agent/leases/${id}/edit`,
     applications: '/agent/applications',
     applicationsFor: (id: string) => `/agent/applications/${id}`,
@@ -309,7 +313,9 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-export function isNavActive(pathname: string, item: NavItem): boolean {
+export function isNavActive(path: string, item: NavItem): boolean {
+  // Un état des lieux appartient à son bail.
+  const pathname = path.replace(/^(\/\w+)\/inspections\//, '$1/leases/');
   if (item.exact) return pathname === item.href;
   if (pathname === item.href || pathname.startsWith(`${item.href}/`)) return true;
   // Default: a parent is also active when a child matches (good for nested

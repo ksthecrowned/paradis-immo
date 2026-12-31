@@ -16,6 +16,7 @@ import {
   type MobileProvider,
   type PublicPayment,
 } from '@/lib/payments';
+import { canDispute } from '@/lib/tenancy-rules';
 import { getReceiptForPayment } from '@/lib/receipts';
 import { ApiError } from '@/lib/api';
 import { Ionicons } from '@expo/vector-icons';
@@ -81,7 +82,7 @@ function buildIdempotencyKey(opts: {
   propertyId: string;
   amount: number;
 }): string {
-  if (opts.rentScheduleId) return `mm-rent-${opts.rentScheduleId}`;
+  if (opts.rentScheduleId) return `mm-rent-${opts.rentScheduleId}-${opts.amount}`;
   if (opts.saleInstallmentId) return `mm-sale-${opts.saleInstallmentId}`;
   if (opts.visitBookingId) return `mm-visit-${opts.visitBookingId}`;
   if (opts.bookingId) return `mm-booking-${opts.bookingId}`;
@@ -183,8 +184,10 @@ export default function PaymentScreen(): React.JSX.Element {
   }, [existing?.id, existing?.status]);
 
   useEffect(() => {
-    if (existing?.status === 'VALIDATED') void loadReceipt();
-  }, [existing?.status, loadReceipt]);
+    if (existing?.status === 'VALIDATED' && !existing.isDepositRefund) {
+      void loadReceipt();
+    }
+  }, [existing?.isDepositRefund, existing?.status, loadReceipt]);
 
   useEffect(() => {
     if (!holdExpiresAtIso) return;
@@ -265,7 +268,11 @@ export default function PaymentScreen(): React.JSX.Element {
 
   const payTitle =
     titleParam ||
-    (property ? `Paiement · ${property.title}` : 'Paiement');
+    (existing?.isDepositRefund
+      ? 'Dépôt de garantie rendu'
+      : property
+        ? `Paiement · ${property.title}`
+        : 'Paiement');
 
   const agencyName = property?.agencyName ?? 'l’agence';
   const agentName = property?.agentName;
@@ -508,8 +515,9 @@ export default function PaymentScreen(): React.JSX.Element {
             existing.status === 'PENDING' ||
             existing.status === 'PENDING_VALIDATION' ? (
               <Text style={styles.mmHint}>
-                Ce paiement est en attente de confirmation ; il n’est pas encore
-                validé.
+                {existing.isDepositRefund
+                  ? 'L’agence n’a pas encore confirmé la remise de l’argent.'
+                  : 'Ce paiement est en attente de confirmation ; il n’est pas encore validé.'}
               </Text>
             ) : null}
             <Pressable
@@ -523,7 +531,25 @@ export default function PaymentScreen(): React.JSX.Element {
                 {refreshingPayment ? 'Actualisation…' : 'Actualiser le statut'}
               </Text>
             </Pressable>
-            {existing.status === 'VALIDATED' ? (
+            {existing.isDepositRefund ? (
+              <Text style={styles.mmHint}>
+                L’agence vous rend cette somme : c’est votre dépôt de garantie.
+              </Text>
+            ) : null}
+            {canDispute(existing) || existing.status === 'DISPUTED' ? (
+              <Pressable
+                style={styles.statusAction}
+                onPress={() => router.push(`/disputes/${existing.id}`)}
+                accessibilityRole="button"
+              >
+                <Text style={styles.statusActionText}>
+                  {existing.status === 'DISPUTED'
+                    ? 'Voir ma contestation'
+                    : 'Contester ce paiement'}
+                </Text>
+              </Pressable>
+            ) : null}
+            {existing.status === 'VALIDATED' && !existing.isDepositRefund ? (
               receiptUrl ? (
                 <Pressable
                   style={styles.statusAction}

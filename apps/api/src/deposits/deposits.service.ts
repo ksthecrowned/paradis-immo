@@ -117,14 +117,15 @@ export class DepositsService {
       lease.propertyId,
     );
     this.assertLeaseIsClosing(lease.status);
+    await this.assertNotSettled(leaseId);
 
-    const held = this.heldAmount(lease.deposit);
+    const held = await this.heldAmount(leaseId);
     const already = await this.sumDeductions(leaseId);
     const total = already.add(new Prisma.Decimal(input.amount));
     if (total.gt(held)) {
       throw new BadRequestException({
         code: 'DEPOSIT_DEDUCTIONS_EXCEED_DEPOSIT',
-        message: `Deductions (${total.toString()}) cannot exceed the deposit held (${held.toString()})`,
+        message: `Les retenues (${total.toString()}) dépassent le dépôt versé (${held.toString()}).`,
       });
     }
 
@@ -150,11 +151,31 @@ export class DepositsService {
     return this.toPublicDeduction(deduction);
   }
 
+  /** Le gestionnaire renonce à une retenue pas encore acceptée. */
+  async removeDeduction(managerId: string, deductionId: string): Promise<void> {
+    const deduction = await this.prisma.depositDeduction.findUnique({
+      where: { id: deductionId },
+      include: { lease: { select: { propertyId: true } } },
+    });
+    if (!deduction) {
+      throw new NotFoundException({
+        code: 'DEPOSIT_DEDUCTION_NOT_FOUND',
+        message: 'Cette retenue n’existe pas.',
+      });
+    }
+    await this.agencyAccess.assertCanOperateOnProperty(
+      managerId,
+      deduction.lease.propertyId,
+    );
+    await this.assertNotSettled(deduction.leaseId);
+    await this.prisma.depositDeduction.delete({ where: { id: deductionId } });
+  }
+
   /**
    * Spec 04 — `PATCH /deposit-deductions/:id`.
    *
-   * The tenant contests (CONTESTED) within 15 days of the proposal; the
-   * manager accepts it, including after a contestation, when settling.
+   * Le locataire accepte, ou conteste sous 15 jours. Le gestionnaire valide
+   * après une contestation, ou sans réponse une fois le délai passé.
    */
   async updateDeduction(
     actorId: string,
@@ -180,7 +201,7 @@ export class DepositsService {
     if (!deduction) {
       throw new NotFoundException({
         code: 'DEPOSIT_DEDUCTION_NOT_FOUND',
-        message: 'Deposit deduction does not exist',
+        message: 'Cette retenue n’existe pas.',
       });
     }
     const isCoTenant = deduction.lease.coTenants.some(
@@ -193,46 +214,58 @@ export class DepositsService {
         actorId,
         deduction.lease.propertyId,
       );
+    }
+    await this.assertNotSettled(deduction.leaseId);
+    if (deduction.status === DepositDeductionStatus.ACCEPTED) {
+      throw new ConflictException({
+        code: 'DEPOSIT_DEDUCTION_ALREADY_ACCEPTED',
+        message: 'Cette retenue est déjà acceptée.',
+      });
+    }
+    const until = this.contestableUntil(deduction.createdAt);
+    const windowOpen = new Date() <= until;
+
+    if (!isTenant) {
       if (input.status !== DepositDeductionStatus.ACCEPTED) {
         throw new ForbiddenException({
           code: 'DEPOSIT_DEDUCTION_STATUS_FORBIDDEN',
-          message:
-            'A manager can only accept a deduction (status ACCEPTED); contesting is reserved to the tenant',
+          message: 'Seul le locataire peut contester une retenue.',
         });
       }
-      if (deduction.status === DepositDeductionStatus.ACCEPTED) {
+      // Valider d'office pendant le délai priverait le locataire de son droit.
+      if (deduction.status === DepositDeductionStatus.PROPOSED && windowOpen) {
         throw new ConflictException({
-          code: 'DEPOSIT_DEDUCTION_ALREADY_ACCEPTED',
-          message: 'This deduction is already accepted',
+          code: 'DEPOSIT_CONTEST_WINDOW_OPEN',
+          message:
+            'Le locataire peut encore répondre. Attendez sa réponse ou la fin du délai.',
+          details: { contestableUntil: until.toISOString() },
         });
       }
-    } else {
-      if (input.status !== DepositDeductionStatus.CONTESTED) {
-        throw new ForbiddenException({
-          code: 'DEPOSIT_DEDUCTION_STATUS_FORBIDDEN',
-          message: 'A tenant can only contest a deduction (status CONTESTED)',
-        });
-      }
+    } else if (input.status === DepositDeductionStatus.CONTESTED) {
       if (!input.tenantComment || input.tenantComment.trim().length < 3) {
         throw new BadRequestException({
           code: 'DEPOSIT_CONTEST_COMMENT_REQUIRED',
-          message: 'Explain the contestation in `tenantComment`',
+          message: 'Expliquez pourquoi vous contestez cette retenue.',
         });
       }
       if (deduction.status !== DepositDeductionStatus.PROPOSED) {
         throw new ConflictException({
           code: 'DEPOSIT_DEDUCTION_NOT_CONTESTABLE',
-          message: `Only a PROPOSED deduction can be contested (status: ${deduction.status})`,
+          message: 'Vous avez déjà contesté cette retenue.',
         });
       }
-      const until = this.contestableUntil(deduction.createdAt);
-      if (new Date() > until) {
+      if (!windowOpen) {
         throw new ConflictException({
           code: 'DEPOSIT_CONTEST_WINDOW_CLOSED',
-          message: `Contestations are accepted for ${DEPOSIT_CONTEST_DAYS} days after the deduction was proposed`,
+          message: `Le délai de ${DEPOSIT_CONTEST_DAYS} jours pour contester est passé.`,
           details: { contestableUntil: until.toISOString() },
         });
       }
+    } else if (input.status !== DepositDeductionStatus.ACCEPTED) {
+      throw new ForbiddenException({
+        code: 'DEPOSIT_DEDUCTION_STATUS_FORBIDDEN',
+        message: 'Vous pouvez accepter ou contester cette retenue.',
+      });
     }
 
     const updated = await this.prisma.depositDeduction.update({
@@ -276,26 +309,25 @@ export class DepositsService {
     );
     this.assertLeaseIsClosing(lease.status);
 
-    const existing = await this.prisma.depositSettlement.findUnique({
-      where: { leaseId },
+    await this.assertNotSettled(leaseId);
+    const pending = await this.prisma.depositDeduction.count({
+      where: { leaseId, status: { not: DepositDeductionStatus.ACCEPTED } },
     });
-    if (existing) {
+    if (pending > 0) {
       throw new ConflictException({
-        code: 'DEPOSIT_ALREADY_SETTLED',
-        message: 'The deposit of this lease is already settled',
-        details: {
-          settlementId: existing.id,
-          refundAmount: existing.refundAmount.toString(),
-        },
+        code: 'DEPOSIT_DEDUCTIONS_OPEN',
+        message:
+          'Des retenues attendent encore une décision. Validez-les ou retirez-les avant de restituer.',
       });
     }
 
-    const held = this.heldAmount(lease.deposit);
+    // On ne rend que ce qui a vraiment été versé.
+    const held = await this.heldAmount(leaseId);
     const accepted = await this.sumAcceptedDeductions(leaseId);
     if (accepted.gt(held)) {
       throw new BadRequestException({
         code: 'DEPOSIT_DEDUCTIONS_EXCEED_DEPOSIT',
-        message: `Accepted deductions (${accepted.toString()}) cannot exceed the deposit held (${held.toString()})`,
+        message: `Les retenues acceptées (${accepted.toString()}) dépassent le dépôt versé (${held.toString()}).`,
       });
     }
     const refund = held.minus(accepted);
@@ -497,7 +529,7 @@ export class DepositsService {
       leaseStatus: lease.status,
       currency: lease.currency,
       depositAmount: lease.deposit.toString(),
-      heldAmount: schedule?.amountPaid.toString() ?? '0',
+      heldAmount: this.collected(schedule).toString(),
       schedule: schedule
         ? {
             id: schedule.id,
@@ -582,8 +614,42 @@ export class DepositsService {
     return agg._sum.amount ?? new Prisma.Decimal(0);
   }
 
-  private heldAmount(deposit: Prisma.Decimal): Prisma.Decimal {
-    return new Prisma.Decimal(deposit);
+  /** Montant réellement encaissé sur la ligne de dépôt du bail. */
+  private async heldAmount(leaseId: string): Promise<Prisma.Decimal> {
+    return this.collected(
+      await this.prisma.rentSchedule.findFirst({
+        where: { leaseId, kind: RentScheduleKind.DEPOSIT },
+        orderBy: { dueDate: 'asc' },
+      }),
+    );
+  }
+
+  private collected(
+    line: {
+      status: string;
+      amount: Prisma.Decimal;
+      amountPaid: Prisma.Decimal;
+    } | null,
+  ): Prisma.Decimal {
+    if (!line) return new Prisma.Decimal(0);
+    return line.status === 'PAID' ? line.amount : line.amountPaid;
+  }
+
+  private async assertNotSettled(leaseId: string): Promise<void> {
+    const settlement = await this.prisma.depositSettlement.findUnique({
+      where: { leaseId },
+      select: { id: true, refundAmount: true },
+    });
+    if (settlement) {
+      throw new ConflictException({
+        code: 'DEPOSIT_ALREADY_SETTLED',
+        message: 'Le dépôt de ce bail est déjà soldé.',
+        details: {
+          settlementId: settlement.id,
+          refundAmount: settlement.refundAmount.toString(),
+        },
+      });
+    }
   }
 
   private assertLeaseIsClosing(status: LeaseStatus): void {
@@ -593,14 +659,19 @@ export class DepositsService {
     ) {
       throw new ConflictException({
         code: 'LEASE_NOT_CLOSING',
-        message: `Deductions and deposit settlement only apply to a closing lease (status: ${status})`,
+        message:
+          'Les retenues et la restitution se font une fois le congé donné.',
       });
     }
   }
 
   private async requireLease(leaseId: string): Promise<
     Lease & {
-      property: { organizationId: string; ownerId: string | null; title: string };
+      property: {
+        organizationId: string;
+        ownerId: string | null;
+        title: string;
+      };
     }
   > {
     const lease = await this.prisma.lease.findUnique({
@@ -614,7 +685,7 @@ export class DepositsService {
     if (!lease) {
       throw new NotFoundException({
         code: 'LEASE_NOT_FOUND',
-        message: 'Lease does not exist',
+        message: 'Ce bail n’existe pas.',
       });
     }
     return lease;

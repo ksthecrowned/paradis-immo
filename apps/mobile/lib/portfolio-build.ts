@@ -1,5 +1,9 @@
 import type { PublicBooking } from '@/lib/bookings';
-import type { PublicLease, RentLineView } from '@/lib/leases';
+import {
+  isCurrentLease,
+  type PublicLease,
+  type RentLineView,
+} from '@/lib/lease-rules';
 import type { PublicSaleInquiry } from '@/lib/sales';
 import type { PublicVisitBooking } from '@/lib/visits';
 
@@ -84,13 +88,13 @@ export function buildPortfolioProperties(
     current.relations.add(relation);
     const day = dayKey(at);
     if (day > current.lastAt) current.lastAt = day;
-    if (lease?.status === 'ACTIVE') current.lease = lease;
+    if (lease && isCurrentLease(lease)) current.lease = lease;
     byId.set(propertyId, current);
   };
 
   for (const lease of sources.leases) {
     const at = lease.endDate || lease.startDate;
-    if (lease.status === 'ACTIVE') {
+    if (isCurrentLease(lease)) {
       touch(lease.propertyId, 'tenant', at, lease);
     } else {
       touch(lease.propertyId, 'visit', at);
@@ -121,7 +125,7 @@ export function buildPortfolioProperties(
     const activeLease =
       row.lease ??
       sources.leases.find(
-        (l) => l.propertyId === propertyId && l.status === 'ACTIVE',
+        (l) => l.propertyId === propertyId && isCurrentLease(l),
       );
     items.push({
       propertyId,
@@ -144,7 +148,7 @@ export function getActiveLeaseFromList(
   propertyId: string,
 ): PublicLease | undefined {
   return leases.find(
-    (l) => l.propertyId === propertyId && l.status === 'ACTIVE',
+    (l) => l.propertyId === propertyId && isCurrentLease(l),
   );
 }
 
@@ -223,7 +227,7 @@ export function buildPropertyTimeline(
       id: `${lease.id}-start`,
       kind: 'lease',
       at: dayKey(lease.startDate),
-      title: lease.status === 'ACTIVE' ? 'Bail démarré' : 'Bail',
+      title: isCurrentLease(lease) ? 'Bail démarré' : 'Bail',
       leaseId: lease.id,
     });
     if (lease.endDate && lease.status === 'TERMINATED') {

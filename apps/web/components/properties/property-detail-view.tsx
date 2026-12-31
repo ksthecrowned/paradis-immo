@@ -260,6 +260,19 @@ export function PropertyDetailView({
                           },
                         ]
                       : []),
+                    ...(property.mode === 'RENT_SHORT'
+                      ? [
+                          {
+                            label: 'Régler le séjour',
+                            icon: 'mdi:tune-variant',
+                            variant: 'secondary' as const,
+                            onClick: () =>
+                              router.push(
+                                ROUTES[role].staySettings(property.id),
+                              ),
+                          },
+                        ]
+                      : []),
                     ...(property.visitEnabled && paths.visitSlots
                       ? [
                           {

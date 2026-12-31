@@ -262,7 +262,7 @@ model DepositSettlement {
 | POST | `leases/:id/amendments` | gestionnaire | Crée un avenant (passe par approbation si mandat) |
 | POST | `leases/:id/amendments/:v/sign` | parties | Signature |
 | POST | `leases/:id/termination` | locataire / bailleur | `{ initiator, reason, requestedEndDate }` |
-| DELETE | `leases/:id/termination` | initiateur | Retire le congé pendant le préavis (si l'autre partie accepte) |
+| DELETE | `leases/:id/termination` | initiateur | Retire le congé pendant le préavis ; refusé si le dépôt est déjà soldé. L'autre partie est notifiée |
 | POST | `leases/:id/renew` | gestionnaire | Nouveau terme et nouveau loyer |
 | GET | `leases/:id/balance` | parties | Solde, échéances, pénalités |
 | POST | `rent-schedules/:id/waive-fee` | gestionnaire | Annule une pénalité |
@@ -320,5 +320,14 @@ model DepositSettlement {
 | 04.2 | P1 | Finaliser candidatures/solvabilité, signatures, paiements partiels et génération séquentielle des reçus/quittances. | **Partiel.** Signature OTP du bail, paiements partiels/allocation et génération des quittances sont présents ; la récupération des quittances manquantes est aussi prévue. Candidature/solvabilité et séquences de génération doivent être confirmées par des tests dédiés. |
 | 04.3 | P1 | Compléter caution, retenues, contestations, restitutions et états des lieux signés avec preuves/documentation privées. | **Partiel.** États des lieux, signatures des parties, réserves et documents bail/locataire en stockage privé avec URLs signées sont implémentés ; l'autorisation d'ajout de réserve gestionnaire vérifie maintenant le bien lié au bail. Finaliser la caution et ses retenues/contestations/restitutions ; confirmer l'immuabilité après signature et les autorisations des médias de preuve. |
 | 04.4 | P2 | Ajouter avenants, révision annuelle, pénalités, modèles, colocation et mise en demeure. | **Partiel.** Avenants et renouvellement avec prolongation sont présents via les approbations de mandat. Révision annuelle automatisée, pénalités, modèles, colocation et mise en demeure restent à faire. |
+
+**Mise à jour du 31 décembre 2026.** Les écrans existent : `leases/[id]/sign`, `leave`, `deposit` et `inspections/[id]` dans l'app ; `/agent/inspections/[id]`, `/owner/inspections/[id]` et les cartes du bail sur le site. Règles ajoutées :
+
+- l'agence signe l'état des lieux avant le locataire ; une correction retire sa signature ; rien ne change après celle du locataire ;
+- la signature de l'état des lieux se fait sans OTP ;
+- le locataire accepte ou conteste une retenue (`PATCH deposit-deductions/:id`) ; le gestionnaire la maintient après contestation ou 15 jours, ou l'abandonne (`DELETE deposit-deductions/:id`) ;
+- le dépôt se solde quand aucune retenue n'est en attente, sur la somme réellement versée ;
+- la clôture conserve les loyers impayés échus avant la sortie ;
+- une pénalité a sa propre échéance et n'est due qu'une fois.
 
 État établi par inspection du code local ; les contrôles de stockage privé, de signature et de scénarios financiers de bout en bout restent dans les vérifications manuelles de lancement.

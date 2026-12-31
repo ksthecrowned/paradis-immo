@@ -1,5 +1,6 @@
 import { ContactActions } from '@/components/messages/ContactActions';
 import { CircleIconButton } from '@/components/ui/CircleIconButton';
+import { ReviewLink } from '@/components/agency/ReviewLink';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { colors, radii, spacing } from '@/constants/theme';
 import { useFeedback } from '@/context/FeedbackContext';
@@ -13,6 +14,7 @@ import {
   listMyBookings,
   type PublicBooking,
 } from '@/lib/bookings';
+import { getStayArrival, type StayArrival } from '@/lib/bookings';
 import { fetchCatalogProperty } from '@/lib/catalog';
 import { getErrorMessage } from '@/lib/feedback';
 import { formatDateFr } from '@/lib/format-date-fr';
@@ -50,6 +52,7 @@ export default function StayDetailScreen(): React.JSX.Element {
   const [stay, setStay] = useState<PublicBooking | null>(null);
   const [property, setProperty] = useState<Property | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [arrival, setArrival] = useState<StayArrival | 'failed' | null>(null);
   const [cancelling, setCancelling] = useState(false);
 
   const load = useCallback(async () => {
@@ -60,7 +63,15 @@ export default function StayDetailScreen(): React.JSX.Element {
       const found = bookings.find((b) => b.id === stayId) ?? null;
       setStay(found);
       if (found) {
-        setProperty(await fetchCatalogProperty(found.propertyId));
+        const [prop, info] = await Promise.all([
+          fetchCatalogProperty(found.propertyId),
+          // L'arrivée est un complément : le séjour reste lisible sans elle.
+          ['CONFIRMED', 'CHECKED_IN'].includes(found.status)
+            ? getStayArrival(found.id).catch(() => 'failed' as const)
+            : null,
+        ]);
+        setProperty(prop);
+        setArrival(info);
       } else {
         setProperty(null);
       }
@@ -104,7 +115,10 @@ export default function StayDetailScreen(): React.JSX.Element {
                   showFeedback({
                     type: 'error',
                     title: 'Annulation impossible',
-                    message: getErrorMessage(err, 'Le séjour n’a pas été annulé.'),
+                    message: getErrorMessage(
+                      err,
+                      'Le séjour n’a pas été annulé.',
+                    ),
                   });
                 } finally {
                   setCancelling(false);
@@ -168,7 +182,10 @@ export default function StayDetailScreen(): React.JSX.Element {
   return (
     <View style={styles.screen}>
       <View style={[styles.topBar, { paddingTop: insets.top + spacing.sm }]}>
-        <CircleIconButton onPress={() => router.back()} accessibilityLabel="Retour">
+        <CircleIconButton
+          onPress={() => router.back()}
+          accessibilityLabel="Retour"
+        >
           <Ionicons name="chevron-back" size={24} color={colors.ink} />
         </CircleIconButton>
         <Text style={styles.topTitle}>Séjour</Text>
@@ -197,6 +214,39 @@ export default function StayDetailScreen(): React.JSX.Element {
           <Row label="Nuits" value={`${nights}`} />
         </View>
 
+        {arrival ? (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Votre arrivée</Text>
+            {arrival === 'failed' ? (
+              <Text style={styles.hint}>
+                Les informations d’arrivée n’ont pas pu être chargées. Rouvrez
+                cette page dans un instant.
+              </Text>
+            ) : (
+              <>
+                <Row label="Arrivée à partir de" value={arrival.checkInFrom} />
+                <Row label="Départ avant" value={arrival.checkOutBefore} />
+                {arrival.maskedBefore ? (
+                  <Text style={styles.hint}>
+                    L’adresse exacte et les consignes s’affichent ici 48 heures
+                    avant votre arrivée.
+                  </Text>
+                ) : (
+                  <>
+                    {arrival.address ? (
+                      <Row label="Adresse" value={arrival.address} />
+                    ) : null}
+                    <Text style={styles.body}>
+                      {arrival.arrivalInstructions ??
+                        'L’hôte n’a pas laissé de consigne. Écrivez-lui avant de partir.'}
+                    </Text>
+                  </>
+                )}
+              </>
+            )}
+          </View>
+        ) : null}
+
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Paiement</Text>
           <Text style={styles.amount}>
@@ -220,6 +270,10 @@ export default function StayDetailScreen(): React.JSX.Element {
             />
           </View>
         )}
+
+        {['COMPLETED', 'CHECKED_OUT'].includes(stay.status) ? (
+          <ReviewLink property={property} source="BOOKING" sourceId={stay.id} />
+        ) : null}
 
         {canCancelBooking(stay.status) ? (
           <Pressable
@@ -245,7 +299,13 @@ export default function StayDetailScreen(): React.JSX.Element {
   );
 }
 
-function Row({ label, value }: { label: string; value: string }): React.JSX.Element {
+function Row({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}): React.JSX.Element {
   return (
     <View style={styles.row}>
       <Text style={styles.rowLabel}>{label}</Text>
@@ -265,7 +325,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.sm,
   },
-  topTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '800', color: colors.ink },
+  topTitle: {
+    flex: 1,
+    textAlign: 'center',
+    fontSize: 17,
+    fontWeight: '800',
+    color: colors.ink,
+  },
   spacer: { width: 44 },
   content: { paddingHorizontal: spacing.md, gap: spacing.md },
   hero: { gap: 8 },
@@ -282,7 +348,13 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 15, fontWeight: '800', color: colors.ink },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   rowLabel: { fontSize: 14, color: colors.muted, fontWeight: '500' },
-  rowValue: { fontSize: 14, fontWeight: '700', color: colors.ink },
+  rowValue: {
+    flexShrink: 1,
+    fontSize: 14,
+    fontWeight: '700',
+    textAlign: 'right',
+    color: colors.ink,
+  },
   amount: { fontSize: 24, fontWeight: '800', color: colors.primaryInk },
   hint: { fontSize: 13, color: colors.muted },
   body: { fontSize: 14, color: colors.ink, fontWeight: '500' },

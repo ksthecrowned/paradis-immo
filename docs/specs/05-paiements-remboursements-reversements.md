@@ -254,4 +254,6 @@ model Organization {
 | 05.3 | P1 | Compléter remboursements, litiges, comptes bénéficiaires et reversements sur la base du ledger. | **Partiel.** Remboursements, approbation au-dessus d'un seuil, litiges, comptes bénéficiaires, soldes et demandes de reversement existent. L'exécution du remboursement et du reversement est locale/simulée (pas d'appel réel au fournisseur) ; vérifier aussi la réconciliation avec le ledger avant activation financière. |
 | 05.4 | P2 | Ajouter validation croisée espèces, rapprochement, export et outils de réconciliation. | **Présent localement.** Double validation des espèces configurable, export CSV et import/consultation de rapprochement sont implémentés, avec tests ciblés locaux. Le rapprochement des relevés réels reste à faire manuellement. |
 
+**Mise à jour du 31 décembre 2026.** Le payeur ouvre et suit un litige dans l'app (`disputes/[paymentId]`, `GET disputes/mine`) et reçoit une notification à la réponse. Le remboursement d'un dépôt de garantie porte `isDepositRefund` : il se confirme comme une remise d'argent, sans allocation, et n'entre pas dans les encaissements affichés.
+
 État établi par inspection du code et des tests locaux disponibles ; les intégrations financières de production ne sont pas déclarées opérationnelles ni vérifiées.

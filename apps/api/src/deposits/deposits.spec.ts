@@ -79,7 +79,9 @@ describe('Deposits HTTP — caution (spec 04 P1)', () => {
         where: { userId: { in: stale.map((u) => u.id) } },
       });
     }
-    await prisma.user.deleteMany({ where: { phone: { in: Object.values(phones) } } });
+    await prisma.user.deleteMany({
+      where: { phone: { in: Object.values(phones) } },
+    });
     const mk = async (phone: string, name: string) =>
       prisma.user.create({
         data: { phone, countryId, name, roles: { create: { role: 'TENANT' } } },
@@ -126,7 +128,9 @@ describe('Deposits HTTP — caution (spec 04 P1)', () => {
         .deleteMany({ where: { leaseId: { in: createdLeaseIds } } })
         .catch(() => undefined);
       await prisma.paymentAllocation
-        .deleteMany({ where: { rentSchedule: { leaseId: { in: createdLeaseIds } } } })
+        .deleteMany({
+          where: { rentSchedule: { leaseId: { in: createdLeaseIds } } },
+        })
         .catch(() => undefined);
       await prisma.payment
         .deleteMany({
@@ -146,7 +150,9 @@ describe('Deposits HTTP — caution (spec 04 P1)', () => {
         .deleteMany({ where: { id: { in: createdLeaseIds } } })
         .catch(() => undefined);
     }
-    await prisma.property.delete({ where: { id: propertyId } }).catch(() => undefined);
+    await prisma.property
+      .delete({ where: { id: propertyId } })
+      .catch(() => undefined);
     await prisma.organizationMember.deleteMany({
       where: {
         userId: {
@@ -178,7 +184,10 @@ describe('Deposits HTTP — caution (spec 04 P1)', () => {
    * year so two leases never overlap on the property (409 LEASE_OVERLAP).
    */
   let leaseYear = 2035;
-  async function activeLease(monthlyRent = 100000, deposit = 200000): Promise<string> {
+  async function activeLease(
+    monthlyRent = 100000,
+    deposit = 200000,
+  ): Promise<string> {
     leaseYear += 1;
     const year = leaseYear;
     const created = await request(app.getHttpServer())
@@ -200,6 +209,21 @@ describe('Deposits HTTP — caution (spec 04 P1)', () => {
       .set('x-test-user', ownerUserId)
       .expect(200);
     return created.body.id;
+  }
+
+  /** Le locataire a versé `amount` (tout le dépôt par défaut). */
+  async function payDeposit(leaseId: string, amount?: number): Promise<void> {
+    const line = await prisma.rentSchedule.findFirstOrThrow({
+      where: { leaseId, kind: 'DEPOSIT' },
+    });
+    const full = amount === undefined || amount >= Number(line.amount);
+    await prisma.rentSchedule.update({
+      where: { id: line.id },
+      data: {
+        amountPaid: amount ?? line.amount,
+        status: full ? 'PAID' : 'PARTIAL',
+      },
+    });
   }
 
   async function giveNotice(leaseId: string): Promise<void> {
@@ -280,22 +304,26 @@ describe('Deposits HTTP — caution (spec 04 P1)', () => {
       .get(`/api/v1/leases/${leaseId}/deposit`)
       .set('x-test-user', outsiderUserId)
       .expect(403);
-
   });
 
   it('the tenant contests within 15 days, the manager accepts, the refund is the rest', async () => {
     const leaseId = await activeLease();
+    await payDeposit(leaseId);
     await giveNotice(leaseId);
 
     const first = await request(app.getHttpServer())
       .post(`/api/v1/leases/${leaseId}/deposit/deductions`)
       .set('x-test-user', ownerUserId)
-      .send({ label: 'Rayures porte', amount: 15000, evidenceKeys: ['edl/porte.jpg'] })
+      .send({
+        label: 'Rayures porte',
+        amount: 15000,
+        evidenceKeys: ['edl/porte.jpg'],
+      })
       .expect(201);
     expect(first.body.status).toBe('PROPOSED');
     expect(first.body.contestable).toBe(true);
 
-    await request(app.getHttpServer())
+    const second = await request(app.getHttpServer())
       .post(`/api/v1/leases/${leaseId}/deposit/deductions`)
       .set('x-test-user', ownerUserId)
       .send({ label: 'Carrelage', amount: 50000 })
@@ -321,12 +349,14 @@ describe('Deposits HTTP — caution (spec 04 P1)', () => {
       .send({ status: 'CONTESTED', tenantComment: 'pas autorisé' })
       .expect(403);
 
-    // The tenant cannot accept, only contest, and must explain why.
-    await request(app.getHttpServer())
+    // Le gestionnaire ne peut pas valider d'office pendant les 15 jours.
+    const early = await request(app.getHttpServer())
       .patch(`/api/v1/deposit-deductions/${first.body.id}`)
-      .set('x-test-user', tenantUserId)
+      .set('x-test-user', ownerUserId)
       .send({ status: 'ACCEPTED' })
-      .expect(403);
+      .expect(409);
+    expect(early.body.code).toBe('DEPOSIT_CONTEST_WINDOW_OPEN');
+    // Contester demande une explication.
     await request(app.getHttpServer())
       .patch(`/api/v1/deposit-deductions/${first.body.id}`)
       .set('x-test-user', tenantUserId)
@@ -336,7 +366,10 @@ describe('Deposits HTTP — caution (spec 04 P1)', () => {
     const contested = await request(app.getHttpServer())
       .patch(`/api/v1/deposit-deductions/${first.body.id}`)
       .set('x-test-user', tenantUserId)
-      .send({ status: 'CONTESTED', tenantComment: 'Rayures antérieures à mon arrivée' })
+      .send({
+        status: 'CONTESTED',
+        tenantComment: 'Rayures antérieures à mon arrivée',
+      })
       .expect(200);
     expect(contested.body.status).toBe('CONTESTED');
     expect(contested.body.tenantComment).toContain('antérieures');
@@ -364,6 +397,22 @@ describe('Deposits HTTP — caution (spec 04 P1)', () => {
     expect(summary.body.openTotal).toBe('50000');
     expect(summary.body.refundDeadline).not.toBeNull();
 
+    // Une retenue encore ouverte bloque la restitution.
+    const blocked = await request(app.getHttpServer())
+      .post(`/api/v1/leases/${leaseId}/deposit/settle`)
+      .set('x-test-user', ownerUserId)
+      .send({})
+      .expect(409);
+    expect(blocked.body.code).toBe('DEPOSIT_DEDUCTIONS_OPEN');
+    await request(app.getHttpServer())
+      .delete(`/api/v1/deposit-deductions/${second.body.id}`)
+      .set('x-test-user', tenantUserId)
+      .expect(403);
+    await request(app.getHttpServer())
+      .delete(`/api/v1/deposit-deductions/${second.body.id}`)
+      .set('x-test-user', ownerUserId)
+      .expect(204);
+
     const settled = await request(app.getHttpServer())
       .post(`/api/v1/leases/${leaseId}/deposit/settle`)
       .set('x-test-user', ownerUserId)
@@ -383,7 +432,10 @@ describe('Deposits HTTP — caution (spec 04 P1)', () => {
     expect(payout.status).toBe('PENDING_VALIDATION');
 
     const ledger = await prisma.ledgerEntry.findFirst({
-      where: { sourceType: 'DEPOSIT_SETTLEMENT', sourceId: settled.body.settlement.id },
+      where: {
+        sourceType: 'DEPOSIT_SETTLEMENT',
+        sourceId: settled.body.settlement.id,
+      },
     });
     expect(ledger?.type).toBe('DEPOSIT_OUT');
     expect(ledger?.amount.toString()).toBe('-185000');
@@ -398,6 +450,7 @@ describe('Deposits HTTP — caution (spec 04 P1)', () => {
 
   it('a deduction past its 15 days can no longer be contested', async () => {
     const leaseId = await activeLease();
+    await payDeposit(leaseId);
     await giveNotice(leaseId);
     const created = await request(app.getHttpServer())
       .post(`/api/v1/leases/${leaseId}/deposit/deductions`)
@@ -420,6 +473,7 @@ describe('Deposits HTTP — caution (spec 04 P1)', () => {
 
   it('a settled deposit with no accepted deduction refunds everything', async () => {
     const leaseId = await activeLease(120000, 120000);
+    await payDeposit(leaseId);
     await giveNotice(leaseId);
     const settled = await request(app.getHttpServer())
       .post(`/api/v1/leases/${leaseId}/deposit/settle`)
@@ -428,6 +482,36 @@ describe('Deposits HTTP — caution (spec 04 P1)', () => {
       .expect(201);
     expect(settled.body.settlement.refundAmount).toBe('120000');
     expect(settled.body.settlement.deducted).toBe('0');
+  });
+
+  it('le locataire accepte une retenue, et on ne rend que le versé', async () => {
+    const leaseId = await activeLease();
+    await payDeposit(leaseId, 80000);
+    await giveNotice(leaseId);
+    await request(app.getHttpServer())
+      .post(`/api/v1/leases/${leaseId}/deposit/deductions`)
+      .set('x-test-user', ownerUserId)
+      .send({ label: 'Trop élevée', amount: 90000 })
+      .expect(400);
+    const deduction = await request(app.getHttpServer())
+      .post(`/api/v1/leases/${leaseId}/deposit/deductions`)
+      .set('x-test-user', ownerUserId)
+      .send({ label: 'Clé perdue', amount: 5000 })
+      .expect(201);
+    await request(app.getHttpServer())
+      .patch(`/api/v1/deposit-deductions/${deduction.body.id}`)
+      .set('x-test-user', tenantUserId)
+      .send({ status: 'ACCEPTED' })
+      .expect(200);
+    const settled = await request(app.getHttpServer())
+      .post(`/api/v1/leases/${leaseId}/deposit/settle`)
+      .set('x-test-user', ownerUserId)
+      .send({})
+      .expect(201);
+    expect(settled.body.settlement).toMatchObject({
+      heldAmount: '80000',
+      refundAmount: '75000',
+    });
   });
 
   it('the owner is warned at J+25, once per day, on a lease closing without a refund', async () => {
@@ -445,7 +529,11 @@ describe('Deposits HTTP — caution (spec 04 P1)', () => {
     const alerts = await prisma.notification.findMany({
       where: { userId: ownerUserId, type: 'DEPOSIT_REFUND_DUE' },
     });
-    expect(alerts.some((n) => (n.payload as { leaseId?: string }).leaseId === leaseId)).toBe(true);
+    expect(
+      alerts.some(
+        (n) => (n.payload as { leaseId?: string }).leaseId === leaseId,
+      ),
+    ).toBe(true);
 
     // Idempotent within the day.
     await deposits.alertRefundsDue();

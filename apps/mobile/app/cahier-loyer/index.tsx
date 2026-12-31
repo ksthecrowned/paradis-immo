@@ -3,7 +3,11 @@ import { colors, radii, spacing } from '@/constants/theme';
 import { ensureAuthenticated } from '@/lib/auth-guard';
 import { fetchCatalogProperty } from '@/lib/catalog';
 import { getErrorMessage } from '@/lib/feedback';
-import { listMyLeases, type PublicLease } from '@/lib/leases';
+import {
+  isCurrentLease,
+  listMyLeases,
+  type PublicLease,
+} from '@/lib/leases';
 import { listMySolvencyChecks } from '@/lib/solvency';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
@@ -40,7 +44,7 @@ export default function CahierLoyerHubScreen(): React.JSX.Element {
         listMySolvencyChecks().catch(() => []),
       ]);
       setPendingSolvency(checks.filter((c) => c.status === 'PENDING').length);
-      const active = leases.filter((l) => l.status === 'ACTIVE');
+      const active = leases.filter(isCurrentLease);
       if (active.length === 1) {
         router.replace(`/portfolio/${active[0]!.propertyId}/rent`);
         return;

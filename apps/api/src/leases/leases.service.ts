@@ -23,6 +23,7 @@ import { ListLeasesDto } from './dto/list-leases.dto';
 import { MandateApprovalService } from '../mandates/mandate-approval.service';
 import type { PublicMandateApproval } from '../mandates/mandate-approval.service';
 import { AgencyAccessService } from '../mandates/agency-access.service';
+import { propertyManagerIds } from '../notifications/property-managers';
 import { UsersService } from '../users/users.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { OtpStore, OTP_MAX_ATTEMPTS } from '../auth/otp.store';
@@ -610,7 +611,7 @@ export class LeasesService {
     if (lease.status !== LeaseStatus.PENDING_SIGNATURE) {
       throw new BadRequestException({
         code: 'LEASE_NOT_SIGNABLE',
-        message: `Only PENDING_SIGNATURE leases can be signed (status: ${lease.status})`,
+        message: 'Ce bail n’attend pas de signature.',
       });
     }
 
@@ -618,7 +619,7 @@ export class LeasesService {
     if (this.alreadySigned(lease, party)) {
       throw new BadRequestException({
         code: 'ALREADY_SIGNED',
-        message: `The ${party.toLowerCase()} side already signed this lease`,
+        message: 'Vous avez déjà signé ce bail.',
       });
     }
 
@@ -626,7 +627,7 @@ export class LeasesService {
     if (!phone) {
       throw new BadRequestException({
         code: 'SIGN_PHONE_MISSING',
-        message: 'The signing account has no phone number',
+        message: 'Ajoutez un numéro de téléphone à votre compte pour signer.',
       });
     }
 
@@ -659,7 +660,7 @@ export class LeasesService {
       }
       throw new BadRequestException({
         code: 'SIGN_INVALID_CODE',
-        message: 'Invalid or expired signature code',
+        message: 'Ce code est faux ou expiré. Demandez-en un nouveau.',
       });
     }
     await this.otpStore.del(phone);
@@ -939,7 +940,7 @@ export class LeasesService {
     if (lease.status !== LeaseStatus.ACTIVE) {
       throw new BadRequestException({
         code: 'LEASE_NOT_ACTIVE',
-        message: `Notice only applies to ACTIVE leases (status: ${lease.status})`,
+        message: 'Le congé se donne sur un bail en cours.',
       });
     }
 
@@ -992,15 +993,32 @@ export class LeasesService {
         message: `No notice to withdraw (status: ${lease.status})`,
       });
     }
+    // Seule la partie qui a donné congé peut revenir dessus.
+    const givenByTenant =
+      lease.terminationInitiator === TerminationInitiator.TENANT;
     const isTenant = await this.isLeaseTenant(userId, leaseId, lease.tenantId);
-    await this.assertCanReadLease(userId, lease);
-    if (
-      !isTenant &&
-      !(await this.agencyAccess.canOperateOnProperty(userId, lease.propertyId))
-    ) {
+    if (!isTenant) {
+      await this.agencyAccess.assertCanOperateOnProperty(
+        userId,
+        lease.propertyId,
+      );
+    }
+    if (isTenant !== givenByTenant) {
       throw new ForbiddenException({
-        code: 'NOT_PROPERTY_OWNER',
-        message: 'Only the parties of the lease can withdraw the notice',
+        code: 'NOTICE_NOT_YOURS',
+        message: 'Seule la partie qui a donné congé peut le retirer.',
+      });
+    }
+    // Dépôt déjà rendu : le bail ne peut plus reprendre comme avant.
+    const settled = await this.prisma.depositSettlement.findUnique({
+      where: { leaseId },
+      select: { id: true },
+    });
+    if (settled) {
+      throw new BadRequestException({
+        code: 'DEPOSIT_ALREADY_SETTLED',
+        message:
+          'Le dépôt de garantie est déjà soldé : le congé ne peut plus être annulé.',
       });
     }
 
@@ -1027,6 +1045,13 @@ export class LeasesService {
       }
       return u;
     });
+    await this.notifyTermination(
+      updated,
+      givenByTenant
+        ? TerminationInitiator.TENANT
+        : TerminationInitiator.LANDLORD,
+      'LEASE_NOTICE_WITHDRAWN',
+    );
     return this.toPublic(updated);
   }
 
@@ -1056,18 +1081,32 @@ export class LeasesService {
       throw new BadRequestException({
         code: 'LEASE_NOTICE_NOT_ELAPSED',
         message:
-          'The notice period has not elapsed yet — the lease cannot be closed',
+          'Le préavis n’est pas terminé : le bail ne peut pas encore être clôturé.',
       });
     }
 
+    if (lease.status === LeaseStatus.ACTIVE && lease.endDate > now) {
+      throw new BadRequestException({
+        code: 'LEASE_NOTICE_REQUIRED',
+        message: 'Donnez d’abord congé : ce bail court encore.',
+      });
+    }
+
+    const lastDay = lease.terminationEffectiveAt ?? lease.endDate;
     const updated = await this.prisma.$transaction(async (tx) => {
       const u = await tx.lease.update({
         where: { id: leaseId },
         data: { status: LeaseStatus.TERMINATED, terminatedAt: now },
       });
+      // Les loyers dus avant la sortie restent dus : on n'annule que la suite
+      // et un dépôt de garantie jamais versé.
       await tx.rentSchedule.updateMany({
         where: {
           leaseId,
+          OR: [
+            { dueDate: { gt: lastDay } },
+            { kind: 'DEPOSIT', amountPaid: 0 },
+          ],
           status: {
             in: [
               RentScheduleStatus.PENDING,
@@ -1097,17 +1136,28 @@ export class LeasesService {
   private async notifyTermination(
     lease: Lease,
     initiator: TerminationInitiator,
+    type:
+      | 'LEASE_TERMINATION_NOTICE'
+      | 'LEASE_NOTICE_WITHDRAWN' = 'LEASE_TERMINATION_NOTICE',
   ): Promise<void> {
-    if (!lease.tenantId) return;
-    await this.notifications.send({
-      userId: lease.tenantId,
-      type: 'LEASE_TERMINATION_NOTICE',
-      payload: {
-        leaseId: lease.id,
-        initiator,
-        effectiveAt: lease.terminationEffectiveAt?.toISOString() ?? null,
-      },
-    });
+    // On prévient l'autre partie : celle qui donne congé le sait déjà.
+    const recipients =
+      initiator === TerminationInitiator.TENANT
+        ? await propertyManagerIds(this.prisma, lease.propertyId)
+        : lease.tenantId
+          ? [lease.tenantId]
+          : [];
+    for (const userId of recipients) {
+      await this.notifications.send({
+        userId,
+        type,
+        payload: {
+          leaseId: lease.id,
+          initiator,
+          effectiveAt: lease.terminationEffectiveAt?.toISOString() ?? null,
+        },
+      });
+    }
   }
 
   async getOne(userId: string, leaseId: string): Promise<PublicLease> {

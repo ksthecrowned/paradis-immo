@@ -30,6 +30,8 @@ export interface PublicPayment {
   expiresAt?: string;
   failureReason?: string;
   refundedAmount?: string;
+  /** Argent rendu au locataire : jamais une recette. */
+  isDepositRefund?: boolean;
   providerRef?: string;
 }
 
@@ -68,6 +70,16 @@ export async function listManagedPayments(
   return apiFetchPaginated<PublicPayment>(
     `/payments/managed${qs ? `?${qs}` : ''}`,
   );
+}
+
+/** Question posée avant de valider : encaisser et rendre sont deux gestes. */
+export function validationQuestion(
+  payment: { isDepositRefund?: boolean },
+  amount: string,
+): string {
+  return payment.isDepositRefund
+    ? `Confirmer que ${amount} ont été rendus au locataire ?`
+    : `Valider le paiement de ${amount} ?`;
 }
 
 export async function getPayment(id: string): Promise<PublicPayment> {
@@ -137,6 +149,11 @@ export function paymentStatusLabel(status: string): string {
     PENDING: 'En attente',
     FAILED: 'Échoué',
     CANCELLED: 'Annulé',
+    DISPUTED: 'En litige',
+    REFUNDED: 'Remboursé',
+    PARTIALLY_REFUNDED: 'Remboursé en partie',
+    EXPIRED: 'Expiré',
+    INITIATED: 'Initié',
   };
   return map[status] ?? status;
 }
@@ -145,7 +162,17 @@ export function paymentStatusTone(
   status: string,
 ): 'success' | 'warning' | 'danger' | 'neutral' {
   if (status === 'VALIDATED') return 'success';
-  if (status === 'PENDING_VALIDATION' || status === 'PENDING') return 'warning';
-  if (status === 'FAILED' || status === 'CANCELLED') return 'danger';
+  if (
+    [
+      'PENDING_VALIDATION',
+      'PENDING',
+      'DISPUTED',
+      'REFUNDED',
+      'PARTIALLY_REFUNDED',
+    ].includes(status)
+  ) {
+    return 'warning';
+  }
+  if (['FAILED', 'CANCELLED', 'EXPIRED'].includes(status)) return 'danger';
   return 'neutral';
 }

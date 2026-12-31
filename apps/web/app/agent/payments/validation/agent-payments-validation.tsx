@@ -15,6 +15,7 @@ import {
   validatePayment,
   type PublicPayment,
 } from '@/lib/agent/payments';
+import { validationQuestion } from '@/lib/owner/payments';
 import { RecordCashFromPaymentsPanel } from '@/components/payments/record-cash-from-payments-panel';
 import { ROUTES } from '@/lib/routes';
 import { useRequireSession } from '@/hooks/use-require-session';
@@ -74,7 +75,12 @@ export function AgentPaymentsValidationPage({
 
   const handleValidate = useCallback(
     async (payment: PublicPayment) => {
-      if (!await appDialog.confirm({ message: `Valider le paiement de ${formatMoney(payment.amount, payment.currency)} ?` })) {
+      if (!await appDialog.confirm({
+          message: validationQuestion(
+            payment,
+            formatMoney(payment.amount, payment.currency),
+          ),
+        })) {
         return;
       }
       setValidatingId(payment.id);
@@ -104,6 +110,16 @@ export function AgentPaymentsValidationPage({
         key: 'reference',
         label: 'Référence',
         sortable: true,
+        render: (_value, row) => (
+          <span>
+            {row.reference}
+            {row.isDepositRefund ? (
+              <span className="block text-sm font-semibold text-active">
+                Dépôt de garantie à rendre au locataire
+              </span>
+            ) : null}
+          </span>
+        ),
       },
       {
         key: 'amount',

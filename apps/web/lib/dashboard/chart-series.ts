@@ -41,7 +41,9 @@ const MONTH_SHORT = [
 ];
 
 function isValidated(p: PublicPayment): boolean {
-  return p.status === 'VALIDATED' || p.status === 'PAID';
+  return (
+    (p.status === 'VALIDATED' || p.status === 'PAID') && !p.isDepositRefund
+  );
 }
 
 function amountOf(p: PublicPayment): number {

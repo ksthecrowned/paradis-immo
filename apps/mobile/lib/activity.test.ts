@@ -111,6 +111,7 @@ describe('activity mappers', () => {
       dueDate: '2026-09-05',
       amount: 150000,
       status: 'PENDING',
+      kind: 'RENT',
       currency: 'XAF',
     };
     const rent = mapRentLineToActivityItem(lease, line, glance);

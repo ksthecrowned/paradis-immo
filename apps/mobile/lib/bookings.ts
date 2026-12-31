@@ -111,3 +111,16 @@ export function bookingStatusTone(
   if (status.startsWith('CANCELLED') || status === 'DECLINED' || status === 'EXPIRED') return 'danger';
   return 'neutral';
 }
+
+export interface StayArrival {
+  checkInFrom: string;
+  checkOutBefore: string;
+  arrivalInstructions: string | null;
+  address: string | null;
+  /** Adresse et consignes encore masquées (plus de 48 h avant l'arrivée). */
+  maskedBefore: boolean;
+}
+
+export async function getStayArrival(id: string): Promise<StayArrival> {
+  return apiFetch<StayArrival>(`/bookings/${id}/arrival`);
+}

@@ -13,7 +13,7 @@ Rôles : `GUEST`, `OWNER`, `MANAGER`, `AGENT` (hôte opérationnel).
 ### Écarts
 - Changement de dates et gestion des blocages de disponibilité ne sont pas implémentés.
 - La synchronisation iCal (import/export) n'est pas disponible.
-- Aucun écran web ne permet encore de gérer les réglages du séjour.
+- Les réglages du séjour et les tarifs par période ont un écran web depuis le 31 décembre 2026 (`/agent/portfolio/[id]/stay`, `/owner/properties/[id]/stay`).
 - Vérifier séparément la disponibilité transactionnelle et l'intégration des blocages avant de considérer les réservations robustes en concurrence.
 
 ## User stories
@@ -175,12 +175,12 @@ model CityTax { cityId String @id perPersonPerNight Decimal currency String }
 - Le total payé est égal à `priceBreakdown.total` et ne dépend d'aucun montant envoyé par le client.
 - Une annulation en politique Modérée 3 jours avant l'arrivée rembourse 50 % des nuits, la taxe de séjour à 100 %, et rien des frais de service.
 - L'annulation par l'hôte rembourse 100 %, frais de service inclus.
-- `GET bookings/:id/arrival` renvoie 403 plus de 48 h avant l'arrivée.
+- `GET bookings/:id/arrival` masque l'adresse et les consignes (`maskedBefore: true`) plus de 48 h avant l'arrivée.
 - Un événement iCal importé bloque les dates en moins de 30 minutes.
 
 ## Priorité
 - **P0** : [x] réservation/paiement avec transmission locale du `bookingId` et aperçu d'annulation ; [x] cycle hôte (acceptation/refus, check-in/out, annulation) ; [ ] confirmer l'atomicité de la disponibilité et le traitement des blocages.
-- **P1** : [x] devis, paramètres et tarifs saisonniers ; [x] déclaration de dégâts ; [ ] modification des dates ; [ ] écrans web de réglages et gestion du calendrier.
+- **P1** : [x] devis, paramètres et tarifs saisonniers ; [x] déclaration de dégâts ; [ ] modification des dates ; [x] écrans web de réglages ; [ ] gestion du calendrier.
 - **P2** : [ ] synchronisation iCal, gestion complète des blocages et automatisation de la caution/dommages.
 
 ## Delta d'implémentation
@@ -188,5 +188,5 @@ model CityTax { cityId String @id perPersonPerNight Decimal currency String }
 |---|---|---|---|
 | 07.1 | P0 | Garantir l'exclusion des chevauchements et vérifier les blocages de disponibilité au moment de réserver. | **Partiel.** Les parcours de réservation pour compte tiers et la liste des séjours gérés réutilisent désormais l'accès propriété par rôle/mandat actif ; la lecture des paramètres privés (dont les instructions d'arrivée) et tarifs saisonniers est aussi restreinte aux gestionnaires autorisés. L'audit de concurrence, de blocages et d'autorisation sur tout le cycle de réservation reste ouvert. |
 | 07.2 | P1 | Permettre au voyageur de changer les dates avec nouveau devis et ajustement de prix. | À faire |
-| 07.3 | P1 | Ajouter les écrans web de réglages du séjour et de gestion du calendrier. | À faire |
+| 07.3 | P1 | Ajouter les écrans web de réglages du séjour et de gestion du calendrier. | Partiel : réglages livrés ; calendrier à faire. |
 | 07.4 | P2 | Implémenter les blocages de disponibilité et la synchronisation iCal import/export. | À faire |

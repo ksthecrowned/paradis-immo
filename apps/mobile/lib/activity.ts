@@ -13,6 +13,7 @@ import {
 import { listMyBookings } from '@/lib/bookings';
 import { fetchCatalogProperty } from '@/lib/catalog';
 import {
+  isCurrentLease,
   getLeaseSchedule,
   listMyLeases,
   mapScheduleEntry,
@@ -83,7 +84,10 @@ async function resolveRentGlances(): Promise<Map<string, PropertyGlance>> {
         const schedule = await getLeaseSchedule(lease.id);
         for (const line of schedule.map(mapScheduleEntry)) {
           byScheduleId.set(line.id, {
-            title: `Loyer, ${line.label.toLowerCase()}`,
+            title:
+              line.kind === 'RENT'
+                ? `Loyer, ${line.label.toLowerCase()}`
+                : line.label,
             location: glanceOf(glances, lease.propertyId).title,
           });
         }
@@ -112,7 +116,7 @@ async function loadPaymentActivityItems(): Promise<ActivityItem[]> {
 
 async function loadRentActivityItems(): Promise<ActivityItem[]> {
   const leases = await listMyLeases();
-  const active = leases.filter((l) => l.status === 'ACTIVE');
+  const active = leases.filter(isCurrentLease);
   const rows: Array<{
     lease: PublicLease;
     line: ReturnType<typeof mapScheduleEntry>;

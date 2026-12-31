@@ -835,12 +835,32 @@ export class NotificationsService {
           payload,
           'refundDeadline',
         )}.`;
+      case 'LEASE_NOTICE_WITHDRAWN':
+        return 'Paradis Immo — le congé est annulé, le bail continue.';
       case 'LEASE_TERMINATION_NOTICE':
-        return `Paradis Immo — un congé a été déposé sur votre bail${
+        return `Paradis Immo — ${
+          payload.initiator === 'TENANT'
+            ? 'le locataire a donné congé'
+            : 'un congé a été donné sur votre bail'
+        }${
           this.stringField(payload, 'effectiveAt')
-            ? `, effectif au ${this.stringField(payload, 'effectiveAt')}`
+            ? `, départ le ${new Date(
+                this.stringField(payload, 'effectiveAt'),
+              ).toLocaleDateString('fr-FR', {
+                timeZone: 'Africa/Brazzaville',
+              })}`
             : ''
         }.`;
+      case 'INSPECTION_TO_SIGN':
+        return 'Paradis Immo — votre état des lieux est prêt. Relisez-le et signez-le dans l’app.';
+      case 'INSPECTION_SIGNED':
+        return 'Paradis Immo — le locataire a signé l’état des lieux.';
+      case 'INSPECTION_RESERVE_ADDED':
+        return 'Paradis Immo — le locataire a ajouté une réserve à l’état des lieux.';
+      case 'DISPUTE_RESOLVED':
+        return payload.accepted === true
+          ? 'Paradis Immo — votre contestation de paiement a été acceptée.'
+          : 'Paradis Immo — votre contestation de paiement n’a pas été retenue. Ouvrez l’app pour lire la réponse.';
       case 'DISPUTE_OPENED':
         return `Paradis Immo — un paiement a été contesté${
           this.stringField(payload, 'reason')
@@ -928,6 +948,8 @@ export class NotificationsService {
         return 'Restitution de caution à faire';
       case 'LEASE_TERMINATION_NOTICE':
         return 'Congé déposé';
+      case 'LEASE_NOTICE_WITHDRAWN':
+        return 'Congé annulé';
       case 'APPLICATION_SUBMITTED':
         return 'Candidature envoyée';
       case 'APPLICATION_ACCEPTED':
@@ -950,6 +972,14 @@ export class NotificationsService {
         return 'Avenant appliqué';
       case 'RENT_INDEXATION_PROPOSED':
         return 'Révision annuelle';
+      case 'INSPECTION_TO_SIGN':
+        return 'État des lieux à signer';
+      case 'INSPECTION_SIGNED':
+        return 'État des lieux signé';
+      case 'INSPECTION_RESERVE_ADDED':
+        return 'Réserve ajoutée';
+      case 'DISPUTE_RESOLVED':
+        return 'Réponse à votre contestation';
       case 'DISPUTE_OPENED':
         return 'Paiement contesté';
       case 'REFUND_DONE':

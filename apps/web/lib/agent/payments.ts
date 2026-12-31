@@ -12,6 +12,8 @@ export interface PublicPayment {
   validatedBy: string | null;
   validatedAt: string | null;
   createdAt: string;
+  /** Dépôt de garantie rendu au locataire : une sortie, pas un encaissement. */
+  isDepositRefund?: boolean;
 }
 
 export async function listPendingValidationPayments(): Promise<PublicPayment[]> {

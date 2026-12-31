@@ -1,25 +1,39 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
   Param,
   Post,
   Put,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ArrayMaxSize,
   IsArray,
   IsBoolean,
   IsEnum,
+  IsInt,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
+  Min,
+  MinLength,
   ValidateNested,
 } from 'class-validator';
 import { InspectionType, ItemCondition } from '@prisma/client';
 import { Type } from 'class-transformer';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiConsumes,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import { MAX_PHOTO_BYTES } from '../media/media.service';
 import { AppAuthGuard } from '../common/guards/auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/decorators/current-user.decorator';
@@ -29,14 +43,20 @@ import {
 } from './inspections.service';
 
 class InspectionItemDto {
-  @IsString() @MaxLength(200) label!: string;
+  @IsString() @MinLength(1) @MaxLength(200) label!: string;
   @IsEnum(ItemCondition) condition!: ItemCondition;
   @IsOptional() @IsString() @MaxLength(1000) comment?: string;
-  @IsOptional() @IsArray() @ArrayMaxSize(20) photoKeys?: string[];
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsString({ each: true })
+  photoKeys?: string[];
 }
 
 class InspectionRoomDto {
-  @IsString() @MaxLength(120) name!: string;
+  @IsString() @MinLength(1) @MaxLength(120) name!: string;
+  @IsArray()
+  @ArrayMaxSize(60)
   @Type(() => InspectionItemDto)
   @ValidateNested({ each: true })
   items!: InspectionItemDto[];
@@ -46,12 +66,31 @@ class CreateInspectionDto {
   @IsEnum(InspectionType) type!: InspectionType;
 }
 
+class MetersDto {
+  @IsOptional() @IsString() @MaxLength(40) water?: string;
+  @IsOptional() @IsString() @MaxLength(40) electricity?: string;
+}
+
+class KeyDto {
+  @IsString() @MinLength(1) @MaxLength(80) label!: string;
+  @IsInt() @Min(0) @Max(50) count!: number;
+}
+
 class UpdateInspectionDto implements UpdateInspectionPayload {
   @IsOptional() @IsString() @MaxLength(2000) generalComment?: string;
-  @IsOptional() meters?: { water?: string; electricity?: string };
   @IsOptional()
-  keys?: Array<{ label: string; count: number }>;
+  @Type(() => MetersDto)
+  @ValidateNested()
+  meters?: MetersDto;
   @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @Type(() => KeyDto)
+  @ValidateNested({ each: true })
+  keys?: KeyDto[];
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(40)
   @Type(() => InspectionRoomDto)
   @ValidateNested({ each: true })
   rooms?: InspectionRoomDto[];
@@ -63,8 +102,12 @@ class SignInspectionDto {
 }
 
 class ReserveDto {
-  @IsString() @MaxLength(2000) text!: string;
-  @IsOptional() @IsArray() @ArrayMaxSize(10) photoKeys?: string[];
+  @IsString() @MinLength(3) @MaxLength(2000) text!: string;
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsString({ each: true })
+  photoKeys?: string[];
 }
 
 @ApiTags('Inspections')
@@ -82,6 +125,39 @@ export class InspectionsController {
     @Body() dto: CreateInspectionDto,
   ) {
     return this.inspections.create(current.userId, leaseId, dto.type);
+  }
+
+  @Get('leases/:id/inspections')
+  @ApiOperation({ summary: 'États des lieux du bail (entrée, sortie)' })
+  listForLease(
+    @CurrentUser() current: AuthenticatedUser,
+    @Param('id') leaseId: string,
+  ) {
+    return this.inspections.listForLease(current.userId, leaseId);
+  }
+
+  @Post('inspections/:id/photos')
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: MAX_PHOTO_BYTES + 1024 * 1024 },
+    }),
+  )
+  @ApiOperation({ summary: 'Photo privée, à placer ensuite dans photoKeys' })
+  uploadPhoto(
+    @CurrentUser() current: AuthenticatedUser,
+    @Param('id') id: string,
+    @UploadedFile()
+    file:
+      { buffer: Buffer; originalname: string; mimetype: string } | undefined,
+  ) {
+    if (!file?.buffer?.length) {
+      throw new BadRequestException({
+        code: 'FILE_REQUIRED',
+        message: 'Choisissez une photo.',
+      });
+    }
+    return this.inspections.uploadPhoto(current.userId, id, file);
   }
 
   @Put('inspections/:id')

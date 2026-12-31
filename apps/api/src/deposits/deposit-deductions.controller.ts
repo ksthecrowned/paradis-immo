@@ -1,4 +1,12 @@
-import { Body, Controller, Param, Patch, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  HttpCode,
+  Param,
+  Patch,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AppAuthGuard } from '../common/guards/auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -13,10 +21,20 @@ import { UpdateDeductionDto } from './dto/update-deduction.dto';
 export class DepositDeductionsController {
   constructor(private readonly deposits: DepositsService) {}
 
+  @Delete(':id')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Manager drops a deduction not yet accepted' })
+  async remove(
+    @CurrentUser() current: AuthenticatedUser,
+    @Param('id') id: string,
+  ): Promise<void> {
+    await this.deposits.removeDeduction(current.userId, id);
+  }
+
   @Patch(':id')
   @ApiOperation({
     summary:
-      'Tenant contests a deduction (CONTESTED) within 15 days; manager accepts it (ACCEPTED)',
+      'Tenant accepts or contests (15 days); manager confirms afterwards',
   })
   update(
     @CurrentUser() current: AuthenticatedUser,

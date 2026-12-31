@@ -32,8 +32,16 @@ export function resolveNotificationRoute(
     return { pathname: '/offers/[id]', params: { id: offerId } };
   }
 
+  const inspectionId = data.inspectionId;
+  if (typeof inspectionId === 'string' && inspectionId.length > 0) {
+    return { pathname: '/inspections/[id]', params: { id: inspectionId } };
+  }
+
   const paymentId = data.paymentId;
   if (typeof paymentId === 'string' && paymentId.length > 0) {
+    if (data.type === 'DISPUTE_RESOLVED') {
+      return { pathname: '/disputes/[paymentId]', params: { paymentId } };
+    }
     return { pathname: '/payment/[id]', params: { id: paymentId } };
   }
 
@@ -41,6 +49,16 @@ export function resolveNotificationRoute(
   const visitId = data.visitId;
   if (typeof visitId === 'string' && visitId.length > 0) {
     return { pathname: '/visit-detail/[id]', params: { id: visitId } };
+  }
+
+  const leaseId = data.leaseId;
+  if (typeof leaseId === 'string' && leaseId.length > 0) {
+    return {
+      pathname: String(data.type).startsWith('DEPOSIT_')
+        ? '/leases/[id]/deposit'
+        : '/leases/[id]',
+      params: { id: leaseId },
+    };
   }
 
   const propertyId = data.propertyId;

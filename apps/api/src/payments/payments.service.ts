@@ -75,6 +75,12 @@ export interface PaymentAllocationInput {
   rentScheduleId?: string;
 }
 
+/** Restitution de dépôt créée par `DepositsService.settleDeposit`. */
+function isDepositRefund(payment: { metadata: Prisma.JsonValue }): boolean {
+  const meta = (payment.metadata ?? {}) as PaymentMetadata;
+  return meta.type === 'DEPOSIT_REFUND';
+}
+
 export interface PublicPayment {
   id: string;
   userId: string;
@@ -95,6 +101,8 @@ export interface PublicPayment {
   failureReason: string | null;
   refundedAmount: string;
   allocations: PublicAllocation[];
+  /** Argent rendu au locataire : à ne pas compter comme une recette. */
+  isDepositRefund: boolean;
   createdAt: string;
 }
 
@@ -445,7 +453,8 @@ export class PaymentsService {
           type: 'RENT_SCHEDULE',
           id: schedule.id,
           metaKey: 'rentScheduleId',
-          due: schedule.amount.add(schedule.lateFee).sub(schedule.amountPaid),
+          // Une pénalité a sa propre échéance : `amount` la contient déjà.
+          due: schedule.amount.sub(schedule.amountPaid),
           currency: schedule.currency,
           meta: { rentScheduleId: schedule.id },
           partial: {
@@ -944,6 +953,36 @@ export class PaymentsService {
   }
 
   /**
+   * L'argent a été rendu au locataire. L'écriture `DEPOSIT_OUT` existe déjà
+   * depuis la clôture du dépôt : aucune allocation ni recette à créer.
+   */
+  private async confirmDepositRefund(
+    managerId: string,
+    payment: Payment & { allocations: PaymentAllocation[] },
+  ): Promise<PublicPayment> {
+    await this.assertCanManagePayment(managerId, payment);
+    if (payment.status === PaymentStatus.VALIDATED) {
+      return this.toPublic(payment);
+    }
+    if (payment.status !== PaymentStatus.PENDING_VALIDATION) {
+      throw new BadRequestException({
+        code: 'PAYMENT_NOT_VALIDATABLE',
+        message: 'Cette restitution ne peut plus être confirmée.',
+      });
+    }
+    const updated = await this.prisma.payment.update({
+      where: { id: payment.id },
+      data: {
+        status: PaymentStatus.VALIDATED,
+        validatedBy: managerId,
+        validatedAt: new Date(),
+      },
+      include: { allocations: true },
+    });
+    return this.toPublic(updated);
+  }
+
+  /**
    * Cash payments require manual validation by an agent/owner. This flips
    * the status to `VALIDATED`, creates `PaymentAllocation`s, and updates the
    * linked `RentSchedule` rows to `PAID` (only when fully allocated).
@@ -962,6 +1001,9 @@ export class PaymentsService {
         code: 'PAYMENT_NOT_FOUND',
         message: 'Payment does not exist',
       });
+    }
+    if (isDepositRefund(payment)) {
+      return this.confirmDepositRefund(agentUserId, payment);
     }
     if (payment.method !== 'CASH') {
       throw new BadRequestException({
@@ -1980,7 +2022,13 @@ export class PaymentsService {
     if (open) {
       throw new ConflictException({
         code: 'DISPUTE_ALREADY_OPEN',
-        message: 'An open dispute already exists for this payment',
+        message: 'Une contestation est déjà en cours pour ce paiement.',
+      });
+    }
+    if (isDepositRefund(payment)) {
+      throw new BadRequestException({
+        code: 'DISPUTE_NOT_ALLOWED',
+        message: 'Une restitution se discute avec l’agence, par message.',
       });
     }
     const disputable: PaymentStatus[] = [
@@ -1990,14 +2038,14 @@ export class PaymentsService {
     if (!disputable.includes(payment.status)) {
       throw new BadRequestException({
         code: 'DISPUTE_NOT_ALLOWED',
-        message: `A payment in status ${payment.status} cannot be disputed`,
+        message: 'Seul un paiement validé peut être contesté.',
       });
     }
     const age = Date.now() - payment.createdAt.getTime();
     if (age > 30 * 86_400_000) {
       throw new BadRequestException({
         code: 'DISPUTE_WINDOW_CLOSED',
-        message: 'A dispute can only be opened within 30 days of the payment',
+        message: 'Le délai de 30 jours pour contester ce paiement est passé.',
       });
     }
 
@@ -2025,6 +2073,16 @@ export class PaymentsService {
       reason: input.reason,
     });
     return this.toPublicDispute(dispute);
+  }
+
+  /** `GET disputes/mine` — contestations ouvertes par l'utilisateur. */
+  async listMyDisputes(userId: string): Promise<PublicDispute[]> {
+    const rows = await this.prisma.paymentDispute.findMany({
+      where: { openedById: userId },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    });
+    return rows.map((row) => this.toPublicDispute(row));
   }
 
   /** `GET disputes/managed` — litiges du périmètre (admin : tous). */
@@ -2103,6 +2161,13 @@ export class PaymentsService {
       }
     }
 
+    if (dispute.status.startsWith('RESOLVED')) {
+      throw new ConflictException({
+        code: 'DISPUTE_ALREADY_RESOLVED',
+        message: 'Ce litige a déjà reçu une réponse.',
+      });
+    }
+
     const allowed = [
       'AWAITING_MANAGER',
       'RESOLVED_ACCEPTED',
@@ -2135,6 +2200,14 @@ export class PaymentsService {
       }
       return row;
     });
+    if (resolving) {
+      await this.events.emit(DOMAIN_EVENTS.PAYMENT_DISPUTE_RESOLVED, {
+        paymentId: dispute.paymentId,
+        disputeId: dispute.id,
+        openedBy: dispute.openedById,
+        accepted: input.status === 'RESOLVED_ACCEPTED',
+      });
+    }
     return this.toPublicDispute(updated);
   }
 
@@ -2217,6 +2290,13 @@ export class PaymentsService {
     }
     if (payment.bookingId) {
       return this.targetPropertyId('bookingId', payment.bookingId);
+    }
+    if (isDepositRefund(payment) && typeof meta.leaseId === 'string') {
+      const lease = await this.prisma.lease.findUnique({
+        where: { id: meta.leaseId },
+        select: { propertyId: true },
+      });
+      return lease?.propertyId ?? null;
     }
     return null;
   }
@@ -2388,7 +2468,9 @@ export class PaymentsService {
   async listPendingValidation(userId: string): Promise<PublicPayment[]> {
     const managed = await this.listManaged(userId);
     return managed.filter(
-      (p) => p.method === 'CASH' && p.status === 'PENDING_VALIDATION',
+      (p) =>
+        (p.method === 'CASH' || p.isDepositRefund) &&
+        p.status === 'PENDING_VALIDATION',
     );
   }
 
@@ -2543,7 +2625,16 @@ export class PaymentsService {
       })
       .map((p) => p.id);
 
-    return Array.from(new Set([...allocatedIds, ...pendingIds]));
+    const refunds =
+      leaseIds.length === 0
+        ? []
+        : await this.prisma.depositSettlement.findMany({
+            where: { leaseId: { in: leaseIds }, payoutId: { not: null } },
+            select: { payoutId: true },
+          });
+    const refundIds = refunds.flatMap((r) => (r.payoutId ? [r.payoutId] : []));
+
+    return Array.from(new Set([...allocatedIds, ...pendingIds, ...refundIds]));
   }
 
   /**
@@ -2865,6 +2956,7 @@ export class PaymentsService {
         amount: a.amount.toString(),
         rentScheduleId: a.rentScheduleId,
       })),
+      isDepositRefund: isDepositRefund(p),
       createdAt: p.createdAt.toISOString(),
     };
   }

@@ -156,6 +156,23 @@ async function seedLease(input: {
     update: lease,
   });
 
+  // Dépôt versé à l'entrée : sans cette ligne, l'agence ne détient rien.
+  const depositId = id(`schedule:${input.key}:deposit`);
+  const depositLine = {
+    leaseId,
+    dueDate: start,
+    kind: 'DEPOSIT' as const,
+    amount: input.rent * 2,
+    amountPaid: input.rent * 2,
+    currency: 'XAF',
+    status: 'PAID' as const,
+  };
+  await prisma.rentSchedule.upsert({
+    where: { id: depositId },
+    create: { id: depositId, ...depositLine },
+    update: depositLine,
+  });
+
   const total = input.rent + input.charges;
   for (let i = -input.since; i <= 2; i += 1) {
     const due = month(i);
@@ -217,6 +234,118 @@ async function seedLease(input: {
       update: payment,
     });
   }
+}
+
+/** État des lieux d'entrée signé des deux côtés, base de la comparaison. */
+async function seedCheckIn(key: string, monthsAgo: number): Promise<void> {
+  const leaseId = id(`lease:${key}`);
+  const at = month(-monthsAgo, 1);
+  if (
+    await prisma.inspection.findUnique({
+      where: { leaseId_type: { leaseId, type: 'CHECK_IN' } },
+    })
+  ) {
+    return;
+  }
+  await prisma.inspection.create({
+    data: {
+      id: id(`inspection:${key}`),
+      leaseId,
+      type: 'CHECK_IN',
+      performedById: SEED_IDS.userAgent,
+      performedAt: at,
+      managerSignedAt: at,
+      tenantSignedAt: at,
+      reservesUntil: new Date(at.getTime() + 10 * 86_400_000),
+      meters: { water: '1204', electricity: '8451' },
+      keys: [
+        { label: 'Porte d’entrée', count: 2 },
+        { label: 'Portail', count: 1 },
+      ],
+      rooms: {
+        create: [
+          {
+            name: 'Salon',
+            position: 0,
+            items: {
+              create: [
+                { label: 'Murs', condition: 'GOOD', photoKeys: [] },
+                { label: 'Sol carrelé', condition: 'GOOD', photoKeys: [] },
+                { label: 'Climatiseur', condition: 'NEW', photoKeys: [] },
+              ],
+            },
+          },
+          {
+            name: 'Cuisine',
+            position: 1,
+            items: {
+              create: [
+                { label: 'Évier', condition: 'GOOD', photoKeys: [] },
+                {
+                  label: 'Plan de travail',
+                  condition: 'WORN',
+                  comment: 'Rayures près de la plaque.',
+                  photoKeys: [],
+                },
+              ],
+            },
+          },
+          {
+            name: 'Chambre',
+            position: 2,
+            items: {
+              create: [
+                { label: 'Fenêtre', condition: 'GOOD', photoKeys: [] },
+                { label: 'Placard', condition: 'GOOD', photoKeys: [] },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  });
+}
+
+async function seedStay(
+  key: string,
+  propertyId: string,
+  startsInDays: number,
+  status: 'CONFIRMED' | 'COMPLETED',
+): Promise<void> {
+  const rate = 45_000;
+  const settings = {
+    baseNightlyRate: rate,
+    checkInFrom: '15:00',
+    checkOutBefore: '11:00',
+    houseRules: 'Logement non-fumeur. Pas de fête.',
+    arrivalInstructions:
+      'Le gardien vous remet les clés au portail. Le code Wi-Fi est affiché dans l’entrée.',
+  };
+  await prisma.stayListingSettings.upsert({
+    where: { propertyId },
+    create: { propertyId, ...settings },
+    update: settings,
+  });
+  const day = (offset: number): Date => {
+    const date = new Date(now.getTime() + offset * 86_400_000);
+    date.setUTCHours(12, 0, 0, 0);
+    return date;
+  };
+  const booking = {
+    propertyId,
+    userId: SEED_IDS.userQaTenant,
+    startDate: day(startsInDays),
+    endDate: day(startsInDays + 3),
+    totalPrice: rate * 3,
+    currency: 'XAF',
+    status,
+    guests: 2,
+  };
+  await prisma.booking.upsert({
+    where: { id: id(`stay:${key}`) },
+    create: { id: id(`stay:${key}`), ...booking },
+    update: booking,
+  });
 }
 
 async function seedVisit(
@@ -295,6 +424,9 @@ async function main(): Promise<void> {
     since: 14,
     unpaid: 0,
   });
+  await seedCheckIn('centre-ville', 9);
+  await seedStay('a-venir', SEED_IDS.propShort, 1, 'CONFIRMED');
+  await seedStay('passe', SEED_IDS.propShort, -20, 'COMPLETED');
   await seedVisit('villa-1', SEED_IDS.propSale, 2, 'CONFIRMED');
   await seedVisit('villa-2', SEED_IDS.propSale, 26, 'PENDING');
   await seedVisit('duplex', SEED_IDS.propUnderOffer, 50, 'PENDING');
@@ -354,7 +486,7 @@ async function main(): Promise<void> {
   });
   await seedOffer('villa', SEED_IDS.propSale, 62_000_000);
   console.log(
-    '✓ Démo : 2 baux, loyers et paiements, 3 visites, 2 tickets, 1 candidature, 2 conversations, 1 offre',
+    '✓ Démo : 2 baux, loyers et paiements, 1 état des lieux, 2 séjours, 3 visites, 2 tickets, 1 candidature, 2 conversations, 1 offre',
   );
 }
 

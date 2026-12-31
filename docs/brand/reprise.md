@@ -1,14 +1,23 @@
 # Refonte visuelle : où reprendre
 
-État au 31 décembre 2026. La charte « Claustra » est dans les commits `4a16407` et `95a561e` ; la refonte des écrans est dans `99d306a`. Tout est en local sur `main` : **rien n'est poussé**.
+État au 31 décembre 2026. La charte « Claustra » est dans les commits `4a16407` et `95a561e` ; la refonte des écrans est dans `99d306a` ; le lot 2 est dans `ac5542a`. Tout est en local sur `main` : **rien n'est poussé**.
 
 ## Où le travail s'est arrêté
 
-Les lots 1 (refonte visuelle) et 2 (messagerie et offres d'achat) sont livrés. **Le lot 3 n'a pas commencé.** Pour reprendre :
+Les lots 1 (refonte visuelle), 2 (messagerie et offres d'achat) et 3 (bail, états des lieux, séjours, avis) sont livrés. **Le lot 4 n'a pas commencé.** Pour reprendre :
 
-1. **Regarder le résultat.** `pnpm --filter api prisma:seed-demo` ajoute aussi deux conversations et une offre. Dans l'app : l'icône de messages en haut de l'accueil, puis une annonce en vente. Sur le site : « Messages » et « Vente, Offres ».
+1. **Regarder le résultat.** Relancer `pnpm --filter api prisma:seed-demo` : il ajoute un dépôt versé, un état des lieux d'entrée et deux séjours. Dans l'app : « Mon bail », puis « Mon dossier ». Sur le site : un bail, puis « États des lieux » et « Dépôt de garantie » ; un bien loué à la nuit, puis « Régler le séjour ».
 2. **Faire les contrôles restants** de la section « Vérifié ».
-3. **Commencer le lot 3**, décrit dans « Reste à faire ».
+3. **Commencer le lot 4**, décrit dans « Reste à faire ».
+
+## Lot 3 : bail, états des lieux, séjours et avis
+
+- **App** : signer le bail avec un code WhatsApp, donner congé et l'annuler, lire et signer un état des lieux, ajouter une réserve, accepter ou contester une retenue sur le dépôt, contester un paiement et lire la réponse, voir les consignes d'arrivée d'un séjour, noter l'agence.
+- **Site** : `/agent/inspections/[id]` et `/owner/inspections/[id]` (pièce par pièce, avec photos), cartes « États des lieux » et « Dépôt de garantie » dans le bail, `/agent/portfolio/[id]/stay` et `/owner/properties/[id]/stay` pour les réglages d'un séjour.
+- **Règles retenues** : l'agence signe l'état des lieux en premier, le locataire ensuite, puis plus rien ne change. Le locataire a 15 jours pour répondre à une retenue. Seule la partie qui a donné congé peut l'annuler, et plus une fois le dépôt soldé. La clôture garde les loyers impayés.
+- **Défauts corrigés dans l'API** : une pénalité de retard était facturée deux fois au locataire ; il pouvait modifier l'état des lieux signé par l'agence ; le dépôt à rendre était calculé sur le montant prévu et non versé, et sa remise ne pouvait jamais être confirmée ; une retenue pouvait être imposée sans délai de réponse ; l'agence n'était pas prévenue d'un congé ; chaque partie pouvait annuler le congé de l'autre ; clôturer un bail effaçait les loyers impayés ; les réglages d'un séjour étaient toujours refusés et l'hôte pouvait fixer la commission de la plateforme ; les clients d'un bien sous mandat ne pouvaient pas noter l'agence.
+- **Défauts corrigés dans l'app** : après un congé, le logement disparaissait de « Mes locations » ; le solde d'un loyer payé en partie ne pouvait pas être réglé.
+- **Pas fait** : photos ajoutées depuis l'app, signature de l'état des lieux par code, PDF de l'état des lieux, changement de dates d'un séjour, calendrier et iCal. L'envoi réel de photos vers le stockage n'a pas été essayé.
 
 ## Lot 2 : messagerie et offres d'achat
 
@@ -37,6 +46,7 @@ Les lots 1 (refonte visuelle) et 2 (messagerie et offres d'achat) sont livrés. 
 
 | Partie | Résultat |
 |---|---|
+| Lot 3 | Parcours joués dans un navigateur : congé donné et annulé, état des lieux rempli, signé et réservé, retenue contestée, dépôt soldé et rendu, contestation de paiement et réponse, réglages d'un séjour puis consignes d'arrivée, avis, signature d'un bail par code. API : 793 tests réussis sur 794, même échec que le lot 2. Mobile : 131 sur 132, même échec de fuseau horaire |
 | Lot 2 | Parcours complet joué dans un navigateur : message, réponse, offre, transmission, contre-offre, acceptation, compromis, annulation. API : 787 tests réussis sur 788 ; l'échec vient du dossier `scripts` absent de la copie |
 | Web | Build réussi, types et lint sans erreur. Pages principales regardées en clair, en sombre et en largeur téléphone. Rappel, confirmation de visite et relance testés jusqu'à l'API |
 | Mobile | Types sans erreur hors fichiers de test. Écrans principaux regardés dans un navigateur, en clair et en sombre. Tests : 125 réussis sur 126 ; l'échec (`activity.test.ts`) vient du fuseau horaire attendu par le test |
@@ -50,8 +60,6 @@ Ordre proposé, pas encore validé. L'API existe déjà pour ces fonctions ; vé
 
 | Lot | Écrans à créer | Point de départ |
 |---|---|---|
-| 3 | États des lieux ; sur mobile, signature et résiliation du bail, dépôt de garantie, litiges | [Spec 04](../specs/04-bail-caution-etats-des-lieux.md), `apps/api/src/leases`, `apps/api/src/deposits` |
-| 3 | Réglages d'arrivée et de départ des séjours, avis | [Spec 07](../specs/07-sejours-courte-duree.md) |
 | 4 | Membres de l'équipe, invitations, zones de service | [Spec 02](../specs/02-organisations-equipes.md), `apps/api/src/organizations` |
 | 4 | Versements et rapprochement côté administration | [Spec 05](../specs/05-paiements-remboursements-reversements.md), `apps/api/src/payouts` |
 | 5 | Vérification d'identité, double authentification, appareils connectés, changement de numéro | [Spec 01](../specs/01-compte-securite-conformite.md) |

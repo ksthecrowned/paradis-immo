@@ -1,5 +1,7 @@
 'use client';
 
+import { DepositCard } from '@/components/leases/deposit-card';
+import { InspectionsCard } from '@/components/leases/inspections-card';
 import { PaymentMonths } from '@/components/leases/payment-months';
 import { ReminderPanel } from '@/components/leases/reminder-panel';
 import { appDialog } from '@/components/dialogs/app-dialog';
@@ -41,11 +43,7 @@ import {
   type LeaseDocumentType,
 } from '@/lib/owner/lease-documents';
 import {
-  deductionStatusLabel,
-  deductionStatusTone,
   getLeaseDeposit,
-  proposeDeduction,
-  settleDeposit,
   type PublicDepositSummary,
 } from '@/lib/owner/deposits';
 import {
@@ -298,15 +296,31 @@ export function LeaseDetail({
   }, [leaseId, runAction]);
 
   const handleTerminate = useCallback(async () => {
-    const requestedEndDate = await appDialog.prompt({ message: 'Date de sortie souhaitée (AAAA-MM-JJ) ?', defaultValue: new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10) });
-    if (!requestedEndDate) return;
+    const months = lease?.noticeMonthsLandlord ?? 6;
+    const earliest = new Date();
+    earliest.setMonth(earliest.getMonth() + months);
+    const answer = await appDialog.prompt({
+      title: 'Donner congé au locataire',
+      message: `Le préavis du bail est de ${months} mois. La sortie ne peut pas avoir lieu avant le ${formatDate(earliest.toISOString())}.`,
+      label: 'Date de sortie (jour/mois/année)',
+      defaultValue: earliest.toLocaleDateString('fr-FR'),
+      confirmLabel: 'Donner congé',
+      variant: 'danger',
+    });
+    if (!answer) return;
+    const [day, month, year] = answer.trim().split(/[/.-]/).map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (Number.isNaN(date.getTime()) || date.getUTCDate() !== day) {
+      setError('Date illisible. Écrivez-la comme 30/06/2027.');
+      return;
+    }
     void runAction('terminate', () =>
       terminateLease(leaseId, {
-        initiator: role === 'agent' ? 'LANDLORD' : 'LANDLORD',
-        requestedEndDate,
+        initiator: 'LANDLORD',
+        requestedEndDate: date.toISOString().slice(0, 10),
       }),
     );
-  }, [leaseId, role, runAction]);
+  }, [lease?.noticeMonthsLandlord, leaseId, runAction, setError]);
 
   const handleWithdrawTermination = useCallback(async () => {
     if (!await appDialog.confirm({ message: 'Retirer le congé déposé ?' })) return;
@@ -316,28 +330,6 @@ export function LeaseDetail({
   const handleClose = useCallback(async () => {
     if (!await appDialog.confirm({ message: 'Clôturer ce bail ? Le bien redevient disponible.' })) return;
     void runAction('close', () => closeLease(leaseId));
-  }, [leaseId, runAction]);
-
-  const handleProposeDeduction = useCallback(async () => {
-    const label = await appDialog.prompt({ message: 'Motif de la retenue ?', defaultValue: 'Dégâts constatés à la sortie' });
-    if (!label) return;
-    const raw = await appDialog.prompt({ message: 'Montant de la retenue (XAF) ?', defaultValue: '25000' });
-    if (!raw) return;
-    const amount = Number(raw);
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setError('Montant de retenue invalide.');
-      return;
-    }
-    void runAction('deduction', () => proposeDeduction(leaseId, { label, amount }));
-  }, [leaseId, runAction, setError]);
-
-  const handleSettleDeposit = useCallback(async () => {
-    if (
-      !await appDialog.confirm({ message: 'Régler la caution ? Le reversement est créé pour validation et la sortie est inscrite au grand livre.' })
-    ) {
-      return;
-    }
-    void runAction('settle', () => settleDeposit(leaseId));
   }, [leaseId, runAction]);
 
   const handleFormalNotice = useCallback(async () => {
@@ -589,6 +581,7 @@ export function LeaseDetail({
             ) : null}
             {lease.status === 'TERMINATING' ? (
               <>
+                {lease.terminationInitiator === 'TENANT' ? null : (
                 <button
                   type="button"
                   disabled={action !== null}
@@ -597,6 +590,7 @@ export function LeaseDetail({
                 >
                   {action === 'withdraw' ? 'Retrait…' : 'Retirer le congé'}
                 </button>
+                )}
                 <button
                   type="button"
                   disabled={action !== null}
@@ -682,7 +676,7 @@ export function LeaseDetail({
           {schedule.length === 0 ? (
             <p className="text-sm text-muted">Aucune échéance générée.</p>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+            <div className="relative overflow-x-auto rounded-2xl border border-border bg-card">
               <table className="w-full min-w-md text-left text-sm">
                 <thead>
                   <tr className="border-b border-border bg-card text-muted">
@@ -810,7 +804,7 @@ export function LeaseDetail({
           {amendments.length === 0 ? (
             <p className="text-sm text-muted">Aucun avenant sur ce bail.</p>
           ) : (
-            <div className="overflow-x-auto rounded-md border border-border">
+            <div className="relative overflow-x-auto rounded-md border border-border">
               <table className="w-full min-w-lg text-left text-sm">
                 <thead>
                   <tr className="border-b border-border bg-card text-muted">
@@ -1093,7 +1087,9 @@ export function LeaseDetail({
               Congé
             </p>
             <p className="mt-1 text-sm text-active">
-              Déposé par {lease.terminationInitiator ?? '—'}
+              {lease.terminationInitiator === 'TENANT'
+                ? 'Donné par le locataire'
+                : 'Donné par le bailleur'}
               {lease.terminationNoticeAt
                 ? ` le ${formatDate(lease.terminationNoticeAt)}`
                 : ''}
@@ -1190,124 +1186,9 @@ export function LeaseDetail({
         ) : null}
       </div>
 
-      {deposit ? (
-        <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[17px] font-bold text-active">Caution</h2>
-            <div className="flex flex-wrap gap-2">
-              {deposit.leaseStatus === 'TERMINATING' ||
-              deposit.leaseStatus === 'TERMINATED' ? (
-                <>
-                  <button
-                    type="button"
-                    disabled={action !== null || Boolean(deposit.settlement)}
-                    onClick={handleProposeDeduction}
-                    className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-active hover:bg-card-hover disabled:opacity-50"
-                  >
-                    {action === 'deduction' ? 'Envoi…' : 'Proposer une retenue'}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={action !== null || Boolean(deposit.settlement)}
-                    onClick={handleSettleDeposit}
-                    className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
-                  >
-                    {action === 'settle' ? 'Règlement…' : 'Régler la caution'}
-                  </button>
-                </>
-              ) : null}
-            </div>
-          </div>
-          <div className="grid gap-2 text-sm">
-            <p className="text-muted">
-              Caution contractuelle :{' '}
-              <span className="text-active">
-                {formatMoney(deposit.depositAmount, deposit.currency)}
-              </span>
-            </p>
-            <p className="text-muted">
-              Encaissée :{' '}
-              <span className="text-active">
-                {formatMoney(deposit.heldAmount, deposit.currency)}
-              </span>
-              {deposit.schedule
-                ? ` (échéance du ${formatDate(deposit.schedule.dueDate)} — ${deposit.schedule.status})`
-                : ''}
-            </p>
-            <p className="text-muted">
-              Retenus acceptées :{' '}
-              <span className="text-active">
-                {formatMoney(deposit.deductedTotal, deposit.currency)}
-              </span>
-            </p>
-            <p className="text-muted">
-              En attente d’arbitrage :{' '}
-              <span className="text-active">
-                {formatMoney(deposit.openTotal, deposit.currency)}
-              </span>
-            </p>
-          </div>
-          {deposit.refundDeadline ? (
-            <p className="text-xs text-muted">
-              Restitution à effectuer avant le {formatDate(deposit.refundDeadline)}{' '}
-              (30 jours après la sortie).
-            </p>
-          ) : null}
-          {deposit.deductions.length > 0 ? (
-            <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-              <table className="w-full min-w-md text-left text-sm">
-                <thead>
-                  <tr className="border-b border-border bg-card text-muted">
-                    <th className="px-3 py-2 font-medium">Motif</th>
-                    <th className="px-3 py-2 font-medium">Montant</th>
-                    <th className="px-3 py-2 font-medium">Statut</th>
-                    <th className="px-3 py-2 font-medium">Contestation</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {deposit.deductions.map((row) => (
-                    <tr key={row.id} className="border-b border-border/60">
-                      <td className="px-3 py-2">{row.label}</td>
-                      <td className="whitespace-nowrap px-3 py-3">
-                        {formatMoney(row.amount, deposit.currency)}
-                      </td>
-                      <td className="px-3 py-2">
-                        <StatusBadge
-                          label={deductionStatusLabel(row.status)}
-                          tone={deductionStatusTone(row.status)}
-                        />
-                      </td>
-                      <td className="px-3 py-2 text-xs text-muted">
-                        {row.tenantComment ?? '—'}
-                        {row.contestable
-                          ? ` · contestable jusqu’au ${formatDate(row.contestableUntil)}`
-                          : ''}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : null}
-          {deposit.settlement ? (
-            <p className="text-sm text-muted">
-              Restitution :{' '}
-              {formatMoney(
-                deposit.settlement.refundAmount,
-                deposit.currency,
-              )}{' '}
-              après retenues de{' '}
-              {formatMoney(deposit.settlement.deducted, deposit.currency)}
-              {deposit.settlement.settledAt
-                ? ` — réglée le ${formatDate(deposit.settlement.settledAt)}`
-                : ''}
-              {deposit.settlement.payoutId
-                ? ' · reversement à valider'
-                : ''}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
+      <InspectionsCard leaseId={leaseId} leaseStatus={lease.status} role={role} />
+
+      {deposit ? <DepositCard deposit={deposit} onChanged={load} /> : null}
 
       {lease.status === 'ACTIVE' ? (
         <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
@@ -1332,7 +1213,7 @@ export function LeaseDetail({
                 : 'Aucune clause de révision sur ce bail.'}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-md border border-border">
+            <div className="relative overflow-x-auto rounded-md border border-border">
               <table className="w-full min-w-lg text-left text-sm">
                 <thead>
                   <tr className="border-b border-border bg-card text-muted">

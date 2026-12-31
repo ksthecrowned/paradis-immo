@@ -82,6 +82,11 @@ export async function updateDeduction(
   });
 }
 
+/** Le gestionnaire renonce à une retenue pas encore acceptée. */
+export async function removeDeduction(deductionId: string): Promise<void> {
+  await apiFetch(`/deposit-deductions/${deductionId}`, { method: 'DELETE' });
+}
+
 export async function settleDeposit(
   leaseId: string,
   input: { currency?: string; method?: 'CASH' | 'BANK_TRANSFER'; note?: string } = {},
@@ -104,7 +109,7 @@ export function deductionStatusLabel(status: string): string {
 export function deductionStatusTone(
   status: string,
 ): 'success' | 'warning' | 'danger' | 'neutral' {
-  if (status === 'ACCEPTED') return 'danger';
+  if (status === 'ACCEPTED') return 'success';
   if (status === 'CONTESTED') return 'warning';
   if (status === 'PROPOSED') return 'neutral';
   return 'neutral';

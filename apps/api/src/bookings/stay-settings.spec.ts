@@ -1,3 +1,5 @@
+import { ValidationPipe } from '@nestjs/common';
+import { CreateSeasonalRateDto, UpsertStaySettingsDto } from './dto/stay-settings.dto';
 import { Test } from '@nestjs/testing';
 import { BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
@@ -208,5 +210,40 @@ describe('StaySettingsService (spec 07)', () => {
     rateIds.length = 0;
     const after = await service.listSeasonalRates(ownerId, propertyId);
     expect(after.map((r) => r.id)).not.toContain(rate.id);
+  });
+});
+
+describe('UpsertStaySettingsDto', () => {
+  const pipe = new ValidationPipe({
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    transform: true,
+  });
+  const parse = (value: unknown, metatype: new () => object): Promise<unknown> =>
+    pipe.transform(value, { type: 'body', metatype });
+
+  it('accepte des montants et des dates envoyés en JSON', async () => {
+    await expect(
+      parse(
+        { baseNightlyRate: 35000, weeklyDiscount: 0.1, checkInFrom: '15:00' },
+        UpsertStaySettingsDto,
+      ),
+    ).resolves.toMatchObject({ baseNightlyRate: 35000 });
+    await expect(
+      parse(
+        { startDate: '2027-07-01', endDate: '2027-08-31', nightlyRate: 50000 },
+        CreateSeasonalRateDto,
+      ),
+    ).resolves.toMatchObject({ nightlyRate: 50000 });
+  });
+
+  it('refuse une nuit gratuite, une heure fausse et la commission', async () => {
+    for (const value of [
+      { baseNightlyRate: 0 },
+      { checkInFrom: '25:00' },
+      { serviceFeeRate: 0 },
+    ]) {
+      await expect(parse(value, UpsertStaySettingsDto)).rejects.toThrow();
+    }
   });
 });

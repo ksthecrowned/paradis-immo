@@ -118,6 +118,18 @@ export function AgentPaymentsPage(): React.JSX.Element {
         key: 'reference',
         label: 'Référence',
         sortable: true,
+        render: (_value, row) => (
+          <span>
+            {row.reference}
+            {row.isDepositRefund ? (
+              <span className="block text-sm font-semibold text-active">
+                {row.status === 'VALIDATED'
+                  ? 'Dépôt de garantie rendu au locataire'
+                  : 'Dépôt de garantie à rendre au locataire'}
+              </span>
+            ) : null}
+          </span>
+        ),
       },
       {
         key: 'amount',

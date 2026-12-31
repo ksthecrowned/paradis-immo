@@ -23,6 +23,8 @@ export interface PublicPayment {
     rentScheduleId: string | null;
   }>;
   createdAt: string;
+  /** Dépôt de garantie rendu par l'agence : l'argent vient vers le client. */
+  isDepositRefund?: boolean;
 }
 
 export interface InitiatePaymentInput {
@@ -69,6 +71,11 @@ export function paymentStatusLabel(status: string): string {
     VALIDATED: 'Validé',
     FAILED: 'Échoué',
     PENDING: 'En cours',
+    DISPUTED: 'Contesté',
+    REFUNDED: 'Remboursé',
+    PARTIALLY_REFUNDED: 'Remboursé en partie',
+    EXPIRED: 'Expiré',
+    CANCELLED: 'Annulé',
   };
   return map[status] ?? status;
 }
@@ -77,11 +84,12 @@ export function paymentStatusTone(
   status: string,
 ): 'success' | 'warning' | 'danger' | 'neutral' {
   if (status === 'VALIDATED') return 'success';
-  if (status === 'FAILED') return 'danger';
+  if (['FAILED', 'EXPIRED', 'CANCELLED'].includes(status)) return 'danger';
   if (
     status === 'PENDING_VALIDATION' ||
     status === 'PENDING' ||
-    status === 'INITIATED'
+    status === 'INITIATED' ||
+    status === 'DISPUTED'
   ) {
     return 'warning';
   }

@@ -157,8 +157,17 @@ export function OwnerPaymentsPage(): React.JSX.Element {
         key: 'reference',
         label: 'Référence',
         sortable: true,
-        render: (value) => (
-          <span className="font-mono text-xs">{String(value)}</span>
+        render: (_value, row) => (
+          <span>
+            {row.reference}
+            {row.isDepositRefund ? (
+              <span className="block text-sm font-semibold text-active">
+                {row.status === 'VALIDATED'
+                  ? 'Dépôt de garantie rendu au locataire'
+                  : 'Dépôt de garantie à rendre au locataire'}
+              </span>
+            ) : null}
+          </span>
         ),
       },
       {

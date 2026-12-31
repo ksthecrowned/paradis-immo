@@ -1,10 +1,10 @@
 import { Type } from 'class-transformer';
 import {
   IsBoolean,
-  IsDateString,
-  IsDecimal,
+  IsDate,
   IsIn,
   IsInt,
+  IsNumber,
   IsOptional,
   IsString,
   Length,
@@ -17,34 +17,34 @@ import {
 export class UpsertStaySettingsDto {
   @IsOptional()
   @Type(() => Number)
-  @IsDecimal({ decimal_digits: '0,2' })
-  @Min(0)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(1)
   baseNightlyRate?: number;
 
   @IsOptional()
   @Type(() => Number)
-  @IsDecimal({ decimal_digits: '0,2' })
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   weekendNightlyRate?: number | null;
 
   /** Fractions en décimal : 0.10 = −10 %. */
   @IsOptional()
   @Type(() => Number)
-  @IsDecimal({ decimal_digits: '0,2' })
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   @Max(0.99)
   weeklyDiscount?: number | null;
 
   @IsOptional()
   @Type(() => Number)
-  @IsDecimal({ decimal_digits: '0,2' })
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   @Max(0.99)
   monthlyDiscount?: number | null;
 
   @IsOptional()
   @Type(() => Number)
-  @IsDecimal({ decimal_digits: '0,2' })
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   cleaningFee?: number;
 
@@ -62,7 +62,7 @@ export class UpsertStaySettingsDto {
 
   @IsOptional()
   @Type(() => Number)
-  @IsDecimal({ decimal_digits: '0,2' })
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   extraGuestFee?: number;
 
@@ -104,16 +104,20 @@ export class UpsertStaySettingsDto {
 
   @IsOptional()
   @Type(() => Number)
-  @IsDecimal({ decimal_digits: '0,2' })
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   depositAmount?: number;
 
   @IsOptional()
-  @Matches(/^\d{2}:\d{2}$/)
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/, {
+    message: 'Indiquez une heure, par exemple 14:00',
+  })
   checkInFrom?: string;
 
   @IsOptional()
-  @Matches(/^\d{2}:\d{2}$/)
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/, {
+    message: 'Indiquez une heure, par exemple 14:00',
+  })
   checkOutBefore?: string;
 
   @IsOptional()
@@ -125,28 +129,21 @@ export class UpsertStaySettingsDto {
   @IsString()
   @Length(0, 4000)
   arrivalInstructions?: string | null;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsDecimal({ decimal_digits: '0,4' })
-  @Min(0)
-  @Max(0.5)
-  serviceFeeRate?: number;
 }
 
 /** Spec 07 — `POST properties/:id/seasonal-rates`. */
 export class CreateSeasonalRateDto {
   @Type(() => Date)
-  @IsDateString()
+  @IsDate()
   startDate!: Date;
 
   @Type(() => Date)
-  @IsDateString()
+  @IsDate()
   endDate!: Date;
 
   @Type(() => Number)
-  @IsDecimal({ decimal_digits: '0,2' })
-  @Min(0)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(1)
   nightlyRate!: number;
 
   @IsOptional()
@@ -165,18 +162,18 @@ export class CreateSeasonalRateDto {
 export class UpdateSeasonalRateDto {
   @IsOptional()
   @Type(() => Date)
-  @IsDateString()
+  @IsDate()
   startDate?: Date;
 
   @IsOptional()
   @Type(() => Date)
-  @IsDateString()
+  @IsDate()
   endDate?: Date;
 
   @IsOptional()
   @Type(() => Number)
-  @IsDecimal({ decimal_digits: '0,2' })
-  @Min(0)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(1)
   nightlyRate?: number;
 
   @IsOptional()

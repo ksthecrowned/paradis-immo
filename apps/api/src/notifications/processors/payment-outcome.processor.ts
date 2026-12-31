@@ -93,6 +93,24 @@ export class PaymentOutcomeProcessor {
     }
   }
 
+  /** La réponse revient à la personne qui avait contesté. */
+  @OnEvent(DOMAIN_EVENTS.PAYMENT_DISPUTE_RESOLVED)
+  async handleDisputeResolved(
+    event: DomainEvent<{
+      paymentId: string;
+      disputeId: string;
+      openedBy: string;
+      accepted: boolean;
+    }>,
+  ): Promise<void> {
+    const { paymentId, disputeId, openedBy, accepted } = event.payload;
+    await this.notifications.send({
+      userId: openedBy,
+      type: 'DISPUTE_RESOLVED',
+      payload: { paymentId, disputeId, accepted },
+    });
+  }
+
   /** Spec 11 matrice — REFUND_DONE → payeur. */
   @OnEvent(DOMAIN_EVENTS.PAYMENT_REFUNDED)
   async handleRefunded(

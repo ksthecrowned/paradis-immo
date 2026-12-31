@@ -27,6 +27,8 @@ export const DOMAIN_EVENTS = {
   PAYMENT_EXPIRED: 'payment.expired',
   /** Spec 05 — le payeur conteste (débité mais non crédité, doublon). */
   PAYMENT_DISPUTED: 'payment.disputed',
+  /** Réponse donnée à une contestation. */
+  PAYMENT_DISPUTE_RESOLVED: 'payment.dispute.resolved',
   /** Spec 05 — remboursement exécuté (total ou partiel). */
   PAYMENT_REFUNDED: 'payment.refunded',
   /** Spec 05 — reversement au propriétaire (succès / échec). */

@@ -1,6 +1,7 @@
 import { ContactActions } from '@/components/messages/ContactActions';
 import { CircleIconButton } from '@/components/ui/CircleIconButton';
 import { MonthCalendar } from '@/components/ui/MonthCalendar';
+import { ReviewLink } from '@/components/agency/ReviewLink';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { colors, radii, spacing } from '@/constants/theme';
 import { useFeedback } from '@/context/FeedbackContext';
@@ -286,6 +287,10 @@ Remboursement estimé : ${quote.refundPercent}% de ${quote.priceAmount ?? 'monta
             />
           </View>
         )}
+
+        {visit.status === 'COMPLETED' && property ? (
+          <ReviewLink property={property} source="VISIT" sourceId={visit.id} />
+        ) : null}
 
         {mapsUrl ? (
           <Pressable

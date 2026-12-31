@@ -11,6 +11,7 @@ import {
   paymentStatusLabel,
   paymentStatusTone,
   validatePayment,
+  validationQuestion,
   type PublicPayment,
 } from '@/lib/owner/payments';
 import { ROUTES } from '@/lib/routes';
@@ -85,7 +86,12 @@ export function PaymentDetail({
   const handleValidate = useCallback(async () => {
     if (!payment) return;
     if (
-      !await appDialog.confirm({ message: `Valider le paiement de ${formatMoney(payment.amount, payment.currency)} ?` })
+      !await appDialog.confirm({
+          message: validationQuestion(
+            payment,
+            formatMoney(payment.amount, payment.currency),
+          ),
+        })
     ) {
       return;
     }
@@ -148,7 +154,8 @@ export function PaymentDetail({
   }
 
   const canValidate =
-    payment.method === 'CASH' && payment.status === 'PENDING_VALIDATION';
+    (payment.method === 'CASH' || payment.isDepositRefund === true) &&
+    payment.status === 'PENDING_VALIDATION';
 
   return (
     <section className="space-y-6">
@@ -172,10 +179,14 @@ export function PaymentDetail({
                 onClick={() => void handleValidate()}
                 className="rounded-lg bg-action px-4 py-2 text-sm font-medium text-on-action hover:bg-action-hover disabled:opacity-50"
               >
-                {busy ? 'Validation…' : 'Valider le paiement'}
+                {busy
+                  ? 'Validation…'
+                  : payment.isDepositRefund
+                    ? 'Confirmer que l’argent est rendu'
+                    : 'Valider le paiement'}
               </button>
             ) : null}
-            {payment.status === 'VALIDATED' ? (
+            {payment.status === 'VALIDATED' && !payment.isDepositRefund ? (
               <button
                 type="button"
                 disabled={busy}

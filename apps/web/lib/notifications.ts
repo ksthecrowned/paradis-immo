@@ -88,6 +88,22 @@ const TEXTS: Record<string, readonly [title: string, body: string]> = {
     'Remboursement effectué',
     'Votre remboursement est enregistré.',
   ],
+  DISPUTE_RESOLVED: [
+    'Réponse à votre contestation',
+    'Votre contestation de paiement a reçu une réponse.',
+  ],
+  INSPECTION_TO_SIGN: [
+    'État des lieux à signer',
+    'Un état des lieux attend votre signature.',
+  ],
+  INSPECTION_SIGNED: [
+    'État des lieux signé',
+    'Le locataire a signé l’état des lieux.',
+  ],
+  INSPECTION_RESERVE_ADDED: [
+    'Réserve ajoutée',
+    'Le locataire a ajouté une réserve à l’état des lieux.',
+  ],
   DISPUTE_OPENED: [
     'Litige ouvert',
     'Une contestation de paiement est à examiner.',
@@ -131,8 +147,9 @@ const TEXTS: Record<string, readonly [title: string, body: string]> = {
   ],
   LEASE_TERMINATION_NOTICE: [
     'Congé déposé',
-    'Un congé a été déposé sur le bail.',
+    'Un départ est annoncé sur un de vos baux.',
   ],
+  LEASE_NOTICE_WITHDRAWN: ['Congé annulé', 'Le bail continue comme avant.'],
   CO_TENANT_ADDED: ['Colocataire ajouté', 'Un colocataire rejoint le bail.'],
   AMENDMENT_PROPOSED: [
     'Avenant à signer',
@@ -343,6 +360,11 @@ export function resolveNotificationHref(
   }
   const offerId = stringField(payload, 'offerId');
   if (offerId && role !== 'admin') return ROUTES[role].saleOffer(offerId);
+
+  const inspectionId = stringField(payload, 'inspectionId');
+  if (inspectionId && role !== 'admin') {
+    return ROUTES[role].inspection(inspectionId);
+  }
 
   const paymentId = stringField(payload, 'paymentId');
   if (paymentId) {

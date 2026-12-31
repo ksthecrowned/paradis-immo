@@ -1,5 +1,6 @@
 import { listMyBookings } from '@/lib/bookings';
 import {
+  isCurrentLease,
   getLeaseSchedule,
   listMyLeases,
   mapScheduleEntry,
@@ -35,7 +36,7 @@ export async function fetchPortfolioProperties() {
     listMySaleInquiries(),
   ]);
 
-  const active = leases.filter((l) => l.status === 'ACTIVE');
+  const active = leases.filter(isCurrentLease);
   const nextDueByLeaseId: Record<
     string,
     ReturnType<typeof mapScheduleEntry>

@@ -263,6 +263,29 @@ describe('PaymentsService — spec 05 P0', () => {
     expect(partial.due).toBe('200000');
   });
 
+  it('a late fee line is due once, not twice', async () => {
+    const source = await prisma.rentSchedule.findUniqueOrThrow({
+      where: { id: scheduleId },
+      select: { leaseId: true },
+    });
+    const fee = await prisma.rentSchedule.create({
+      data: {
+        leaseId: source.leaseId,
+        dueDate: new Date(),
+        kind: 'LATE_FEE',
+        amount: 5000,
+        lateFee: 5000,
+        currency: 'XAF',
+      },
+    });
+    try {
+      const quote = await payments.quote(tenantUserId, 'RENT_SCHEDULE', fee.id);
+      expect(quote.due).toBe('5000');
+    } finally {
+      await prisma.rentSchedule.delete({ where: { id: fee.id } });
+    }
+  });
+
   it('AMOUNT_MISMATCH when the amount differs and partial is not allowed', async () => {
     await expect(
       payments.initiatePayment({

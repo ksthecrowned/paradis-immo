@@ -503,6 +503,7 @@ function Figures({
   const received = (home.payments.data ?? []).filter(
     (p) =>
       (p.status === 'VALIDATED' || p.status === 'PAID') &&
+      !p.isDepositRefund &&
       dayKey(p.createdAt).startsWith(month),
   );
   const lateTotal = (home.arrears.data?.rows ?? []).reduce(

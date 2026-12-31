@@ -988,6 +988,21 @@ export class AgencyService {
     userId: string,
     orgId: string,
   ): Promise<boolean> {
+    // Un bien sous mandat appartient à l'organisation du propriétaire : c'est
+    // pourtant l'agence qui a servi le client.
+    const managed: Prisma.PropertyWhereInput = {
+      OR: [
+        { organizationId: orgId },
+        {
+          mandates: {
+            some: {
+              organizationId: orgId,
+              status: { in: ['ACTIVE', 'TERMINATING', 'TERMINATED'] },
+            },
+          },
+        },
+      ],
+    };
     switch (sourceType) {
       case ReviewSourceType.LEASE:
         return Boolean(
@@ -995,8 +1010,8 @@ export class AgencyService {
             where: {
               id: sourceId,
               OR: [{ tenantId: userId }, { coTenants: { some: { userId } } }],
-              status: { in: ['ACTIVE', 'TERMINATED'] },
-              property: { organizationId: orgId },
+              status: { in: ['ACTIVE', 'TERMINATING', 'TERMINATED'] },
+              property: managed,
             },
             select: { id: true },
           }),
@@ -1008,7 +1023,7 @@ export class AgencyService {
               id: sourceId,
               userId,
               status: 'COMPLETED',
-              property: { organizationId: orgId },
+              property: managed,
             },
             select: { id: true },
           }),
@@ -1032,7 +1047,7 @@ export class AgencyService {
               id: sourceId,
               userId,
               status: 'COMPLETED',
-              property: { organizationId: orgId },
+              property: managed,
             },
             select: { id: true },
           }),

@@ -54,7 +54,7 @@ export function PaymentMonths({
   return (
     <div>
       <h3 className="text-[15px] font-bold text-active">Mois par mois</h3>
-      <ol className="mt-3 flex gap-1.5 overflow-x-auto">
+      <ol className="relative mt-3 flex gap-1.5 overflow-x-auto">
         {shown.map((entry) => {
           const look = LOOK[stateOf(entry, now)];
           const date = new Date(entry.dueDate);

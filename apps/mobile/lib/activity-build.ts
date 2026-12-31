@@ -89,12 +89,21 @@ const PAYMENT = {
   VALIDATED: { label: 'Validé', tone: 'success' as const },
   FAILED: { label: 'Échoué', tone: 'danger' as const },
   PENDING: { label: 'En cours', tone: 'warning' as const },
+  DISPUTED: { label: 'Contesté', tone: 'warning' as const },
+  REFUNDED: { label: 'Remboursé', tone: 'neutral' as const },
+  PARTIALLY_REFUNDED: {
+    label: 'Remboursé en partie',
+    tone: 'neutral' as const,
+  },
+  EXPIRED: { label: 'Expiré', tone: 'danger' as const },
+  CANCELLED: { label: 'Annulé', tone: 'danger' as const },
 };
 
 const RENT = {
   PENDING: { label: 'À payer', tone: 'warning' as const },
   PAID: { label: 'Payé', tone: 'success' as const },
   OVERDUE: { label: 'En retard', tone: 'danger' as const },
+  PARTIAL: { label: 'Payé en partie', tone: 'warning' as const },
 };
 
 const METHOD: Record<string, string> = {
@@ -213,7 +222,9 @@ export function mapPaymentToActivityItem(
     id: payment.id,
     segment: 'payments',
     propertyId: '',
-    title: glance?.title ?? 'Paiement',
+    title: payment.isDepositRefund
+      ? 'Dépôt de garantie rendu'
+      : (glance?.title ?? 'Paiement'),
     location: glance?.location ?? '',
     statusLabel: st.label,
     tone: st.tone,

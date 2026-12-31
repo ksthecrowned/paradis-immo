@@ -1,3 +1,5 @@
+import { NotificationsService } from '../notifications/notifications.service';
+import { R2Service } from '../media/r2.service';
 import { Test } from '@nestjs/testing';
 import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { InspectionType, ItemCondition } from '@prisma/client';
@@ -33,6 +35,13 @@ describe('InspectionsService (spec 15 B1)', () => {
         InspectionsService,
         PrismaService,
         AgencyAccessService,
+        {
+          provide: R2Service,
+          useValue: {
+            createPresignedDownload: (key: string) => `signed:${key}`,
+          },
+        },
+        { provide: NotificationsService, useValue: { send: jest.fn() } },
       ],
     }).compile();
     inspections = moduleRef.get(InspectionsService);
@@ -59,7 +68,9 @@ describe('InspectionsService (spec 15 B1)', () => {
     const staleIds = stale.map((u) => u.id);
     if (staleIds.length) {
       await prisma.inspection
-        .deleteMany({ where: { lease: { property: { ownerId: { in: staleIds } } } } })
+        .deleteMany({
+          where: { lease: { property: { ownerId: { in: staleIds } } } },
+        })
         .catch(() => undefined);
       const staleLeases = await prisma.lease.findMany({
         where: { property: { ownerId: { in: staleIds } } },
@@ -185,7 +196,7 @@ describe('InspectionsService (spec 15 B1)', () => {
     ],
   };
 
-  it("crée un EDL CHECK_IN puis refuse un doublon (409 INSPECTION_ALREADY_EXISTS)", async () => {
+  it('crée un EDL CHECK_IN puis refuse un doublon (409 INSPECTION_ALREADY_EXISTS)', async () => {
     const inspection = await inspections.create(
       ownerUserId,
       leaseId,
@@ -235,6 +246,44 @@ describe('InspectionsService (spec 15 B1)', () => {
     }
   });
 
+  it('le locataire ne remplit pas l’EDL et ne signe pas avant l’agence', async () => {
+    await expect(
+      inspections.update(tenantUserId, inspectionInId, { generalComment: 'x' }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(
+      inspections.sign(tenantUserId, inspectionInId, true),
+    ).rejects.toMatchObject({
+      response: { code: 'MANAGER_SIGNATURE_REQUIRED' },
+    });
+    expect(await inspections.listForLease(tenantUserId, leaseId)).toHaveLength(
+      0,
+    );
+  });
+
+  it('corriger après sa signature la retire ; photo d’un autre bail refusée', async () => {
+    await inspections.sign(ownerUserId, inspectionInId, false);
+    const edited = await inspections.update(ownerUserId, inspectionInId, {
+      generalComment: 'Relu',
+    });
+    expect(edited.managerSignedAt).toBeNull();
+    await expect(
+      inspections.update(ownerUserId, inspectionInId, {
+        rooms: [
+          {
+            name: 'Salon',
+            items: [
+              {
+                label: 'Mur',
+                condition: ItemCondition.GOOD,
+                photoKeys: ['lease-documents/un-autre-bail/a.jpg'],
+              },
+            ],
+          },
+        ],
+      }),
+    ).rejects.toMatchObject({ response: { code: 'INVALID_PHOTO_KEY' } });
+  });
+
   it('signature gestionnaire → tenant signe → immuable (409 INSPECTION_SIGNED)', async () => {
     const byManager = await inspections.sign(
       ownerUserId,
@@ -264,7 +313,7 @@ describe('InspectionsService (spec 15 B1)', () => {
       ownerUserId,
       inspectionInId,
       'Trace signalée par le gestionnaire',
-      ['manager-reserve.jpg'],
+      [`lease-documents/${leaseId}/manager-reserve.jpg`],
     );
     expect(byManager.reserves).toHaveLength(1);
 
@@ -272,12 +321,12 @@ describe('InspectionsService (spec 15 B1)', () => {
       tenantUserId,
       inspectionInId,
       'Rayure non signalée au fond du salon',
-      ['reserve.jpg'],
+      [`lease-documents/${leaseId}/reserve.jpg`],
     );
     expect(updated.reserves).toHaveLength(2);
-    expect(updated.reserves.some((reserve) => reserve.text.includes('Rayure'))).toBe(
-      true,
-    );
+    expect(
+      updated.reserves.some((reserve) => reserve.text.includes('Rayure')),
+    ).toBe(true);
   });
 
   it('crée un CHECK_OUT, compare renvoie les écarts (peinture GOOD→DAMAGED)', async () => {
@@ -288,6 +337,9 @@ describe('InspectionsService (spec 15 B1)', () => {
     );
     createdInspectionIds.push(out.id);
     inspectionOutId = out.id;
+    // La sortie reprend les pièces et éléments de l'entrée.
+    expect(out.rooms.map((room) => room.name)).toEqual(['Salon']);
+    expect(out.rooms[0].items).toHaveLength(2);
 
     await inspections.update(ownerUserId, inspectionOutId, {
       generalComment: 'État de sortie',
@@ -316,8 +368,6 @@ describe('InspectionsService (spec 15 B1)', () => {
     const peinture = compare.tally.find((e) => e.label === 'Peinture murale');
     expect(peinture?.conditionIn).toBe(ItemCondition.GOOD);
     expect(peinture?.conditionOut).toBe(ItemCondition.DAMAGED);
-    expect(
-      compare.tally.find((e) => e.label === 'Évier'),
-    ).toBeDefined();
+    expect(compare.tally.find((e) => e.label === 'Évier')).toBeDefined();
   });
 });

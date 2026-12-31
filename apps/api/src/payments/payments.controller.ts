@@ -338,6 +338,14 @@ export class PaymentsController {
     return this.payments.createRefund(current.userId, id, dto);
   }
 
+  @Get('disputes/mine')
+  @UseGuards(AppAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Disputes opened by the current user' })
+  myDisputes(@CurrentUser() current: AuthenticatedUser) {
+    return this.payments.listMyDisputes(current.userId);
+  }
+
   @Get('disputes/managed')
   @UseGuards(AppAuthGuard)
   @ApiBearerAuth()

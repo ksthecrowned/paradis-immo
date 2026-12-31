@@ -398,6 +398,10 @@ describe('LeasesService — lifecycle (spec 04 P0)', () => {
     expect(beforeExit.length).toBeGreaterThan(0);
     expect(beforeExit.every((s) => s.status !== 'CANCELLED')).toBe(true);
 
+    // Le bailleur ne peut pas annuler le congé du locataire.
+    await expect(
+      leases.withdrawTermination(ownerUserId, lease.id),
+    ).rejects.toMatchObject({ response: { code: 'NOTICE_NOT_YOURS' } });
     const withdrawn = await leases.withdrawTermination(tenantUserId, lease.id);
     expect(withdrawn.status).toBe(LeaseStatus.ACTIVE);
     expect(withdrawn.terminationEffectiveAt).toBeNull();
@@ -471,9 +475,19 @@ describe('LeasesService — lifecycle (spec 04 P0)', () => {
       where: {
         leaseId: lease.id,
         status: { in: ['PENDING', 'OVERDUE', 'PARTIAL'] },
+        dueDate: { gt: new Date(closed.terminationEffectiveAt as string) },
       },
     });
     expect(remaining).toBe(0);
+    // Les loyers impayés d'avant la sortie restent dus.
+    const owed = await prisma.rentSchedule.count({
+      where: {
+        leaseId: lease.id,
+        kind: 'RENT',
+        status: { in: ['PENDING', 'OVERDUE', 'PARTIAL'] },
+      },
+    });
+    expect(owed).toBe(12);
   });
 
   it('cancelling an ACTIVE lease is rejected', async () => {

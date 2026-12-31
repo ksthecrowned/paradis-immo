@@ -4,6 +4,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { DOMAIN_EVENTS } from '../../events/event.types';
 import type { DomainEvent } from '../../events/event.types';
 import { NotificationsService } from '../notifications.service';
+import { propertyManagerIds } from '../property-managers';
 
 /**
  * Spec 04 — deposit (caution) notifications.
@@ -57,19 +58,29 @@ export class DepositNotificationsProcessor {
       comment: string | null;
     }>,
   ): Promise<void> {
-    const ownerId = await this.ownerOf(event.payload.leaseId);
-    if (!ownerId) return;
-    await this.safeSend({
-      userId: ownerId,
-      type: 'DEPOSIT_DEDUCTION_CONTESTED',
-      payload: {
-        leaseId: event.payload.leaseId,
-        deductionId: event.payload.deductionId,
-        label: event.payload.label,
-        amount: event.payload.amount,
-        comment: event.payload.comment,
-      },
+    const lease = await this.prisma.lease.findUnique({
+      where: { id: event.payload.leaseId },
+      select: { propertyId: true },
     });
+    const ownerId = await this.ownerOf(event.payload.leaseId);
+    // Le propriétaire arbitre ; l'agence qui a proposé la retenue suit.
+    const recipients = new Set([
+      ...(ownerId ? [ownerId] : []),
+      ...(lease ? await propertyManagerIds(this.prisma, lease.propertyId) : []),
+    ]);
+    for (const userId of recipients) {
+      await this.safeSend({
+        userId,
+        type: 'DEPOSIT_DEDUCTION_CONTESTED',
+        payload: {
+          leaseId: event.payload.leaseId,
+          deductionId: event.payload.deductionId,
+          label: event.payload.label,
+          amount: event.payload.amount,
+          comment: event.payload.comment,
+        },
+      });
+    }
   }
 
   @OnEvent(DOMAIN_EVENTS.DEPOSIT_SETTLED)

@@ -79,6 +79,22 @@ const TEXTS: Record<string, readonly [title: string, body: string]> = {
     'Litige ouvert',
     'Une contestation de paiement est à examiner.',
   ],
+  DISPUTE_RESOLVED: [
+    'Réponse à votre contestation',
+    'L’agence a répondu à votre contestation de paiement.',
+  ],
+  INSPECTION_TO_SIGN: [
+    'État des lieux à signer',
+    'Relisez-le, puis signez ou ajoutez vos réserves.',
+  ],
+  INSPECTION_SIGNED: [
+    'État des lieux signé',
+    'L’état des lieux est signé par les deux parties.',
+  ],
+  INSPECTION_RESERVE_ADDED: [
+    'Réserve ajoutée',
+    'Une réserve a été ajoutée à l’état des lieux.',
+  ],
   RENT_DUE_SOON: ['Loyer à venir', 'Votre prochaine échéance approche.'],
   RENT_OVERDUE: ['Loyer en retard', 'Une échéance n’est pas réglée.'],
   RENT_REMINDER_MANUAL: [
@@ -120,6 +136,7 @@ const TEXTS: Record<string, readonly [title: string, body: string]> = {
     'Congé déposé',
     'Un congé a été déposé sur le bail.',
   ],
+  LEASE_NOTICE_WITHDRAWN: ['Congé annulé', 'Le bail continue comme avant.'],
   CO_TENANT_ADDED: ['Colocataire ajouté', 'Un colocataire rejoint le bail.'],
   AMENDMENT_PROPOSED: [
     'Avenant à signer',
@@ -127,18 +144,21 @@ const TEXTS: Record<string, readonly [title: string, body: string]> = {
   ],
   AMENDMENT_APPLIED: ['Avenant appliqué', 'L’avenant au bail est en vigueur.'],
   DEPOSIT_DEDUCTION_PROPOSED: [
-    'Retenue sur caution',
-    'Une retenue sur la caution est proposée.',
+    'Retenue sur votre dépôt',
+    'L’agence propose une retenue. Vous pouvez l’accepter ou la contester.',
   ],
   DEPOSIT_DEDUCTION_CONTESTED: [
     'Retenue contestée',
-    'Une retenue sur la caution est contestée.',
+    'Une retenue sur le dépôt de garantie est contestée.',
   ],
   DEPOSIT_REFUND_DUE: [
-    'Caution à restituer',
-    'La restitution de la caution arrive à échéance.',
+    'Dépôt à rendre',
+    'Le dépôt de garantie doit bientôt être rendu.',
   ],
-  DEPOSIT_SETTLED: ['Caution soldée', 'Le solde de la caution est arrêté.'],
+  DEPOSIT_SETTLED: [
+    'Dépôt de garantie soldé',
+    'La somme à vous rendre est arrêtée.',
+  ],
   APPLICATION_SUBMITTED: [
     'Nouvelle candidature',
     'Une candidature est à examiner.',

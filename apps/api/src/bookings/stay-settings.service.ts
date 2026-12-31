@@ -93,33 +93,43 @@ export class StaySettingsService {
       data.houseRules = input.houseRules ?? null;
     if (input.arrivalInstructions !== undefined)
       data.arrivalInstructions = input.arrivalInstructions ?? null;
-    if (input.serviceFeeRate !== undefined)
-      data.serviceFeeRate = num(input.serviceFeeRate);
+    // `serviceFeeRate` est la commission de la plateforme : l'hôte la lit
+    // mais ne la fixe pas.
 
-    const baseGuests = data.baseGuests ?? undefined;
-    const maxGuests = data.maxGuests ?? undefined;
-    if (
-      baseGuests !== undefined &&
-      maxGuests !== undefined &&
-      baseGuests > maxGuests
-    ) {
+    const existing = await this.prisma.stayListingSettings.findUnique({
+      where: { propertyId },
+    });
+    if (!existing && data.baseNightlyRate === undefined) {
+      throw new BadRequestException({
+        code: 'NIGHTLY_RATE_REQUIRED',
+        message: 'Indiquez le prix d’une nuit.',
+      });
+    }
+    // Les règles portent sur le résultat, pas seulement sur les champs reçus.
+    const next = { baseGuests: 2, maxGuests: 4, minNights: 1, maxNights: 90 };
+    for (const key of Object.keys(next) as Array<keyof typeof next>) {
+      next[key] =
+        (data[key] as number | undefined) ?? existing?.[key] ?? next[key];
+    }
+    if (next.baseGuests > next.maxGuests) {
       throw new BadRequestException({
         code: 'INVALID_GUESTS_RANGE',
-        message: 'baseGuests doit être ≤ maxGuests',
+        message:
+          'Le nombre de voyageurs inclus dépasse le maximum de voyageurs.',
+      });
+    }
+    if (next.minNights > next.maxNights) {
+      throw new BadRequestException({
+        code: 'INVALID_NIGHTS_RANGE',
+        message: 'Le séjour minimum dépasse le séjour maximum.',
       });
     }
 
-    // Prisma exige les champs requis dans la branche create même quand le
-    // row existe : on complète avec les valeurs existantes ou des défauts
-    // sensibles (baseNightlyRate obligatoire à la création).
+    // Prisma exige le prix dans `create`, même quand la ligne existe.
     const createData = {
-      baseNightlyRate: 0,
-      cleaningFee: 0,
-      extraGuestFee: 0,
-      depositAmount: 0,
-      serviceFeeRate: 0.07,
-      propertyId,
+      baseNightlyRate: existing?.baseNightlyRate,
       ...data,
+      propertyId,
     } as unknown as Prisma.StayListingSettingsUncheckedCreateInput;
     const settings = await this.prisma.stayListingSettings.upsert({
       where: { propertyId },
@@ -153,7 +163,7 @@ export class StaySettingsService {
     if (input.endDate <= input.startDate) {
       throw new BadRequestException({
         code: 'INVALID_DATE_RANGE',
-        message: 'endDate must be after startDate',
+        message: 'La fin doit être après le début.',
       });
     }
     // Chevauchement interdit entre tarifs saisonniers d'un même bien.
@@ -213,7 +223,7 @@ export class StaySettingsService {
     if (endDate <= startDate) {
       throw new BadRequestException({
         code: 'INVALID_DATE_RANGE',
-        message: 'endDate must be after startDate',
+        message: 'La fin doit être après le début.',
       });
     }
     const overlap = await this.prisma.seasonalRate.findFirst({
@@ -275,14 +285,13 @@ export class StaySettingsService {
     if (!property) {
       throw new NotFoundException({
         code: 'PROPERTY_NOT_FOUND',
-        message: 'Property does not exist',
+        message: 'Ce bien n’existe pas.',
       });
     }
     if (property.mode !== 'RENT_SHORT') {
       throw new BadRequestException({
         code: 'STAY_MODE_NOT_ALLOWED',
-        message:
-          'Les paramètres de séjour ne concernent que les biens RENT_SHORT',
+        message: 'Ces réglages ne concernent que les biens proposés en séjour.',
       });
     }
   }
