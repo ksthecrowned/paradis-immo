@@ -1,3 +1,4 @@
+import { ContactActions } from '@/components/messages/ContactActions';
 import { StarRating } from '@/components/agency/StarRating';
 import { colors, radii, spacing } from '@/constants/theme';
 import { getAgency, getAgent } from '@/lib/agencies';
@@ -161,6 +162,12 @@ export function PropertyDetailContact({
           </View>
         </View>
       ) : null}
+      <ContactActions
+        contextType="PROPERTY"
+        contextId={property.id}
+        returnTo={`/property/${property.id}`}
+        phone={agentPhone ?? agencyPhone}
+      />
     </View>
   );
 }

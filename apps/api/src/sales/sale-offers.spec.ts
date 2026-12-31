@@ -92,6 +92,11 @@ describe('SaleOffersService (spec 08 P1)', () => {
         where: { userId: { in: staleIds } },
       });
       await prisma.userRole.deleteMany({ where: { userId: { in: staleIds } } });
+      const stale = { agreement: { buyerId: { in: staleIds } } };
+      await prisma.saleInstallment.deleteMany({ where: stale });
+      await prisma.saleAgreement.deleteMany({
+        where: { buyerId: { in: staleIds } },
+      });
       await prisma.user.deleteMany({ where: { id: { in: staleIds } } });
     }
 
@@ -138,6 +143,7 @@ describe('SaleOffersService (spec 08 P1)', () => {
         description: 'Villa offres',
         type: 'HOUSE',
         mode: 'SALE',
+        status: 'ACTIVE',
         price: 60_000_000,
         currency: 'XAF',
         priceUnit: 'TOTAL',
@@ -155,6 +161,7 @@ describe('SaleOffersService (spec 08 P1)', () => {
         description: 'Villa offres cycle 2',
         type: 'HOUSE',
         mode: 'SALE',
+        status: 'ACTIVE',
         price: 70_000_000,
         currency: 'XAF',
         priceUnit: 'TOTAL',
@@ -168,40 +175,41 @@ describe('SaleOffersService (spec 08 P1)', () => {
     saleProperty2Id = saleProp2.id;
 
     // ---- Fixtures passe négative agence (gérant / agent / membre désactivé)
-    const [gerant, disabledAgent, activeAgent, unassignedAgent] = await Promise.all([
-      prisma.user.create({
-        data: {
-          phone: '+242078888805',
-          countryId,
-          name: 'Gérant agence',
-          roles: { create: { role: 'TENANT' } },
-        },
-      }),
-      prisma.user.create({
-        data: {
-          phone: '+242078888806',
-          countryId,
-          name: 'Agent désactivé',
-          roles: { create: { role: 'TENANT' } },
-        },
-      }),
-      prisma.user.create({
-        data: {
-          phone: '+242078888807',
-          countryId,
-          name: 'Agent actif',
-          roles: { create: { role: 'TENANT' } },
-        },
-      }),
-      prisma.user.create({
-        data: {
-          phone: '+242078888808',
-          countryId,
-          name: 'Agent non assigné',
-          roles: { create: { role: 'TENANT' } },
-        },
-      }),
-    ]);
+    const [gerant, disabledAgent, activeAgent, unassignedAgent] =
+      await Promise.all([
+        prisma.user.create({
+          data: {
+            phone: '+242078888805',
+            countryId,
+            name: 'Gérant agence',
+            roles: { create: { role: 'TENANT' } },
+          },
+        }),
+        prisma.user.create({
+          data: {
+            phone: '+242078888806',
+            countryId,
+            name: 'Agent désactivé',
+            roles: { create: { role: 'TENANT' } },
+          },
+        }),
+        prisma.user.create({
+          data: {
+            phone: '+242078888807',
+            countryId,
+            name: 'Agent actif',
+            roles: { create: { role: 'TENANT' } },
+          },
+        }),
+        prisma.user.create({
+          data: {
+            phone: '+242078888808',
+            countryId,
+            name: 'Agent non assigné',
+            roles: { create: { role: 'TENANT' } },
+          },
+        }),
+      ]);
     agencyGerantId = gerant.id;
     disabledAgentId = disabledAgent.id;
     activeAgentId = activeAgent.id;
@@ -232,6 +240,7 @@ describe('SaleOffersService (spec 08 P1)', () => {
         description: 'Villa mandat sans scope vente',
         type: 'HOUSE',
         mode: 'SALE',
+        status: 'ACTIVE',
         price: 80_000_000,
         currency: 'XAF',
         priceUnit: 'TOTAL',
@@ -262,6 +271,7 @@ describe('SaleOffersService (spec 08 P1)', () => {
         description: 'Villa mandat scope vente',
         type: 'HOUSE',
         mode: 'SALE',
+        status: 'ACTIVE',
         price: 90_000_000,
         currency: 'XAF',
         priceUnit: 'TOTAL',
@@ -293,7 +303,18 @@ describe('SaleOffersService (spec 08 P1)', () => {
       // Child offers created by counters reference removed parents; delete all
       // offers on the fixture property to be safe.
       await prisma.saleOffer
-        .deleteMany({ where: { propertyId: salePropertyId } })
+        .deleteMany({
+          where: {
+            propertyId: {
+              in: [
+                salePropertyId,
+                saleProperty2Id,
+                mandateNoSalePropertyId,
+                mandateSalePropertyId,
+              ],
+            },
+          },
+        })
         .catch(() => undefined);
     }
     if (agencyOrgId) {
@@ -312,7 +333,12 @@ describe('SaleOffersService (spec 08 P1)', () => {
         .deleteMany({
           where: {
             propertyId: {
-              in: [salePropertyId, saleProperty2Id, mandateNoSalePropertyId, mandateSalePropertyId],
+              in: [
+                salePropertyId,
+                saleProperty2Id,
+                mandateNoSalePropertyId,
+                mandateSalePropertyId,
+              ],
             },
           },
         })
@@ -320,14 +346,23 @@ describe('SaleOffersService (spec 08 P1)', () => {
       await prisma.mandate
         .deleteMany({
           where: {
-            propertyId: { in: [mandateNoSalePropertyId, mandateSalePropertyId] },
+            propertyId: {
+              in: [mandateNoSalePropertyId, mandateSalePropertyId],
+            },
           },
         })
         .catch(() => undefined);
       await prisma.property
         .deleteMany({
           where: {
-            id: { in: [salePropertyId, saleProperty2Id, mandateNoSalePropertyId, mandateSalePropertyId] },
+            id: {
+              in: [
+                salePropertyId,
+                saleProperty2Id,
+                mandateNoSalePropertyId,
+                mandateSalePropertyId,
+              ],
+            },
           },
         })
         .catch(() => undefined);
@@ -460,10 +495,7 @@ describe('SaleOffersService (spec 08 P1)', () => {
 
   it('contre-offre côté vente : parent COUNTERED, enfant SUBMITTED', async () => {
     // Bien propre pour ce scénario (l'offre du 1ᵉʳ bien reste ACCEPTED).
-    const offer = await offers.createForProperty(
-      saleProperty2Id,
-      buyerAId,
-      {
+    const offer = await offers.createForProperty(saleProperty2Id, buyerAId, {
       price: 50_000_000,
       financing: 'CASH',
     });
@@ -506,14 +538,9 @@ describe('SaleOffersService (spec 08 P1)', () => {
     expect(withdrawn.status).toBe(SaleOfferStatus.WITHDRAWN);
 
     // Un tiers ne peut pas retirer l'offre d'autrui.
-    const other = await offers.createForProperty(salePropertyId, buyerAId, {
-      price: 59_000_000,
-      financing: 'CASH',
-    });
-    createdOfferIds.push(other.id);
-    await expect(offers.withdraw(other.id, buyerBId)).rejects.toBeInstanceOf(
-      ForbiddenException,
-    );
+    await expect(
+      offers.withdraw(createdOfferIds[0], buyerBId),
+    ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   // ---- Passe négative agence (audit négatif téléphone/lecture partagée) ----
@@ -583,5 +610,129 @@ describe('SaleOffersService (spec 08 P1)', () => {
     await expect(
       offers.accept(offer.id, disabledAgentId),
     ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  // ---- Qui peut répondre à quoi ----
+
+  it('le côté vente ne peut pas accepter sa propre contre-offre', async () => {
+    const [offer] = (
+      await offers.listForProperty(mandateNoSalePropertyId, buyerBId)
+    ).filter((o) => o.status === SaleOfferStatus.SUBMITTED);
+    await expect(
+      offers.createForProperty(mandateNoSalePropertyId, buyerBId, {
+        price: 21_000_000,
+        financing: 'CASH',
+      }),
+    ).rejects.toMatchObject({ response: { code: 'OFFER_ALREADY_OPEN' } });
+    // L'acheteur ne contre-propose pas à lui-même.
+    await expect(
+      offers.counter(offer.id, buyerBId, {
+        price: 19_000_000,
+        financing: 'CASH',
+      }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+
+    const owner = (
+      await prisma.property.findUniqueOrThrow({
+        where: { id: mandateNoSalePropertyId },
+      })
+    ).ownerId!;
+    const countered = await offers.counter(offer.id, owner, {
+      price: 24_000_000,
+      financing: 'CASH',
+    });
+    createdOfferIds.push(countered.id);
+    expect(countered).toMatchObject({ mine: true, canDecide: false });
+    await expect(offers.accept(countered.id, owner)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    await expect(offers.reject(countered.id, owner)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(await offers.getOne(countered.id, buyerBId)).toMatchObject({
+      mine: false,
+      canDecide: true,
+    });
+    expect(await offers.thread(countered.id, buyerBId)).toHaveLength(2);
+    const withdrawn = await offers.withdraw(countered.id, owner);
+    expect(withdrawn.status).toBe(SaleOfferStatus.WITHDRAWN);
+  });
+
+  it('sous le prix minimum du mandat, seul le propriétaire accepte', async () => {
+    const [offer] = (
+      await offers.listForProperty(mandateSalePropertyId, buyerBId)
+    ).filter((o) => o.status === SaleOfferStatus.FORWARDED);
+    await prisma.mandate.updateMany({
+      where: { propertyId: mandateSalePropertyId, status: 'ACTIVE' },
+      data: { minSalePrice: 35_000_000 },
+    });
+    await expect(offers.accept(offer.id, activeAgentId)).rejects.toMatchObject({
+      response: { code: 'OWNER_DECISION_REQUIRED' },
+    });
+    await prisma.mandate.updateMany({
+      where: { propertyId: mandateSalePropertyId, status: 'ACTIVE' },
+      data: { minSalePrice: 30_000_000 },
+    });
+    const accepted = await offers.accept(offer.id, activeAgentId);
+    expect(accepted.status).toBe(SaleOfferStatus.ACCEPTED);
+  });
+
+  it('le compromis reprend l’acompte et tombe juste au franc près', async () => {
+    const accepted = (
+      await offers.listForProperty(salePropertyId, buyerAId)
+    ).find((o) => o.status === SaleOfferStatus.ACCEPTED)!;
+    await prisma.saleOffer.update({
+      where: { id: accepted.id },
+      data: { price: 55_000_001, installmentsCount: 3 },
+    });
+    const { saleAgreementId } = await offers.draftAgreement(
+      accepted.id,
+      ownerUserId,
+    );
+    const rows = await prisma.saleInstallment.findMany({
+      where: { agreementId: saleAgreementId },
+      orderBy: { position: 'asc' },
+    });
+    await prisma.saleInstallment.deleteMany({
+      where: { agreementId: saleAgreementId },
+    });
+    await prisma.saleAgreement.delete({ where: { id: saleAgreementId } });
+    expect(rows).toHaveLength(4);
+    expect(rows[0]).toMatchObject({ label: 'Acompte' });
+    expect(Number(rows[0].amount)).toBe(5_000_000);
+    expect(rows.reduce((sum, row) => sum + Number(row.amount), 0)).toBe(
+      55_000_001,
+    );
+  });
+
+  it('renoncer à un accord remet le bien en vente', async () => {
+    const accepted = (
+      await offers.listForProperty(mandateSalePropertyId, buyerBId)
+    ).find((o) => o.status === SaleOfferStatus.ACCEPTED)!;
+    await expect(offers.withdraw(accepted.id, buyerAId)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    const { saleAgreementId } = await offers.draftAgreement(
+      accepted.id,
+      activeAgentId,
+    );
+    await expect(offers.withdraw(accepted.id, buyerBId)).rejects.toMatchObject({
+      response: { code: 'AGREEMENT_IN_PROGRESS' },
+    });
+    await prisma.saleAgreement.delete({ where: { id: saleAgreementId } });
+    expect((await offers.withdraw(accepted.id, buyerBId)).status).toBe(
+      SaleOfferStatus.WITHDRAWN,
+    );
+    const property = await prisma.property.findUniqueOrThrow({
+      where: { id: mandateSalePropertyId },
+    });
+    expect(property.listingStatus).toBe(ListingStatus.AVAILABLE);
+    const again = await offers.createForProperty(
+      mandateSalePropertyId,
+      buyerBId,
+      { price: 32_000_000, financing: 'CASH' },
+    );
+    createdOfferIds.push(again.id);
+    expect(again.status).toBe(SaleOfferStatus.SUBMITTED);
   });
 });

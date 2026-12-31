@@ -40,6 +40,87 @@ function month(offset: number, day = 5): Date {
   );
 }
 
+/** Messages datés en minutes avant maintenant ; le dernier du client est non lu. */
+async function seedConversation(
+  key: string,
+  input: {
+    contextType: 'PROPERTY' | 'LEASE';
+    contextId: string;
+    propertyId: string;
+    messages: Array<['CLIENT' | 'TEAM', minutesAgo: number, body: string]>;
+  },
+): Promise<void> {
+  const clientUserId = SEED_IDS.userQaTenant;
+  const at = (minutes: number): Date =>
+    new Date(now.getTime() - minutes * 60_000);
+  const last = input.messages[input.messages.length - 1];
+  const { contextType, contextId, propertyId } = input;
+  const conversation = await prisma.conversation.upsert({
+    where: {
+      contextType_contextId_clientUserId: {
+        contextType,
+        contextId,
+        clientUserId,
+      },
+    },
+    create: {
+      id: id(`conversation:${key}`),
+      contextType,
+      contextId,
+      propertyId,
+      clientUserId,
+      organizationId: SEED_IDS.orgParadisImmo,
+    },
+    update: {},
+  });
+  for (const [index, [side, minutes, body]] of input.messages.entries()) {
+    const message = {
+      conversationId: conversation.id,
+      senderId: side === 'CLIENT' ? clientUserId : SEED_IDS.userAgent,
+      body,
+      createdAt: at(minutes),
+    };
+    const messageId = id(`message:${key}:${index}`);
+    await prisma.message.upsert({
+      where: { id: messageId },
+      create: { id: messageId, ...message },
+      update: message,
+    });
+  }
+  await prisma.conversation.update({
+    where: { id: conversation.id },
+    data: { lastMessageAt: at(last[1]), lastMessagePreview: last[2] },
+  });
+}
+
+async function seedOffer(
+  key: string,
+  propertyId: string,
+  price: number,
+): Promise<void> {
+  const offerId = id(`offer:${key}`);
+  const offer = {
+    propertyId,
+    buyerId: SEED_IDS.userQaTenant,
+    authorSide: 'BUYER',
+    price,
+    currency: 'XAF',
+    financing: 'INSTALLMENTS' as const,
+    depositAmount: price / 5,
+    installmentsCount: 12,
+    conditions: 'Signature sous 45 jours, cuisine équipée incluse.',
+    validUntil: new Date(now.getTime() + 6 * 86_400_000),
+    status: 'SUBMITTED' as const,
+    decidedAt: null,
+    decidedById: null,
+  };
+  await prisma.saleOffer.upsert({
+    where: { id: offerId },
+    create: { id: offerId, ...offer },
+    update: offer,
+  });
+}
+
 async function seedLease(input: {
   key: string;
   propertyId: string;
@@ -252,7 +333,29 @@ async function main(): Promise<void> {
     },
     update: { status: 'SUBMITTED' },
   });
-  console.log('✓ Démo : 2 baux, loyers et paiements, 3 visites, 2 tickets, 1 candidature');
+  await seedConversation('annonce', {
+    contextType: 'PROPERTY',
+    contextId: SEED_IDS.propSale,
+    propertyId: SEED_IDS.propSale,
+    messages: [
+      ['CLIENT', 190, 'Bonjour, la villa est-elle toujours disponible ?'],
+      ['TEAM', 170, 'Bonjour, oui. Vous pouvez la visiter dès cette semaine.'],
+      ['CLIENT', 12, 'Très bien. Le jardin est-il compris dans les 180 m² ?'],
+    ],
+  });
+  await seedConversation('bail', {
+    contextType: 'LEASE',
+    contextId: id('lease:centre-ville'),
+    propertyId: SEED_IDS.propRentLong,
+    messages: [
+      ['CLIENT', 2900, 'Bonjour, le plombier passe à quelle heure demain ?'],
+      ['TEAM', 2880, 'Bonjour, entre 9 h et 11 h. Il vous appellera en arrivant.'],
+    ],
+  });
+  await seedOffer('villa', SEED_IDS.propSale, 62_000_000);
+  console.log(
+    '✓ Démo : 2 baux, loyers et paiements, 3 visites, 2 tickets, 1 candidature, 2 conversations, 1 offre',
+  );
 }
 
 main()

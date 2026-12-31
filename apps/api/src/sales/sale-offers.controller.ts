@@ -5,7 +5,6 @@ import {
   IsNumber,
   IsOptional,
   IsString,
-  Matches,
   Max,
   MaxLength,
   Min,
@@ -39,7 +38,7 @@ export class CreateSaleOfferDto {
 }
 
 export class CounterOfferDto extends CreateSaleOfferDto {
-  @IsOptional() @IsString() note?: string;
+  @IsOptional() @IsString() @MaxLength(500) note?: string;
 }
 
 export class RejectOfferDto {
@@ -88,6 +87,18 @@ export class SaleOffersActionsController {
   @ApiOperation({ summary: "Les offres de l'acheteur connecté" })
   mine(@CurrentUser() current: AuthenticatedUser) {
     return this.offers.listMine(current.userId);
+  }
+
+  @Get('managed')
+  @ApiOperation({ summary: 'Offres des biens dont je gère la vente' })
+  managed(@CurrentUser() current: AuthenticatedUser) {
+    return this.offers.listManaged(current.userId);
+  }
+
+  @Get(':id/thread')
+  @ApiOperation({ summary: 'Négociation complète, de la première offre' })
+  thread(@CurrentUser() current: AuthenticatedUser, @Param('id') id: string) {
+    return this.offers.thread(id, current.userId);
   }
 
   @Get(':id')

@@ -1,6 +1,7 @@
 import {
   buildProspectPipeline,
   mapBookingToActivityItem,
+  mapOfferToActivityItem,
   mapPaymentToActivityItem,
   mapRentLineToActivityItem,
   mapSaleInquiryToActivityItem,
@@ -19,6 +20,7 @@ import {
   type PublicLease,
 } from '@/lib/leases';
 import { listMyPayments } from '@/lib/payments';
+import { latestByProperty, listMyOffers } from '@/lib/sale-offers';
 import { listMySaleInquiries } from '@/lib/sales';
 import { listMyVisits } from '@/lib/visits';
 
@@ -156,13 +158,19 @@ export async function fetchActivity(
     );
   }
   if (segment === 'sales') {
-    const inquiries = await listMySaleInquiries();
+    const [inquiries, offers] = await Promise.all([
+      listMySaleInquiries(),
+      listMyOffers(),
+    ]);
     const glances = await resolvePropertyGlances(
       inquiries.map((i) => i.propertyId),
     );
-    return inquiries.map((i) =>
-      mapSaleInquiryToActivityItem(i, glanceOf(glances, i.propertyId)),
-    );
+    return [
+      ...latestByProperty(offers).map(mapOfferToActivityItem),
+      ...inquiries.map((i) =>
+        mapSaleInquiryToActivityItem(i, glanceOf(glances, i.propertyId)),
+      ),
+    ];
   }
   if (segment === 'payments') {
     return loadPaymentActivityItems();

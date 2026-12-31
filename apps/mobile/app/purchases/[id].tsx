@@ -1,3 +1,4 @@
+import { ContactActions } from '@/components/messages/ContactActions';
 import { CircleIconButton } from '@/components/ui/CircleIconButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { colors, radii, spacing } from '@/constants/theme';
@@ -18,7 +19,6 @@ import { useCallback, useState } from 'react';
 import { Text } from '@/components/ui/Text';
 import {
   ActivityIndicator,
-  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -158,15 +158,12 @@ export default function PurchaseDetailScreen(): React.JSX.Element {
               {property.agencyName ?? 'Agence'}
               {property.agentName ? ` · ${property.agentName}` : ''}
             </Text>
-            {phone ? (
-              <Pressable
-                style={styles.contactBtn}
-                onPress={() => void Linking.openURL(`tel:${phone}`)}
-              >
-                <Ionicons name="call-outline" size={18} color={colors.onPrimary} />
-                <Text style={styles.contactText}>Contacter</Text>
-              </Pressable>
-            ) : null}
+            <ContactActions
+              contextType="SALE"
+              contextId={inquiry.id}
+              returnTo={`/purchases/${inquiry.id}`}
+              phone={phone}
+            />
           </View>
         )}
 

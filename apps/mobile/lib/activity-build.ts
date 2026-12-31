@@ -3,6 +3,7 @@ import { formatDateFr } from '@/lib/format-date-fr';
 import type { PublicLease, RentLineView } from '@/lib/leases';
 import type { PublicPayment } from '@/lib/payments';
 import type { PublicSaleInquiry } from '@/lib/sales';
+import { offerStatus, type SaleOffer } from '@/lib/sale-offers';
 import type { PublicVisitBooking } from '@/lib/visits';
 
 export type ActivitySegment =
@@ -21,6 +22,7 @@ export type ActivityItem = {
   leaseId?: string;
   stayId?: string;
   purchaseId?: string;
+  offerId?: string;
   /** Present on 'visits' items — routes to the visit detail screen. */
   visitId?: string;
   title: string;
@@ -184,6 +186,21 @@ export function mapSaleInquiryToActivityItem(
     statusLabel: st.label,
     tone: st.tone,
     meta: `Demande d’achat · ${formatDateFr(inquiry.createdAt)}`,
+  };
+}
+
+export function mapOfferToActivityItem(offer: SaleOffer): ActivityItem {
+  const status = offerStatus(offer);
+  return {
+    id: offer.id,
+    segment: 'sales',
+    propertyId: offer.propertyId,
+    offerId: offer.id,
+    title: offer.propertyTitle ?? 'Bien',
+    location: `Offre du ${formatDateFr(offer.createdAt)}`,
+    statusLabel: status.label,
+    tone: status.tone,
+    meta: formatFcfa(offer.price),
   };
 }
 

@@ -1,16 +1,15 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import {
   ListingStatus,
-  MandateActionType,
   MemberStatus,
   OrgMemberRole,
   Prisma,
-  SaleOffer,
   SaleOfferStatus,
 } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -63,7 +62,22 @@ export interface PublicSaleOffer {
   decidedAt: string | null;
   decisionNote: string | null;
   createdAt: string;
+  propertyTitle: string | null;
+  buyerName: string | null;
+  /** Le lecteur peut-il répondre (accepter, refuser, contre-proposer) ? */
+  canDecide: boolean;
+  /** Le lecteur est-il du côté qui a fait cette proposition ? */
+  mine: boolean;
+  /** L'agence doit laisser le propriétaire décider (prix sous son minimum). */
+  ownerDecisionRequired: boolean;
 }
+
+const OFFER_INCLUDE = {
+  property: { select: { title: true } },
+  buyer: { select: { name: true } },
+} satisfies Prisma.SaleOfferInclude;
+
+type OfferRow = Prisma.SaleOfferGetPayload<{ include: typeof OFFER_INCLUDE }>;
 
 const DEFAULT_VALID_DAYS = 7;
 
@@ -85,9 +99,15 @@ export class SaleOffersService {
   ): Promise<PublicSaleOffer> {
     const property = await this.prisma.property.findUnique({
       where: { id: propertyId },
-      select: { id: true, mode: true, listingStatus: true, currency: true },
+      select: {
+        id: true,
+        mode: true,
+        status: true,
+        listingStatus: true,
+        currency: true,
+      },
     });
-    if (!property) {
+    if (!property || property.status === 'DRAFT') {
       throw new NotFoundException({
         code: 'PROPERTY_NOT_FOUND',
         message: 'Property does not exist',
@@ -105,6 +125,35 @@ export class SaleOffersService {
         message: 'Ce bien est déjà vendu',
       });
     }
+
+    if (await this.canManageSale(buyerId, propertyId)) {
+      throw new BadRequestException({
+        code: 'CANNOT_OFFER_OWN_PROPERTY',
+        message: 'Vous gérez déjà la vente de ce bien.',
+      });
+    }
+    const pending = await this.prisma.saleOffer.findFirst({
+      where: {
+        propertyId,
+        buyerId,
+        OR: [
+          {
+            status: { in: OPEN_OFFER_STATUSES },
+            validUntil: { gt: new Date() },
+          },
+          { status: SaleOfferStatus.ACCEPTED },
+        ],
+      },
+      select: { id: true },
+    });
+    if (pending) {
+      throw new ConflictException({
+        code: 'OFFER_ALREADY_OPEN',
+        message: 'Vous avez déjà une offre en cours sur ce bien.',
+        offerId: pending.id,
+      });
+    }
+    this.assertAmounts(input);
 
     // Le bien doit être rattache à une demande ouverte de cet acheteur (ou non) —
     // spec : inquiryId optionnel ; on le résout si une demande ouverte existe.
@@ -147,7 +196,7 @@ export class SaleOffersService {
       buyerId,
       price: created.price.toString(),
     });
-    return this.toPublic(created);
+    return this.read(created.id, buyerId);
   }
 
   /** Contre-offre : nouvelle offre liée, l'offre d'origine passe COUNTERED. */
@@ -194,12 +243,23 @@ export class SaleOffersService {
       }
     }
     const authorSide = isBuyer ? 'BUYER' : 'SELLER';
+    // On répond à l'autre côté, jamais à sa propre proposition.
+    this.assertOtherSide(parent.authorSide, authorSide);
+    this.assertAmounts(input);
+    if (
+      !isBuyer &&
+      (await this.ownerMustDecide(userId, parent.propertyId, input.price))
+    ) {
+      throw this.ownerDecisionRequired();
+    }
 
     const counterOffer = await this.prisma.$transaction(async (tx) => {
-      await tx.saleOffer.update({
-        where: { id: parent.id },
+      // La condition sur le statut évite deux réponses simultanées.
+      const answered = await tx.saleOffer.updateMany({
+        where: { id: parent.id, status: { in: OPEN_OFFER_STATUSES } },
         data: { status: SaleOfferStatus.COUNTERED },
       });
+      if (answered.count === 0) throw this.alreadyAnswered();
       return tx.saleOffer.create({
         data: {
           propertyId: parent.propertyId,
@@ -232,7 +292,7 @@ export class SaleOffersService {
       buyerId: counterOffer.buyerId,
       price: counterOffer.price.toString(),
     });
-    return this.toPublic(counterOffer);
+    return this.read(counterOffer.id, userId);
   }
 
   // ------------------------------------------------------------------
@@ -263,61 +323,16 @@ export class SaleOffersService {
       });
     }
 
-    // Mandat actif avec scope SALE ? Sinon le propriétaire décide directement.
-    const mandate = await this.prisma.mandate.findFirst({
-      where: {
-        propertyId: offer.propertyId,
-        status: 'ACTIVE',
-        scopes: { has: 'SALE' },
-      },
-      select: {
-        id: true,
-        minSalePrice: true,
-        assignedAgentId: true,
-      },
-    });
-
-    const status = SaleOfferStatus.FORWARDED;
-    let approvalId: string | null = null;
-
-    if (mandate) {
-      const aboveMin =
-        mandate.minSalePrice !== null &&
-        new Prisma.Decimal(offer.price).comparedTo(mandate.minSalePrice) >= 0;
-      const agentCanAccept =
-        (mandate.assignedAgentId === userId || !mandate.assignedAgentId) &&
-        true; // pas de flag agentCanAcceptAboveMin en base : l'agent assigné
-      // du mandat scope SALE peut accepter au-dessus du min (spec 03 v1).
-
-      // L'agent ne peut pas accepter seul au-dessus du seuil sans
-      // `agentCanAcceptAboveMin`; une approbation est requise.
-      if (aboveMin && !agentCanAccept) {
-        const approval = await this.prisma.mandateApproval.create({
-          data: {
-            mandateId: mandate.id,
-            actionType: MandateActionType.SALE_OFFER_ACCEPT,
-            payload: {
-              offerId: offer.id,
-              price: offer.price.toString(),
-              buyerId: offer.buyerId,
-            },
-            status: 'PENDING',
-            requestedById: userId,
-            sourceType: 'SALE_OFFER',
-            sourceId: offer.id,
-            expiresAt: new Date(Date.now() + 7 * 86_400_000),
-          },
-        });
-        approvalId = approval.id;
-      }
+    if (offer.authorSide !== 'BUYER') {
+      throw new BadRequestException({
+        code: 'OFFER_NOT_FORWARDABLE',
+        message: 'Seule une offre de l’acheteur peut être transmise.',
+      });
     }
-
+    // Le propriétaire est prévenu et répond directement sur l'offre.
     const updated = await this.prisma.saleOffer.update({
       where: { id: offer.id },
-      data: {
-        status,
-        ...(approvalId ? { approvalId } : {}),
-      },
+      data: { status: SaleOfferStatus.FORWARDED },
     });
 
     await this.events.emit(DOMAIN_EVENTS.SALE_OFFER_FORWARDED, {
@@ -326,7 +341,7 @@ export class SaleOffersService {
       buyerId: updated.buyerId,
       price: updated.price.toString(),
     });
-    return this.toPublic(updated);
+    return this.read(updated.id, userId);
   }
 
   // ------------------------------------------------------------------
@@ -363,32 +378,12 @@ export class SaleOffersService {
       });
     }
 
-    // Seuls le côté vente peuvent accepter (owner ou agent autorisé).
-    const canManage = await this.canManageSale(userId, offer.propertyId);
-    if (!canManage) {
-      // L'acheteur ne peut pas accepter sa propre offre... sauf une
-      // contre-offre du vendeur (authorSide SELLER).
-      if (!(offer.authorSide === 'SELLER' && offer.buyerId === userId)) {
-        throw new ForbiddenException({
-          code: 'OFFER_NOT_ALLOWED',
-          message: "Côté vente requis pour accepter l'offre",
-        });
-      }
-    }
-
-    // Si une approbation est en attente, l'agent ne peut pas décider seul.
-    if (offer.approvalId) {
-      const approval = await this.prisma.mandateApproval.findUnique({
-        where: { id: offer.approvalId },
-        select: { status: true, decidedBy: true },
-      });
-      if (approval && approval.status === 'PENDING') {
-        throw new BadRequestException({
-          code: 'APPROVAL_REQUIRED',
-          message:
-            'Une approbation du propriétaire est requise pour cette offre',
-        });
-      }
+    await this.assertCanDecide(offer, userId);
+    if (
+      offer.authorSide === 'BUYER' &&
+      (await this.ownerMustDecide(userId, offer.propertyId, offer.price))
+    ) {
+      throw this.ownerDecisionRequired();
     }
 
     const now = new Date();
@@ -400,10 +395,7 @@ export class SaleOffersService {
         where: {
           propertyId: offer.propertyId,
           status: SaleOfferStatus.ACCEPTED,
-          id: {
-            not: offer.id,
-            notIn: offer.parentOfferId ? [offer.parentOfferId] : [],
-          },
+          id: { not: offer.id },
         },
         select: { id: true },
       });
@@ -413,14 +405,15 @@ export class SaleOffersService {
           message: 'Une autre offre est déjà acceptée sur ce bien',
         });
       }
-      const row = await tx.saleOffer.update({
-        where: { id: offer.id },
+      const answered = await tx.saleOffer.updateMany({
+        where: { id: offer.id, status: { in: OPEN_OFFER_STATUSES } },
         data: {
           status: SaleOfferStatus.ACCEPTED,
           decidedById: userId,
           decidedAt: now,
         },
       });
+      if (answered.count === 0) throw this.alreadyAnswered();
       // Les autres offres ouvertes du bien sont rejetées automatiquement.
       await tx.saleOffer.updateMany({
         where: {
@@ -440,7 +433,7 @@ export class SaleOffersService {
         where: { id: offer.propertyId },
         data: { listingStatus: ListingStatus.UNDER_OFFER },
       });
-      return row;
+      return offer;
     });
 
     await this.events.emit(DOMAIN_EVENTS.SALE_OFFER_DECIDED, {
@@ -450,7 +443,7 @@ export class SaleOffersService {
       price: accepted.price.toString(),
       decision: 'ACCEPTED',
     });
-    return this.toPublic(accepted);
+    return this.read(accepted.id, userId);
   }
 
   /** Génère un compromis DRAFT pré-rempli à partir de l'offre acceptée. */
@@ -521,12 +514,12 @@ export class SaleOffersService {
         currency: offer.currency,
         status: 'DRAFT',
         installments:
-          offer.installmentsCount && offer.installmentsCount > 1
+          (offer.installmentsCount ?? 1) > 1 || offer.depositAmount
             ? {
                 create: this.draftInstallments(
                   offer.price.toString(),
                   offer.depositAmount?.toString() ?? null,
-                  offer.installmentsCount,
+                  offer.installmentsCount ?? 1,
                   offer.currency,
                 ),
               }
@@ -565,15 +558,7 @@ export class SaleOffersService {
         message: "L'offre n'est plus décidable",
       });
     }
-    const canManage = await this.canManageSale(userId, offer.propertyId);
-    const isBuyerOnSellerOffer =
-      offer.authorSide === 'SELLER' && offer.buyerId === userId;
-    if (!canManage && !isBuyerOnSellerOffer) {
-      throw new ForbiddenException({
-        code: 'OFFER_NOT_ALLOWED',
-        message: "Côté vente requis pour refuser l'offre",
-      });
-    }
+    await this.assertCanDecide(offer, userId);
     const updated = await this.prisma.saleOffer.update({
       where: { id: offer.id },
       data: {
@@ -590,7 +575,7 @@ export class SaleOffersService {
       price: updated.price.toString(),
       decision: 'REJECTED',
     });
-    return this.toPublic(updated);
+    return this.read(updated.id, userId);
   }
 
   async withdraw(offerId: string, userId: string): Promise<PublicSaleOffer> {
@@ -603,11 +588,23 @@ export class SaleOffersService {
         message: "L'offre n'existe pas",
       });
     }
-    if (offer.buyerId !== userId) {
+    const isBuyer = offer.buyerId === userId;
+    const isSeller =
+      !isBuyer && (await this.canManageSale(userId, offer.propertyId));
+    const allowed =
+      offer.status === SaleOfferStatus.ACCEPTED
+        ? isBuyer || isSeller
+        : offer.authorSide === 'BUYER'
+          ? isBuyer
+          : isSeller;
+    if (!allowed) {
       throw new ForbiddenException({
         code: 'OFFER_NOT_ALLOWED',
-        message: "Seul l'acheteur peut retirer son offre",
+        message: 'Seul son auteur peut retirer une offre.',
       });
+    }
+    if (offer.status === SaleOfferStatus.ACCEPTED) {
+      return this.renounce(offer, userId);
     }
     if (
       offer.status !== SaleOfferStatus.SUBMITTED &&
@@ -626,7 +623,48 @@ export class SaleOffersService {
         decidedAt: new Date(),
       },
     });
-    return this.toPublic(updated);
+    return this.read(updated.id, userId);
+  }
+
+  /** Renoncer à un accord tant qu'aucun compromis n'est en cours. */
+  private async renounce(
+    offer: { id: string; propertyId: string; buyerId: string },
+    userId: string,
+  ): Promise<PublicSaleOffer> {
+    await this.prisma.$transaction(async (tx) => {
+      const agreement = await tx.saleAgreement.findFirst({
+        where: {
+          propertyId: offer.propertyId,
+          buyerId: offer.buyerId,
+          status: { not: 'CANCELLED' },
+        },
+        select: { id: true },
+      });
+      if (agreement) {
+        throw new ConflictException({
+          code: 'AGREEMENT_IN_PROGRESS',
+          message:
+            'Un compromis est en cours : l’annulation se fait dans le dossier de vente.',
+        });
+      }
+      const renounced = await tx.saleOffer.updateMany({
+        where: { id: offer.id, status: SaleOfferStatus.ACCEPTED },
+        data: {
+          status: SaleOfferStatus.WITHDRAWN,
+          decidedById: userId,
+          decidedAt: new Date(),
+        },
+      });
+      if (renounced.count === 0) throw this.alreadyAnswered();
+      await tx.property.updateMany({
+        where: {
+          id: offer.propertyId,
+          listingStatus: ListingStatus.UNDER_OFFER,
+        },
+        data: { listingStatus: ListingStatus.AVAILABLE },
+      });
+    });
+    return this.read(offer.id, userId);
   }
 
   // ------------------------------------------------------------------
@@ -640,22 +678,48 @@ export class SaleOffersService {
     const canManage = await this.canManageSale(userId, propertyId);
     const rows = await this.prisma.saleOffer.findMany({
       where: canManage ? { propertyId } : { propertyId, buyerId: userId },
+      include: OFFER_INCLUDE,
       orderBy: { createdAt: 'desc' },
     });
-    return rows.map((r) => this.toPublic(r));
+    return Promise.all(rows.map((r) => this.toPublic(r, userId, canManage)));
   }
 
   async listMine(buyerId: string): Promise<PublicSaleOffer[]> {
     const rows = await this.prisma.saleOffer.findMany({
       where: { buyerId },
+      include: OFFER_INCLUDE,
       orderBy: { createdAt: 'desc' },
     });
-    return rows.map((r) => this.toPublic(r));
+    return Promise.all(rows.map((r) => this.toPublic(r, buyerId, false)));
+  }
+
+  /** Offres des biens dont l'utilisateur gère la vente, dernières d'abord. */
+  async listManaged(userId: string): Promise<PublicSaleOffer[]> {
+    const rows = await this.prisma.saleOffer.findMany({
+      where: { property: this.managedSaleFilter(userId) },
+      include: OFFER_INCLUDE,
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    });
+    return Promise.all(rows.map((r) => this.toPublic(r, userId, true)));
+  }
+
+  /** Toute la négociation d'un acheteur sur le bien de cette offre. */
+  async thread(offerId: string, userId: string): Promise<PublicSaleOffer[]> {
+    const offer = await this.getOne(offerId, userId);
+    const canManage = await this.canManageSale(userId, offer.propertyId);
+    const rows = await this.prisma.saleOffer.findMany({
+      where: { propertyId: offer.propertyId, buyerId: offer.buyerId },
+      include: OFFER_INCLUDE,
+      orderBy: { createdAt: 'asc' },
+    });
+    return Promise.all(rows.map((r) => this.toPublic(r, userId, canManage)));
   }
 
   async getOne(offerId: string, userId: string): Promise<PublicSaleOffer> {
     const offer = await this.prisma.saleOffer.findUnique({
       where: { id: offerId },
+      include: OFFER_INCLUDE,
     });
     if (!offer) {
       throw new NotFoundException({
@@ -663,16 +727,14 @@ export class SaleOffersService {
         message: "L'offre n'existe pas",
       });
     }
-    const allowed =
-      offer.buyerId === userId ||
-      (await this.canManageSale(userId, offer.propertyId));
-    if (!allowed) {
+    const canManage = await this.canManageSale(userId, offer.propertyId);
+    if (offer.buyerId !== userId && !canManage) {
       throw new NotFoundException({
         code: 'OFFER_NOT_FOUND',
         message: "L'offre n'existe pas",
       });
     }
-    return this.toPublic(offer);
+    return this.toPublic(offer, userId, canManage);
   }
 
   // ------------------------------------------------------------------
@@ -680,68 +742,147 @@ export class SaleOffersService {
   // ------------------------------------------------------------------
 
   /**
-   * Périmètre côté vente : propriétaire, ou (spéc 08) mandat actif avec
+   * Périmètre côté vente : propriétaire, ou (spec 08) mandat actif avec
    * scope SALE porté par l'agence (gérant ADMIN de l'org ou agent assigné)
-   * — l'agent d'un mandat sans scope SALE n'a pas le droit.
+   * — l'agent d'un mandat sans scope SALE n'a pas le droit. S'y ajoutent les
+   * gérants de l'organisation du bien (mirror agency-access).
    */
+  private managedSaleFilter(userId: string): Prisma.PropertyWhereInput {
+    const active = { userId, status: MemberStatus.ACTIVE };
+    return {
+      OR: [
+        { ownerId: userId },
+        {
+          mandates: {
+            some: {
+              status: 'ACTIVE',
+              scopes: { has: 'SALE' },
+              OR: [
+                {
+                  assignedAgentId: userId,
+                  organization: {
+                    members: { some: { ...active, role: OrgMemberRole.AGENT } },
+                  },
+                },
+                {
+                  organization: {
+                    members: { some: { ...active, role: OrgMemberRole.ADMIN } },
+                  },
+                },
+              ],
+            },
+          },
+        },
+        {
+          organization: {
+            members: {
+              some: {
+                ...active,
+                role: { in: [OrgMemberRole.ADMIN, OrgMemberRole.OWNER] },
+              },
+            },
+          },
+        },
+      ],
+    };
+  }
+
   private async canManageSale(
     userId: string,
     propertyId: string,
   ): Promise<boolean> {
+    const property = await this.prisma.property.findFirst({
+      where: { id: propertyId, ...this.managedSaleFilter(userId) },
+      select: { id: true },
+    });
+    return property !== null;
+  }
+
+  /**
+   * Sous mandat, l'agence n'engage seule que les prix au moins égaux au
+   * minimum fixé avec le propriétaire. Sans minimum, elle lui transmet.
+   */
+  private async ownerMustDecide(
+    userId: string,
+    propertyId: string,
+    price: number | string | Prisma.Decimal,
+  ): Promise<boolean> {
     const property = await this.prisma.property.findUnique({
       where: { id: propertyId },
-      select: { ownerId: true, organizationId: true },
-    });
-    if (!property) return false;
-    if (property.ownerId === userId) return true;
-
-    // Mandat actif scope SALE : agent assigné ou gérant de l'org mandatée.
-    const mandate = await this.prisma.mandate.findFirst({
-      where: {
-        propertyId,
-        status: 'ACTIVE',
-        scopes: { has: 'SALE' },
-        OR: [
-          {
-            assignedAgentId: userId,
-            organization: {
-              members: {
-                some: {
-                  userId,
-                  status: MemberStatus.ACTIVE,
-                  role: OrgMemberRole.AGENT,
-                },
-              },
-            },
-          },
-          {
-            organization: {
-              members: {
-                some: {
-                  userId,
-                  role: OrgMemberRole.ADMIN,
-                  status: MemberStatus.ACTIVE,
-                },
-              },
-            },
-          },
-        ],
+      select: {
+        ownerId: true,
+        mandates: {
+          where: { status: 'ACTIVE' },
+          select: { minSalePrice: true },
+          take: 1,
+        },
       },
-      select: { id: true },
     });
-    if (mandate) return true;
+    const mandate = property?.mandates[0];
+    if (!mandate || property.ownerId === null || property.ownerId === userId) {
+      return false;
+    }
+    return (
+      mandate.minSalePrice === null ||
+      new Prisma.Decimal(price).lessThan(mandate.minSalePrice)
+    );
+  }
 
-    // Sans mandat : gérant/owner de l'org du bien (mirror agency-access).
-    const orgMember = await this.prisma.organizationMember.findFirst({
-      where: {
-        userId,
-        status: MemberStatus.ACTIVE,
-        organizationId: property.organizationId,
-        role: { in: [OrgMemberRole.ADMIN, OrgMemberRole.OWNER] },
-      },
-      select: { id: true },
+  /** Seul le côté qui n'a pas fait la proposition peut y répondre. */
+  private async assertCanDecide(
+    offer: { authorSide: string; buyerId: string; propertyId: string },
+    userId: string,
+  ): Promise<void> {
+    const allowed =
+      offer.authorSide === 'SELLER'
+        ? offer.buyerId === userId
+        : offer.buyerId !== userId &&
+          (await this.canManageSale(userId, offer.propertyId));
+    if (!allowed) {
+      throw new ForbiddenException({
+        code: 'OFFER_NOT_ALLOWED',
+        message: 'La réponse à cette offre revient à l’autre partie.',
+      });
+    }
+  }
+
+  private assertOtherSide(author: string, answering: string): void {
+    if (author === answering) {
+      throw new ForbiddenException({
+        code: 'OFFER_NOT_ALLOWED',
+        message: 'La réponse à cette offre revient à l’autre partie.',
+      });
+    }
+  }
+
+  private assertAmounts(input: {
+    price: number | string;
+    depositAmount?: number | string;
+  }): void {
+    if (
+      input.depositAmount !== undefined &&
+      Number(input.depositAmount) > Number(input.price)
+    ) {
+      throw new BadRequestException({
+        code: 'DEPOSIT_TOO_HIGH',
+        message: 'L’acompte ne peut pas dépasser le prix proposé.',
+      });
+    }
+  }
+
+  private ownerDecisionRequired(): ForbiddenException {
+    return new ForbiddenException({
+      code: 'OWNER_DECISION_REQUIRED',
+      message:
+        'Ce prix demande l’accord du propriétaire. Transmettez-lui l’offre.',
     });
-    return orgMember !== null;
+  }
+
+  private alreadyAnswered(): ConflictException {
+    return new ConflictException({
+      code: 'OFFER_ALREADY_ANSWERED',
+      message: 'Cette offre vient de recevoir une réponse.',
+    });
   }
 
   private draftInstallments(
@@ -756,20 +897,58 @@ export class SaleOffersService {
     currency: string;
     position: number;
   }> {
-    const depositAmount = deposit ? Number(deposit) : 0;
-    const remaining = Number(price) - depositAmount;
-    const perInstallment = Math.round(remaining / count);
+    const total = Math.round(Number(price));
+    const depositAmount = deposit ? Math.round(Number(deposit)) : 0;
+    const remaining = total - depositAmount;
+    const each = Math.floor(remaining / count);
+    const amounts = Array.from({ length: count }, (_, i) =>
+      // La dernière échéance absorbe l'arrondi : la somme fait le prix exact.
+      i === count - 1 ? remaining - each * (count - 1) : each,
+    );
+    const lines = [
+      ...(depositAmount > 0
+        ? [{ label: 'Acompte', amount: depositAmount }]
+        : []),
+      ...amounts.map((amount, i) => ({
+        label: count === 1 ? 'Solde' : `Échéance ${i + 1}`,
+        amount,
+      })),
+    ].filter((line) => line.amount > 0);
     const now = Date.now();
-    return Array.from({ length: count }, (_, i) => ({
-      label: i === 0 && depositAmount > 0 ? 'Acompte' : `Échéance ${i + 1}`,
-      dueDate: new Date(now + (i + 1) * 30 * 86_400_000),
-      amount: new Prisma.Decimal(perInstallment),
+    return lines.map((line, position) => ({
+      label: line.label,
+      dueDate: new Date(now + (position + 1) * 30 * 86_400_000),
+      amount: new Prisma.Decimal(line.amount),
       currency,
-      position: i,
+      position,
     }));
   }
 
-  private toPublic(o: SaleOffer): PublicSaleOffer {
+  private async read(id: string, userId: string): Promise<PublicSaleOffer> {
+    const row = await this.prisma.saleOffer.findUniqueOrThrow({
+      where: { id },
+      include: OFFER_INCLUDE,
+    });
+    return this.toPublic(
+      row,
+      userId,
+      await this.canManageSale(userId, row.propertyId),
+    );
+  }
+
+  private async toPublic(
+    o: OfferRow,
+    readerId: string,
+    canManage: boolean,
+  ): Promise<PublicSaleOffer> {
+    const open = OPEN_OFFER_STATUSES.includes(o.status);
+    const expired = open && o.validUntil.getTime() < Date.now();
+    const isBuyer = o.buyerId === readerId;
+    const mine = o.authorSide === 'BUYER' ? isBuyer : canManage && !isBuyer;
+    const canDecide =
+      open &&
+      !expired &&
+      (o.authorSide === 'SELLER' ? isBuyer : canManage && !isBuyer);
     return {
       id: o.id,
       propertyId: o.propertyId,
@@ -784,12 +963,21 @@ export class SaleOffersService {
       installmentsCount: o.installmentsCount,
       conditions: o.conditions,
       validUntil: o.validUntil.toISOString(),
-      status: o.status,
+      // Une offre ouverte dont la date est passée n'attend plus de réponse.
+      status: expired ? SaleOfferStatus.EXPIRED : o.status,
       approvalId: o.approvalId,
       decidedById: o.decidedById,
       decidedAt: o.decidedAt?.toISOString() ?? null,
       decisionNote: o.decisionNote,
       createdAt: o.createdAt.toISOString(),
+      propertyTitle: o.property.title,
+      buyerName: o.buyer.name,
+      canDecide,
+      mine,
+      ownerDecisionRequired:
+        canDecide && o.authorSide === 'BUYER'
+          ? await this.ownerMustDecide(readerId, o.propertyId, o.price)
+          : false,
     };
   }
 }

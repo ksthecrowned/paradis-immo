@@ -121,6 +121,10 @@ export default function ActivityScreen(): React.JSX.Element {
       router.push(`/stays/${item.stayId}`);
       return;
     }
+    if (item.offerId) {
+      router.push(`/offers/${item.offerId}`);
+      return;
+    }
     if (item.purchaseId) {
       router.push(`/purchases/${item.purchaseId}`);
       return;

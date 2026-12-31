@@ -2,6 +2,7 @@
 
 import { DashIcon } from '@/components/dash-icon';
 import { useTheme } from '@/components/theme-provider';
+import { InboxLink } from '@/components/inbox/inbox-link';
 import { DASH_ICONS } from '@/lib/dash-icons';
 import { GlobalSearch } from './global-search';
 import { NotificationsDropdown } from './notifications-dropdown';
@@ -31,6 +32,7 @@ export function Topbar({ role, onMenuClick }: TopbarProps): React.JSX.Element {
 
       <div className="ms-auto flex shrink-0 items-center gap-2">
         <RoleSwitcher />
+        {role === 'admin' ? null : <InboxLink role={role} />}
         <NotificationsDropdown role={role} />
         <button
           type="button"

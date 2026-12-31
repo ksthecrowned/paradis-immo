@@ -283,6 +283,15 @@ export class SaleAgreementsService {
         where: { id },
         data: { status: SaleAgreementStatus.CANCELLED },
       });
+      // Sans cela l'offre acceptée bloquerait toute nouvelle offre.
+      await tx.saleOffer.updateMany({
+        where: {
+          propertyId: existing.propertyId,
+          buyerId: existing.buyerId,
+          status: 'ACCEPTED',
+        },
+        data: { status: 'WITHDRAWN', decisionNote: 'Compromis annulé' },
+      });
       const property = await tx.property.findUniqueOrThrow({
         where: { id: existing.propertyId },
         select: { listingStatus: true },

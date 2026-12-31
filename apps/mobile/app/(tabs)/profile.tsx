@@ -148,6 +148,12 @@ export default function ProfileScreen(): React.JSX.Element {
         onPress: () => router.push('/(tabs)/locations'),
       },
       {
+        id: 'messages',
+        label: 'Mes messages',
+        icon: 'chatbubble-ellipses-outline',
+        onPress: () => router.push('/messages'),
+      },
+      {
         id: 'applications',
         label: 'Mes candidatures',
         icon: 'document-text-outline',

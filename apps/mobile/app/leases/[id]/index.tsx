@@ -1,3 +1,4 @@
+import { ContactActions } from '@/components/messages/ContactActions';
 import { CircleIconButton } from '@/components/ui/CircleIconButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { colors, radii, spacing } from '@/constants/theme';
@@ -24,7 +25,6 @@ import { useCallback, useState } from 'react';
 import { Text } from '@/components/ui/Text';
 import {
   ActivityIndicator,
-  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -176,14 +176,12 @@ export default function LeaseDetailScreen(): React.JSX.Element {
               </Text>
             ) : null}
           </Pressable>
-          {phone ? (
-            <Pressable
-              style={styles.contactBtn}
-              onPress={() => void Linking.openURL(`tel:${phone}`)}
-            >
-              <Text style={styles.contactText}>Contacter l’agent</Text>
-            </Pressable>
-          ) : null}
+          <ContactActions
+              contextType="LEASE"
+              contextId={lease.id}
+              returnTo={`/leases/${lease.id}`}
+              phone={phone}
+            />
         </View>
 
         <View style={styles.section}>

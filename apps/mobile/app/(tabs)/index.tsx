@@ -12,6 +12,7 @@ import {
 } from '@/lib/cities';
 import { getErrorMessage } from '@/lib/feedback';
 import { isAuthenticated } from '@/lib/auth';
+import { getUnreadMessages } from '@/lib/conversations';
 import { listMyNotifications } from '@/lib/inbox-notifications';
 import {
   passesAvailableOnlyFilter,
@@ -57,6 +58,7 @@ export default function HomeScreen(): React.JSX.Element {
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [mode, setMode] = useState<'ALL' | PropertyMode>('ALL');
   const [hasUnread, setHasUnread] = useState(false);
+  const [unreadMessages, setUnreadMessages] = useState(0);
 
   const loadCatalog = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
@@ -85,12 +87,20 @@ export default function HomeScreen(): React.JSX.Element {
       let active = true;
       void (async () => {
         if (!(await isAuthenticated())) {
-          if (active) setHasUnread(false);
+          if (active) {
+            setHasUnread(false);
+            setUnreadMessages(0);
+          }
           return;
         }
         // Accessoire : l'accueil reste utilisable si l'appel échoue.
-        const inbox = await listMyNotifications().catch(() => []);
-        if (active) setHasUnread(inbox.some((item) => item.readAt == null));
+        const [inbox, messages] = await Promise.all([
+          listMyNotifications().catch(() => []),
+          getUnreadMessages().catch(() => 0),
+        ]);
+        if (!active) return;
+        setHasUnread(inbox.some((item) => item.readAt == null));
+        setUnreadMessages(messages);
       })();
       return () => {
         active = false;
@@ -167,6 +177,23 @@ export default function HomeScreen(): React.JSX.Element {
               <Ionicons name="chevron-down" size={16} color={colors.ink} />
             </View>
           </Pressable>
+          <CircleIconButton
+            onPress={() => router.push('/messages')}
+            accessibilityLabel={
+              unreadMessages > 0
+                ? `Messages, ${unreadMessages} non lus`
+                : 'Messages'
+            }
+          >
+            <Ionicons
+              name="chatbubble-ellipses-outline"
+              size={21}
+              color={colors.ink}
+            />
+            {unreadMessages > 0 ? (
+              <View style={styles.notificationBadge} />
+            ) : null}
+          </CircleIconButton>
           <CircleIconButton
             onPress={() => router.push('/notifications')}
             accessibilityLabel={

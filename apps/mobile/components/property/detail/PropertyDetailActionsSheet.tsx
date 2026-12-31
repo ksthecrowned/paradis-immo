@@ -1,5 +1,6 @@
 import { AgentRow } from '@/components/agency/AgentRow';
 import { colors, radii, spacing } from '@/constants/theme';
+import { useOpenConversation } from '@/hooks/use-open-conversation';
 import { formatDate } from '@/lib/format';
 import type { Property } from '@/types/property';
 import { Ionicons } from '@expo/vector-icons';
@@ -28,6 +29,7 @@ export function PropertyDetailActionsSheet({
   onToggleFavorite,
 }: Props): React.JSX.Element {
   const insets = useSafeAreaInsets();
+  const { open } = useOpenConversation();
 
   return (
     <Modal
@@ -72,6 +74,44 @@ export function PropertyDetailActionsSheet({
               }}
             />
           </View>
+
+          <Pressable
+            style={styles.actionRow}
+            onPress={() => {
+              onClose();
+              void open('PROPERTY', property.id, `/property/${property.id}`);
+            }}
+            accessibilityRole="button"
+          >
+            <View style={styles.actionIcon}>
+              <Ionicons
+                name="chatbubble-ellipses-outline"
+                size={20}
+                color={colors.primaryInk}
+              />
+            </View>
+            <Text style={styles.actionLabel}>Écrire à l’agence</Text>
+          </Pressable>
+
+          {available && property.mode === 'SALE' ? (
+            <Pressable
+              style={styles.actionRow}
+              onPress={() => {
+                onClose();
+                router.push(`/property/${property.id}/offer`);
+              }}
+              accessibilityRole="button"
+            >
+              <View style={styles.actionIcon}>
+                <Ionicons
+                  name="pricetag-outline"
+                  size={20}
+                  color={colors.primaryInk}
+                />
+              </View>
+              <Text style={styles.actionLabel}>Faire une offre</Text>
+            </Pressable>
+          ) : null}
 
           {available && property.mode === 'SALE' ? (
             <Pressable

@@ -25,6 +25,12 @@ import {
   type PublicProperty,
 } from '@/lib/owner/properties';
 import { fetchOwnerStats } from '@/lib/owner/stats';
+import {
+  formatOfferAmount,
+  latestOffers,
+  listManagedOffers,
+  type SaleOffer,
+} from '@/lib/sale-offers';
 import { ROUTES } from '@/lib/routes';
 import {
   confirmVisit,
@@ -56,6 +62,7 @@ interface HomeData {
   arrears: Loaded<{ rows: ArrearsRow[]; total: number }>;
   visits: Loaded<PublicVisitBooking[]>;
   tickets: Loaded<PublicMaintenanceTicket[]>;
+  offers: Loaded<SaleOffer[]>;
   payments: Loaded<PublicPayment[]>;
   properties: Loaded<PublicProperty[]>;
   counts: Loaded<{ leases: number; applications: number; cash: number }>;
@@ -73,7 +80,7 @@ async function attempt<T>(task: Promise<T>, fallback: string): Promise<Loaded<T>
 }
 
 async function loadHome(role: Role): Promise<HomeData> {
-  const [arrears, visits, tickets, payments, properties, counts] =
+  const [arrears, visits, tickets, offers, payments, properties, counts] =
     await Promise.all([
       attempt(
         listArrears({ pageSize: 50 }).then((page) => ({
@@ -84,6 +91,7 @@ async function loadHome(role: Role): Promise<HomeData> {
       ),
       attempt(listManagedVisits(), 'Impossible de charger les visites.'),
       attempt(listManagedMaintenance(), 'Impossible de charger la maintenance.'),
+      attempt(listManagedOffers(), 'Impossible de charger les offres d’achat.'),
       attempt(
         listManagedPayments({ pageSize: PAYMENTS_LIMIT }).then((r) => r.data),
         'Impossible de charger les paiements.',
@@ -104,7 +112,7 @@ async function loadHome(role: Role): Promise<HomeData> {
         'Impossible de charger les indicateurs.',
       ),
     ]);
-  return { arrears, visits, tickets, payments, properties, counts };
+  return { arrears, visits, tickets, offers, payments, properties, counts };
 }
 
 function fcfa(amount: number): string {
@@ -192,11 +200,18 @@ export function ManagementHome({ role }: { role: Role }): React.JSX.Element {
       (a, b) =>
         (PRIORITY_RANK[a.priority] ?? 9) - (PRIORITY_RANK[b.priority] ?? 9),
     );
+  // Une offre transmise au propriétaire n'attend plus l'agence.
+  const offers = latestOffers(home.offers.data ?? []).filter(
+    (offer) =>
+      offer.canDecide &&
+      !(offer.ownerDecisionRequired && offer.status === 'FORWARDED'),
+  );
   const counts = home.counts.data;
   const taskCount =
     (home.arrears.data?.total ?? 0) +
     toConfirm.length +
     tickets.length +
+    offers.length +
     (counts?.applications ?? 0) +
     (counts?.cash ?? 0);
   const name = session?.user?.name?.trim();
@@ -204,6 +219,7 @@ export function ManagementHome({ role }: { role: Role }): React.JSX.Element {
     home.arrears.error,
     home.visits.error,
     home.tickets.error,
+    home.offers.error,
     home.counts.error,
   ].filter((message): message is string => message !== null);
 
@@ -336,6 +352,22 @@ export function ManagementHome({ role }: { role: Role }): React.JSX.Element {
               />
             );
           })}
+          {offers.slice(0, PER_KIND).map((offer) => (
+            <TaskRow
+              key={offer.id}
+              href={paths.saleOffer(offer.id)}
+              property={properties.get(offer.propertyId)}
+              title="Offre d’achat"
+              badge={
+                <StatusBadge
+                  label={formatOfferAmount(offer.price)}
+                  tone="warning"
+                />
+              }
+              detail={`${offer.buyerName ?? 'Un acheteur'} veut acheter ${offer.propertyTitle ?? 'ce bien'}`}
+              linkLabel="Répondre"
+            />
+          ))}
           {tickets.slice(0, PER_KIND).map((ticket) => {
             const property = properties.get(ticket.propertyId);
             return (
@@ -391,6 +423,11 @@ export function ManagementHome({ role }: { role: Role }): React.JSX.Element {
                 hidden: toConfirm.length - PER_KIND,
                 label: 'visites',
                 href: visitsHref,
+              },
+              {
+                hidden: offers.length - PER_KIND,
+                label: 'offres d’achat',
+                href: paths.saleOffers,
               },
               {
                 hidden: tickets.length - PER_KIND,

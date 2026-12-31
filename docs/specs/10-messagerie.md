@@ -11,7 +11,7 @@ Rôles : tous. Une conversation réunit un ou plusieurs « côtés » : client, 
 
 ### Écarts
 - Signalement et blocage d'utilisateurs, pièces jointes, réponses rapides et archivage ne sont pas implémentés.
-- Il n'y a pas d'interface web ou mobile de boîte de réception/conversation.
+- Les interfaces de messages existent depuis le 31 décembre 2026 (`/agent/inbox`, `/owner/inbox`, `messages/` dans l'app). La conversation Support n'a pas d'écran de réponse.
 - WebSocket, notifications/rappels et contrôles de visibilité des conversations restent à compléter ou valider.
 
 ## User stories
@@ -132,14 +132,14 @@ model MessageReport { id String @id @default(cuid()) messageId String reporterId
 - L'accès admin à une conversation crée une entrée d'audit (12).
 
 ## Priorité
-- **P1** : [x] API de conversations, messages, lecture et non-lus ; [ ] interfaces web/mobile, boîte partagée et support in-app ; [ ] pièces jointes et notifications fiables.
+- **P1** : [x] API de conversations, messages, lecture et non-lus ; [x] interfaces web/mobile et boîte partagée ; [ ] support in-app ; [ ] pièces jointes et notifications fiables.
 - **P2** : [ ] WebSocket, masquage des coordonnées, réponses rapides, archivage, blocage/signalement, messages vocaux et relance externe.
 
 ## Delta d'implémentation
 | ID | Priorité | Delta | État |
 |---|---|---|---|
-| 10.1 | P1 | Créer les interfaces mobile/web de boîte de réception, conversation et support. | À faire |
+| 10.1 | P1 | Créer les interfaces mobile/web de boîte de réception, conversation et support. | Partiel : messages livrés sur mobile et web ; support à faire. |
 | 10.2 | P1 | Compléter l'accès partagé par contexte et l'assignation de conversation. | Partiel : l'ouverture d'un contexte LEASE/BOOKING/VISIT/MAINTENANCE/SALE vérifie maintenant que l'appelant est le participant lié ; la lecture gestionnaire par identifiant réutilise `AgencyAccessService`. L'assignation et les autres contrôles de contexte restent à compléter. |
 | 10.3 | P1 | Ajouter pièces jointes, notifications et parcours de lecture cohérents. | À faire |
 | 10.4 | P2 | Ajouter signalement, blocage, réponses rapides et archivage. | À faire |
-| 10.5 | P2 | Ajouter le temps réel, masquage des coordonnées et relance externe. | À faire |
+| 10.5 | P2 | Ajouter le temps réel, masquage des coordonnées et relance externe. | Partiel : coordonnées masquées sur une annonce jusqu'à une visite confirmée, une candidature ou une offre ; pas d'option par organisation. |

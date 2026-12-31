@@ -774,7 +774,7 @@ export class NotificationsService {
           'propertyTitle',
         )} vous est transmise par votre agence.`;
       case 'SALE_OFFER_DECIDED':
-        return `Paradis Immo — votre offre sur ${this.stringField(
+        return `Paradis Immo — l’offre sur ${this.stringField(
           payload,
           'propertyTitle',
         )} a été ${payload.decision === 'ACCEPTED' ? 'acceptée' : 'refusée'}${payload.decision === 'ACCEPTED' ? '. Prochaine étape : le compromis.' : ''}.`;

@@ -1,3 +1,4 @@
+import { ContactActions } from '@/components/messages/ContactActions';
 import { CircleIconButton } from '@/components/ui/CircleIconButton';
 import { MonthCalendar } from '@/components/ui/MonthCalendar';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -277,23 +278,12 @@ Remboursement estimé : ${quote.refundPercent}% de ${quote.priceAmount ?? 'monta
               {property?.agencyName ?? 'Agence'}
               {property?.agentName ? ` · ${property?.agentName}` : ''}
             </Text>
-            {property?.agentPhone ? (
-              <Pressable
-                style={styles.contactBtn}
-                onPress={() =>
-                  void Linking.openURL(`tel:${property.agentPhone}`)
-                }
-                accessibilityRole="button"
-                accessibilityLabel="Appeler l’agence"
-              >
-                <Ionicons
-                  name="call-outline"
-                  size={18}
-                  color={colors.onPrimary}
-                />
-                <Text style={styles.contactText}>Contacter</Text>
-              </Pressable>
-            ) : null}
+            <ContactActions
+              contextType="VISIT"
+              contextId={visit.id}
+              returnTo={`/visit-detail/${visit.id}`}
+              phone={property?.agentPhone}
+            />
           </View>
         )}
 

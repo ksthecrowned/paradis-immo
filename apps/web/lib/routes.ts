@@ -44,6 +44,10 @@ export const ROUTES = {
     sales: '/owner/sales',
     salesAdd: '/owner/sales/add',
     sale: (id: string) => `/owner/sales/${id}`,
+    inbox: '/owner/inbox',
+    conversation: (id: string) => `/owner/inbox/${id}`,
+    saleOffers: '/owner/sales/offers',
+    saleOffer: (id: string) => `/owner/sales/offers/${id}`,
     notifications: '/owner/notifications',
   },
   agent: {
@@ -84,6 +88,10 @@ export const ROUTES = {
     finances: '/agent/finances',
     leaseTemplates: '/agent/settings/lease-templates',
     storefront: '/agent/settings/storefront',
+    inbox: '/agent/inbox',
+    conversation: (id: string) => `/agent/inbox/${id}`,
+    saleOffers: '/agent/sales/offers',
+    saleOffer: (id: string) => `/agent/sales/offers/${id}`,
     notifications: '/agent/notifications',
   },
   admin: {
@@ -126,6 +134,7 @@ export interface NavGroup {
 
 export const OWNER_NAV: NavItem[] = [
   { href: ROUTES.owner.dashboard, label: 'Aujourd’hui', exact: true },
+  { href: ROUTES.owner.inbox, label: 'Messages' },
   { href: ROUTES.owner.properties, label: 'Biens' },
   { href: ROUTES.owner.mandate, label: 'Mandats' },
   { href: ROUTES.owner.maintenance, label: 'Maintenance' },
@@ -134,7 +143,14 @@ export const OWNER_NAV: NavItem[] = [
   { href: ROUTES.owner.applications, label: 'Candidatures' },
   { href: ROUTES.owner.arrears, label: 'Impayés' },
   { href: ROUTES.owner.tenants, label: 'Locataires' },
-  { href: ROUTES.owner.sales, label: 'Dossiers de vente' },
+  {
+    href: ROUTES.owner.sales,
+    label: 'Vente',
+    children: [
+      { href: ROUTES.owner.saleOffers, label: 'Offres' },
+      { href: ROUTES.owner.sales, label: 'Dossiers', exact: true },
+    ],
+  },
   { href: ROUTES.owner.visits, label: 'Visites' },
   { href: ROUTES.owner.payments, label: 'Paiements' },
   { href: ROUTES.owner.finances, label: 'Finances' },
@@ -142,6 +158,7 @@ export const OWNER_NAV: NavItem[] = [
 
 export const AGENT_NAV: NavItem[] = [
   { href: ROUTES.agent.dashboard, label: 'Aujourd’hui', exact: true },
+  { href: ROUTES.agent.inbox, label: 'Messages' },
   { href: ROUTES.agent.portfolio, label: 'Biens' },
   { href: ROUTES.agent.clients, label: 'Clients' },
   { href: ROUTES.agent.mandates, label: 'Mandats' },
@@ -156,6 +173,7 @@ export const AGENT_NAV: NavItem[] = [
     label: 'Vente',
     children: [
       { href: ROUTES.agent.sales, label: 'Demandes', exact: true },
+      { href: ROUTES.agent.saleOffers, label: 'Offres' },
       { href: ROUTES.agent.salesAgreements, label: 'Dossiers' },
     ],
   },
@@ -183,6 +201,7 @@ export const OWNER_NAV_GROUPS: NavGroup[] = [
     label: 'Vue d’ensemble',
     items: [
       { href: ROUTES.owner.dashboard, label: 'Aujourd’hui', exact: true },
+  { href: ROUTES.owner.inbox, label: 'Messages' },
     ],
   },
   {
@@ -201,7 +220,14 @@ export const OWNER_NAV_GROUPS: NavGroup[] = [
   { href: ROUTES.owner.applications, label: 'Candidatures' },
       { href: ROUTES.owner.arrears, label: 'Impayés' },
       { href: ROUTES.owner.tenants, label: 'Locataires' },
-      { href: ROUTES.owner.sales, label: 'Dossiers de vente' },
+      {
+    href: ROUTES.owner.sales,
+    label: 'Vente',
+    children: [
+      { href: ROUTES.owner.saleOffers, label: 'Offres' },
+      { href: ROUTES.owner.sales, label: 'Dossiers', exact: true },
+    ],
+  },
     ],
   },
   {
@@ -219,6 +245,7 @@ export const AGENT_NAV_GROUPS: NavGroup[] = [
     label: 'Vue d’ensemble',
     items: [
       { href: ROUTES.agent.dashboard, label: 'Aujourd’hui', exact: true },
+  { href: ROUTES.agent.inbox, label: 'Messages' },
     ],
   },
   {
@@ -243,6 +270,7 @@ export const AGENT_NAV_GROUPS: NavGroup[] = [
         label: 'Vente',
         children: [
           { href: ROUTES.agent.sales, label: 'Demandes', exact: true },
+      { href: ROUTES.agent.saleOffers, label: 'Offres' },
           { href: ROUTES.agent.salesAgreements, label: 'Dossiers' },
         ],
       },
@@ -320,6 +348,8 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   portfolio: 'Biens',
   sales: 'Vente',
   agreements: 'Dossiers',
+  offers: 'Offres',
+  inbox: 'Messages',
   bookings: 'Réservations',
   users: 'Utilisateurs',
   onboarding: 'Dossiers d’ouverture',

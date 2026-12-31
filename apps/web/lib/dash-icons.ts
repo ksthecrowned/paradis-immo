@@ -74,6 +74,8 @@ export type DashIconName = string;
 
 /** Sidebar nav icon per route href. */
 export const NAV_ROUTE_ICONS: Record<string, DashIconName> = {
+  '/owner/inbox': 'solar:chat-round-line-linear',
+  '/agent/inbox': 'solar:chat-round-line-linear',
   '/owner/applications': 'solar:clipboard-list-linear',
   '/owner/arrears': 'solar:danger-triangle-linear',
   '/owner/finances': 'solar:chart-2-linear',

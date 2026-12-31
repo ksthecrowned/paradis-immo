@@ -20,7 +20,7 @@ Rôles : `BUYER` / `SEEKER`, `AGENT`, `MANAGER`, `OWNER`.
 ### Écarts
 - La signature du compromis, les jalons de vente, les documents et l'attestation de paiement ne sont pas implémentés.
 - L'acheteur ne dispose pas encore de l'écran « Mes demandes » complet.
-- Il n'y a ni écran web ni écran mobile pour créer et suivre les offres et contre-offres.
+- Les écrans d'offres existent depuis le 31 décembre 2026 : `property/[id]/offer` et `offers/[id]` dans l'app, `/agent/sales/offers` et `/owner/sales/offers` sur le site.
 - La disponibilité de l'offre en API ne vaut pas réalisation de son parcours utilisateur.
 
 ### Complément mobile client (2026-10-16)
@@ -195,14 +195,14 @@ model Mandate {
 
 ## Priorité
 - **P0** : [x] demande de vente et champs de qualification côté API ; [x] premiers changements locaux du formulaire mobile et de l'API ; [ ] vérifier le parcours complet « Mes demandes » et les notifications.
-- **P1** : [x] API des offres/contre-offres et décisions principales ; [ ] interfaces web/mobile des offres ; [ ] signature du compromis, jalons et documents.
+- **P1** : [x] API des offres/contre-offres et décisions principales ; [x] interfaces web/mobile des offres ; [ ] signature du compromis, jalons et documents.
 - **P2** : [ ] pipeline kanban, attestation de paiement, défaut de paiement et mise en demeure.
 
 ## Delta d'implémentation
 | ID | Priorité | Delta | État |
 |---|---|---|---|
 | 08.1 | P0 | Finaliser le formulaire mobile et le suivi des demandes de vente, avec confirmation des champs et notifications. | Partiel |
-| 08.2 | P1 | Construire les interfaces d'offres/contre-offres pour acheteur, agent et propriétaire. | À faire |
+| 08.2 | P1 | Construire les interfaces d'offres/contre-offres pour acheteur, agent et propriétaire. | Fait. `agentCanAcceptAboveMin` n'existe pas en base : l'agence accepte au-dessus de `minSalePrice`, sinon elle transmet. |
 | 08.3 | P1 | Signer le compromis et gérer ses jalons et documents. | À faire |
 | 08.4 | P2 | Ajouter le pipeline de gestion, l'attestation de paiement et le traitement du défaut de paiement. | À faire |
 | 08.5 | P1 | Compléter le parcours mobile client classique : financement de la demande, suivi, offres/contre-offres, compromis/documentation, et séparation du flux par paliers. | Partiel |

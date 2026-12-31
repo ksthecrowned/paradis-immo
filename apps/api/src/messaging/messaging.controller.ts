@@ -4,8 +4,6 @@ import {
   Delete,
   Get,
   Param,
-  ParseIntPipe,
-  Patch,
   Post,
   Query,
   UseGuards,
@@ -13,7 +11,6 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   IsEnum,
-  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -155,6 +152,18 @@ export class MessagingController {
       query.page,
       query.pageSize,
     );
+  }
+
+  @Get('conversations/managed/unread-count')
+  @ApiOperation({ summary: 'Unread conversations in the shared inbox' })
+  managedUnreadCount(@CurrentUser() current: AuthenticatedUser) {
+    return this.messaging.managedUnreadCount(current.userId);
+  }
+
+  @Get('conversations/:id')
+  @ApiOperation({ summary: 'One conversation, with its context' })
+  getOne(@CurrentUser() current: AuthenticatedUser, @Param('id') id: string) {
+    return this.messaging.getConversation(current.userId, id);
   }
 
   @Get('conversations/:id/messages')

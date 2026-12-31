@@ -1,14 +1,22 @@
 # Refonte visuelle : où reprendre
 
-État au 31 décembre 2026. La charte « Claustra » est dans les commits `4a16407` et `95a561e` ; la refonte des écrans est dans le commit suivant, avec ce document. Tout est en local sur `main` : **rien n'est poussé**.
+État au 31 décembre 2026. La charte « Claustra » est dans les commits `4a16407` et `95a561e` ; la refonte des écrans est dans `99d306a`. Tout est en local sur `main` : **rien n'est poussé**.
 
 ## Où le travail s'est arrêté
 
-Le lot 1, la refonte visuelle, est livré. Le travail sur les écrans manquants n'a pas commencé. Pour reprendre :
+Les lots 1 (refonte visuelle) et 2 (messagerie et offres d'achat) sont livrés. **Le lot 3 n'a pas commencé.** Pour reprendre :
 
-1. **Regarder le résultat.** `pnpm --filter api prisma:seed-demo` remplit les écrans, puis lancer l'API, le site et l'app. Comparer avec les [maquettes](maquettes/README.md).
-2. **Faire les contrôles restants** de la section « Vérifié » : construction du site sur cette machine et app sur un téléphone.
-3. **Commencer le lot 2**, décrit dans « Reste à faire ».
+1. **Regarder le résultat.** `pnpm --filter api prisma:seed-demo` ajoute aussi deux conversations et une offre. Dans l'app : l'icône de messages en haut de l'accueil, puis une annonce en vente. Sur le site : « Messages » et « Vente, Offres ».
+2. **Faire les contrôles restants** de la section « Vérifié ».
+3. **Commencer le lot 3**, décrit dans « Reste à faire ».
+
+## Lot 2 : messagerie et offres d'achat
+
+- **App** : liste des messages, conversation avec accusé « Lu », suppression sous 5 minutes. Bouton « Écrire » sur l'annonce, la visite, le bail, le séjour et l'achat. Faire une offre, suivre la négociation, accepter, refuser, proposer un autre prix, retirer, renoncer.
+- **Site** : boîte partagée `/agent/inbox` et `/owner/inbox`, compteur dans la barre du haut, `/agent/sales/offers` et `/owner/sales/offers`, offres dans « À traiter », compromis préparé depuis l'offre acceptée.
+- **Règles retenues** : sous mandat, l'agence accepte seule au-dessus du prix minimum du mandat ; en dessous, ou sans minimum fixé, elle transmet au propriétaire. Une seule offre en cours par acheteur et par bien.
+- **Défauts corrigés dans l'API** : le vendeur pouvait accepter sa propre contre-offre à la place de l'acheteur ; un numéro masqué partait quand même en clair et les prix étaient masqués comme des numéros ; le client n'était pas prévenu d'une réponse ; les notifications d'offre allaient à la mauvaise personne ; l'échéancier du compromis perdait l'acompte et des francs d'arrondi ; une vente annulée bloquait le bien pour toujours.
+- **Pas fait** : pièces jointes, temps réel (relecture toutes les 5 secondes), relance WhatsApp après 30 minutes, réponses rapides, assignation, signalement et blocage. La conversation « Support » existe dans l'API, mais personne ne peut y répondre : elle n'est pas proposée dans l'app.
 
 ## Fait
 
@@ -29,6 +37,7 @@ Le lot 1, la refonte visuelle, est livré. Le travail sur les écrans manquants 
 
 | Partie | Résultat |
 |---|---|
+| Lot 2 | Parcours complet joué dans un navigateur : message, réponse, offre, transmission, contre-offre, acceptation, compromis, annulation. API : 787 tests réussis sur 788 ; l'échec vient du dossier `scripts` absent de la copie |
 | Web | Build réussi, types et lint sans erreur. Pages principales regardées en clair, en sombre et en largeur téléphone. Rappel, confirmation de visite et relance testés jusqu'à l'API |
 | Mobile | Types sans erreur hors fichiers de test. Écrans principaux regardés dans un navigateur, en clair et en sombre. Tests : 125 réussis sur 126 ; l'échec (`activity.test.ts`) vient du fuseau horaire attendu par le test |
 | API | Types sans erreur ; tests des impayés réussis |
@@ -41,8 +50,6 @@ Ordre proposé, pas encore validé. L'API existe déjà pour ces fonctions ; vé
 
 | Lot | Écrans à créer | Point de départ |
 |---|---|---|
-| 2 | **Messagerie** : liste des conversations, fil, compteur de non-lus, sur mobile et dans l'espace agence | [Spec 10](../specs/10-messagerie.md), `apps/api/src/messaging` : `conversations`, `conversations/managed`, `conversations/unread-count` |
-| 2 | **Offres d'achat** : faire une offre et la suivre sur mobile ; accepter, refuser ou négocier côté agence et propriétaire | [Spec 08](../specs/08-vente.md), `apps/api/src/sales/sale-offers.controller.ts` : `properties/:id/offers`, `sales/offers` |
 | 3 | États des lieux ; sur mobile, signature et résiliation du bail, dépôt de garantie, litiges | [Spec 04](../specs/04-bail-caution-etats-des-lieux.md), `apps/api/src/leases`, `apps/api/src/deposits` |
 | 3 | Réglages d'arrivée et de départ des séjours, avis | [Spec 07](../specs/07-sejours-courte-duree.md) |
 | 4 | Membres de l'équipe, invitations, zones de service | [Spec 02](../specs/02-organisations-equipes.md), `apps/api/src/organizations` |

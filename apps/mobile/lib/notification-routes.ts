@@ -22,6 +22,16 @@ export function resolveNotificationRoute(
     return { pathname: '/cahier-loyer/solvency' };
   }
 
+  const conversationId = data.conversationId;
+  if (typeof conversationId === 'string' && conversationId.length > 0) {
+    return { pathname: '/messages/[id]', params: { id: conversationId } };
+  }
+
+  const offerId = data.offerId;
+  if (typeof offerId === 'string' && offerId.length > 0) {
+    return { pathname: '/offers/[id]', params: { id: offerId } };
+  }
+
   const paymentId = data.paymentId;
   if (typeof paymentId === 'string' && paymentId.length > 0) {
     return { pathname: '/payment/[id]', params: { id: paymentId } };

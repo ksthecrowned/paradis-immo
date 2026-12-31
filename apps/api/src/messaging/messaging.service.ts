@@ -8,11 +8,13 @@ import {
   Conversation,
   ConversationContext,
   ConversationStatus,
-  Message,
   Prisma,
 } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { AgencyAccessService } from '../mandates/agency-access.service';
+import {
+  AgencyAccessService,
+  operableMandateFilter,
+} from '../mandates/agency-access.service';
 import { EventPublisher } from '../events/event.publisher';
 import { DOMAIN_EVENTS } from '../events/event.types';
 
@@ -31,7 +33,12 @@ export interface PublicMessage {
   id: string;
   conversationId: string;
   senderId: string | null;
+  /** Qui parle : le client, l'équipe de gestion ou le système. */
+  side: 'CLIENT' | 'TEAM' | 'SYSTEM';
+  senderName: string | null;
+  mine: boolean;
   kind: string;
+  /** Texte d'origine : rendu à son auteur seulement s'il a été masqué. */
   body: string | null;
   /** Corps vu par le lecteur : maskedBody quand le numéro est masqué. */
   displayBody: string | null;
@@ -52,16 +59,37 @@ export interface PublicConversationSummary {
   lastMessageAt: string | null;
   lastMessagePreview: string | null;
   createdAt: string;
+  /** Non-lus du lecteur (et non du client) : vaut des deux côtés. */
   unreadCount: number;
-  /** Visible côté client : nom de l'orga + agent assigné. */
-  counterpart?: {
+  property: { id: string; title: string; coverUrl: string | null } | null;
+  client: { id: string; name: string | null; avatarUrl: string | null };
+  /** Agence ou propriétaire en charge, et agent assigné. */
+  counterpart: {
     organizationName: string | null;
     assignedName: string | null;
   };
 }
 
-type ConversationWithMessages = Prisma.ConversationGetPayload<{
-  include: { messages: true };
+export interface PublicConversationDetail extends PublicConversationSummary {
+  /** Dernière lecture par l'autre côté, pour l'accusé « Lu ». */
+  otherLastReadAt: string | null;
+}
+
+const SUMMARY_INCLUDE = {
+  organization: { select: { name: true } },
+  clientUser: { select: { id: true, name: true, avatarUrl: true } },
+} satisfies Prisma.ConversationInclude;
+
+const MESSAGE_INCLUDE = {
+  sender: { select: { name: true } },
+} satisfies Prisma.MessageInclude;
+
+type MessageRow = Prisma.MessageGetPayload<{
+  include: typeof MESSAGE_INCLUDE;
+}>;
+
+type ConversationRow = Prisma.ConversationGetPayload<{
+  include: typeof SUMMARY_INCLUDE;
 }>;
 
 /**
@@ -106,13 +134,20 @@ export class MessagingService {
       input.contextType,
       input.contextId,
     );
-    if (existing) return this.toSummary(existing);
+    if (existing) return this.toSummary(existing, clientUserId);
 
     let organizationId: string | null = null;
     if (propertyId) {
       const property = await this.prisma.property.findUnique({
         where: { id: propertyId },
-        select: { organizationId: true },
+        select: {
+          organizationId: true,
+          mandates: {
+            where: operableMandateFilter(),
+            select: { organizationId: true },
+            take: 1,
+          },
+        },
       });
       if (!property) {
         throw new NotFoundException({
@@ -120,7 +155,17 @@ export class MessagingService {
           message: 'Bien introuvable.',
         });
       }
-      organizationId = property.organizationId;
+      if (
+        await this.agencyAccess.canOperateOnProperty(clientUserId, propertyId)
+      ) {
+        throw new BadRequestException({
+          code: 'CANNOT_MESSAGE_SELF',
+          message: 'Vous gérez déjà ce bien.',
+        });
+      }
+      // L'agence mandatée répond ; à défaut, l'organisation du bien.
+      organizationId =
+        property.mandates?.[0]?.organizationId ?? property.organizationId;
     }
 
     const created = await this.prisma.conversation.create({
@@ -136,20 +181,20 @@ export class MessagingService {
             body:
               input.contextType === ConversationContext.SUPPORT
                 ? 'Bienvenue sur le support Paradis Immo — écrivez-nous.'
-                : `Conversation ouverte (${input.contextType.toLowerCase()}).`,
+                : 'Conversation ouverte.',
           },
         },
       },
-      include: { messages: true },
+      include: SUMMARY_INCLUDE,
     });
-    return this.toSummary(created);
+    return this.toSummary(created, clientUserId);
   }
 
   private async findExisting(
     clientUserId: string,
     contextType: ConversationContext,
     contextId?: string,
-  ): Promise<ConversationWithMessages | null> {
+  ): Promise<ConversationRow | null> {
     return this.prisma.conversation.findFirst({
       where: {
         clientUserId,
@@ -157,7 +202,7 @@ export class MessagingService {
         // null vs undefined distinct in Prisma: SUPPORT has no contextId.
         ...(contextId ? { contextId } : { contextId: null }),
       },
-      include: { messages: true },
+      include: SUMMARY_INCLUDE,
     });
   }
 
@@ -188,9 +233,11 @@ export class MessagingService {
       case ConversationContext.PROPERTY: {
         const property = await this.prisma.property.findUnique({
           where: { id: contextId },
-          select: { id: true },
+          select: { id: true, status: true },
         });
-        return property?.id ?? notFound();
+        // Une annonce jamais publiée ne doit pas pouvoir être sondée.
+        if (!property || property.status === 'DRAFT') return notFound();
+        return property.id;
       }
       case ConversationContext.LEASE: {
         const lease = await this.prisma.lease.findUnique({
@@ -264,19 +311,23 @@ export class MessagingService {
   }> {
     const safePage = Math.max(1, page);
     const safeSize = Math.min(50, Math.max(1, pageSize));
-    const where: Prisma.ConversationWhereInput = { clientUserId };
+    // Une conversation ouverte sans rien écrire n'encombre pas la boîte.
+    const where: Prisma.ConversationWhereInput = {
+      clientUserId,
+      lastMessageAt: { not: null },
+    };
     const [total, rows] = await Promise.all([
       this.prisma.conversation.count({ where }),
       this.prisma.conversation.findMany({
         where,
         orderBy: { lastMessageAt: { sort: 'desc', nulls: 'last' } },
-        include: { messages: true, organization: { select: { name: true } } },
+        include: SUMMARY_INCLUDE,
         skip: (safePage - 1) * safeSize,
         take: safeSize,
       }),
     ]);
     const data = await Promise.all(
-      rows.map(async (c) => this.toSummary(c, true)),
+      rows.map((c) => this.toSummary(c, clientUserId)),
     );
     return {
       data,
@@ -321,8 +372,9 @@ export class MessagingService {
       propertyId: { in: propIds },
       ...(filters.contextType ? { contextType: filters.contextType } : {}),
       ...(filters.propertyId ? { propertyId: filters.propertyId } : {}),
+      lastMessageAt: { not: null },
       ...(filters.unreadOnly
-        ? { messages: { some: { deletedAt: null } } }
+        ? { id: { in: await this.unreadManagedIds(managerUserId, propIds) } }
         : {}),
     };
     const [total, rows] = await Promise.all([
@@ -330,12 +382,14 @@ export class MessagingService {
       this.prisma.conversation.findMany({
         where,
         orderBy: { lastMessageAt: { sort: 'desc', nulls: 'last' } },
-        include: { messages: true },
+        include: SUMMARY_INCLUDE,
         skip: (safePage - 1) * safeSize,
         take: safeSize,
       }),
     ]);
-    const data = await Promise.all(rows.map((c) => this.toSummary(c)));
+    const data = await Promise.all(
+      rows.map((c) => this.toSummary(c, managerUserId)),
+    );
     return {
       data,
       meta: {
@@ -347,45 +401,101 @@ export class MessagingService {
     };
   }
 
-  private async toSummary(
-    c: ConversationWithMessages,
-    withCounterpart = false,
-  ): Promise<PublicConversationSummary> {
-    const conversation = c as ConversationWithMessages & {
-      organization?: { name: string | null } | null;
+  async getConversation(
+    userId: string,
+    conversationId: string,
+  ): Promise<PublicConversationDetail> {
+    await this.assertCanAccess(userId, conversationId);
+    const row = await this.prisma.conversation.findUniqueOrThrow({
+      where: { id: conversationId },
+      include: { ...SUMMARY_INCLUDE, reads: true },
+    });
+    const isClient = row.clientUserId === userId;
+    const otherReads = row.reads
+      .filter((read) => (read.userId === row.clientUserId) !== isClient)
+      .map((read) => read.lastReadAt.getTime());
+    return {
+      ...(await this.toSummary(row, userId)),
+      otherLastReadAt: otherReads.length
+        ? new Date(Math.max(...otherReads)).toISOString()
+        : null,
     };
-    const lastMessage = [...c.messages]
-      .filter((m) => m.deletedAt === null)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
-    const unreadCount = lastMessage
-      ? await this.countUnread(c.id, c.clientUserId, lastMessage.createdAt)
-      : 0;
+  }
 
-    let counterpart:
-      | { organizationName: string | null; assignedName: string | null }
-      | undefined;
-    if (withCounterpart) {
-      const org = conversation.organization
-        ? conversation.organization.name
-        : c.organizationId
-          ? ((
-              await this.prisma.organization.findUnique({
-                where: { id: c.organizationId },
-                select: { name: true },
-              })
-            )?.name ?? null)
-          : null;
-      const assigned = c.assignedToId
-        ? ((
-            await this.prisma.user.findUnique({
-              where: { id: c.assignedToId },
-              select: { name: true },
-            })
-          )?.name ?? null)
-        : null;
-      counterpart = { organizationName: org, assignedName: assigned };
-    }
+  /** Badge de la boîte partagée : messages de clients que je n'ai pas lus. */
+  async managedUnreadCount(managerUserId: string): Promise<{ count: number }> {
+    const propIds =
+      await this.agencyAccess.listOperablePropertyIds(managerUserId);
+    if (propIds.length === 0) return { count: 0 };
+    const ids = await this.unreadManagedIds(managerUserId, propIds);
+    return { count: ids.length };
+  }
 
+  /** Conversations dont le dernier message du client n'a pas été lu par moi. */
+  private async unreadManagedIds(
+    managerUserId: string,
+    propertyIds: string[],
+  ): Promise<string[]> {
+    const rows = await this.prisma.conversation.findMany({
+      where: {
+        propertyId: { in: propertyIds },
+        lastMessageAt: { not: null },
+      },
+      select: {
+        id: true,
+        clientUserId: true,
+        reads: {
+          where: { userId: managerUserId },
+          select: { lastReadAt: true },
+        },
+        messages: {
+          where: { kind: { not: 'SYSTEM' }, deletedAt: null },
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+          select: { senderId: true, createdAt: true },
+        },
+      },
+    });
+    return rows
+      .filter((row) => {
+        const last = row.messages[0];
+        const read = row.reads[0]?.lastReadAt;
+        return (
+          last?.senderId === row.clientUserId &&
+          (!read || last.createdAt > read)
+        );
+      })
+      .map((row) => row.id);
+  }
+
+  private async toSummary(
+    c: ConversationRow,
+    readerId: string,
+  ): Promise<PublicConversationSummary> {
+    const [unreadCount, property, assigned] = await Promise.all([
+      this.countUnread(c, readerId),
+      c.propertyId
+        ? this.prisma.property.findUnique({
+            where: { id: c.propertyId },
+            select: {
+              id: true,
+              title: true,
+              media: {
+                where: { type: 'PHOTO' },
+                orderBy: { position: 'asc' },
+                take: 1,
+                select: { url: true },
+              },
+            },
+          })
+        : null,
+      c.assignedToId
+        ? this.prisma.user.findUnique({
+            where: { id: c.assignedToId },
+            select: { name: true },
+          })
+        : null,
+    ]);
     return {
       id: c.id,
       contextType: c.contextType,
@@ -399,28 +509,60 @@ export class MessagingService {
       lastMessagePreview: c.lastMessagePreview,
       createdAt: c.createdAt.toISOString(),
       unreadCount,
-      counterpart,
+      property: property
+        ? {
+            id: property.id,
+            title: property.title,
+            coverUrl: property.media[0]?.url ?? null,
+          }
+        : null,
+      client: c.clientUser,
+      counterpart: {
+        organizationName: c.organization?.name ?? null,
+        assignedName: assigned?.name ?? null,
+      },
     };
   }
 
-  /** Messages du destinataire écrits après la dernière marque de lecture. */
+  /**
+   * Messages de l'autre côté reçus depuis la dernière lecture du lecteur.
+   * Une réponse de l'équipe vaut lecture pour tous les collègues.
+   */
   private async countUnread(
-    conversationId: string,
-    clientUserId: string,
-    lastMessageAt: Date,
+    c: { id: string; clientUserId: string },
+    readerId: string,
   ): Promise<number> {
-    const read = await this.prisma.conversationRead.findUnique({
-      where: {
-        conversationId_userId: { conversationId, userId: clientUserId },
-      },
-      select: { lastReadAt: true },
-    });
+    const isClient = readerId === c.clientUserId;
+    const [read, teamReply] = await Promise.all([
+      this.prisma.conversationRead.findUnique({
+        where: {
+          conversationId_userId: { conversationId: c.id, userId: readerId },
+        },
+        select: { lastReadAt: true },
+      }),
+      isClient
+        ? null
+        : this.prisma.message.findFirst({
+            where: {
+              conversationId: c.id,
+              kind: { not: 'SYSTEM' },
+              senderId: { not: c.clientUserId },
+            },
+            orderBy: { createdAt: 'desc' },
+            select: { createdAt: true },
+          }),
+    ]);
+    const since = Math.max(
+      read?.lastReadAt.getTime() ?? 0,
+      teamReply?.createdAt.getTime() ?? 0,
+    );
     return this.prisma.message.count({
       where: {
-        conversationId,
-        senderId: { not: clientUserId },
+        conversationId: c.id,
+        kind: { not: 'SYSTEM' },
+        senderId: isClient ? { not: readerId } : c.clientUserId,
         deletedAt: null,
-        createdAt: read ? { gt: read.lastReadAt } : { lte: lastMessageAt },
+        createdAt: { gt: new Date(since) },
       },
     });
   }
@@ -471,19 +613,44 @@ export class MessagingService {
     conversationId: string,
     query: { before?: string; after?: string; limit?: number },
   ): Promise<{ data: PublicMessage[] }> {
-    await this.assertCanAccess(userId, conversationId);
+    const conversation = await this.assertCanAccess(userId, conversationId);
     const limit = Math.min(100, Math.max(1, query.limit ?? 50));
+    const before = this.parseCursor(query.before);
+    const after = this.parseCursor(query.after);
     const where: Prisma.MessageWhereInput = {
       conversationId,
-      ...(query.before ? { createdAt: { lt: new Date(query.before) } } : {}),
-      ...(query.after ? { createdAt: { gt: new Date(query.after) } } : {}),
+      ...(before || after
+        ? {
+            createdAt: {
+              ...(before ? { lt: before } : {}),
+              ...(after ? { gt: after } : {}),
+            },
+          }
+        : {}),
     };
     const rows = await this.prisma.message.findMany({
       where,
+      include: MESSAGE_INCLUDE,
       orderBy: { createdAt: 'desc' },
       take: limit,
     });
-    return { data: rows.map((m) => this.toPublicMessage(m)).reverse() };
+    return {
+      data: rows
+        .map((m) => this.toPublicMessage(m, userId, conversation.clientUserId))
+        .reverse(),
+    };
+  }
+
+  private parseCursor(value?: string): Date | null {
+    if (!value) return null;
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      throw new BadRequestException({
+        code: 'INVALID_CURSOR',
+        message: 'Le repère de date est invalide.',
+      });
+    }
+    return date;
   }
 
   async sendMessage(
@@ -518,11 +685,17 @@ export class MessagingService {
       });
     }
 
-    // Masquage des coordonnées : PROPERTY tant que rien ne débloque (P2 doc,
-    // implémenté ici carrément : on masque visuellement côté destinataire).
+    // Coordonnées masquées sur une annonce tant qu'aucune visite confirmée,
+    // candidature ou offre ne lie ce client au bien (spec 10).
     let maskedBody: string | null = null;
     if (body && c.contextType === ConversationContext.PROPERTY) {
-      maskedBody = this.maskContactInfo(body);
+      const masked = this.maskContactInfo(body);
+      if (
+        masked !== body &&
+        !(await this.contactsUnlocked(c.clientUserId, c.propertyId))
+      ) {
+        maskedBody = masked;
+      }
     }
 
     const message = await this.prisma.$transaction(async (tx) => {
@@ -542,34 +715,80 @@ export class MessagingService {
         where: { id: conversationId },
         data: {
           lastMessageAt: created.createdAt,
-          lastMessagePreview: (maskedBody ?? body ?? '🧵 pièce jointe').slice(
+          lastMessagePreview: (maskedBody ?? body ?? 'Pièce jointe').slice(
             0,
             120,
           ),
         },
       });
-      return tx.message.findUniqueOrThrow({ where: { id: created.id } });
+      // Écrire dans une conversation, c'est aussi l'avoir lue.
+      await tx.conversationRead.upsert({
+        where: { conversationId_userId: { conversationId, userId } },
+        create: {
+          conversationId,
+          userId,
+          lastReadAt: created.createdAt,
+          lastReadMessageId: created.id,
+        },
+        update: {
+          lastReadAt: created.createdAt,
+          lastReadMessageId: created.id,
+        },
+      });
+      return tx.message.findUniqueOrThrow({
+        where: { id: created.id },
+        include: MESSAGE_INCLUDE,
+      });
     });
 
-    this.events.emit(DOMAIN_EVENTS.MESSAGE_CREATED, {
+    await this.events.emit(DOMAIN_EVENTS.MESSAGE_CREATED, {
       conversationId,
       messageId: message.id,
       senderId: userId,
       clientUserId: c.clientUserId,
       organizationId: c.organizationId,
     });
-    return this.toPublicMessage(message);
+    return this.toPublicMessage(message, userId, c.clientUserId);
   }
 
+  private async contactsUnlocked(
+    clientUserId: string,
+    propertyId: string | null,
+  ): Promise<boolean> {
+    if (!propertyId) return false;
+    const [visit, application, offer] = await Promise.all([
+      this.prisma.visitBooking.findFirst({
+        where: {
+          userId: clientUserId,
+          status: { in: ['CONFIRMED', 'COMPLETED'] },
+          OR: [{ propertyId }, { slot: { propertyId } }],
+        },
+        select: { id: true },
+      }),
+      this.prisma.rentalApplication.findFirst({
+        where: { applicantId: clientUserId, propertyId },
+        select: { id: true },
+      }),
+      this.prisma.saleOffer.findFirst({
+        where: { buyerId: clientUserId, propertyId },
+        select: { id: true },
+      }),
+    ]);
+    return Boolean(visit ?? application ?? offer);
+  }
+
+  /**
+   * Numéros congolais (06 123 45 67, +242…) et e-mails. Un prix comme
+   * « 45 000 000 » ou une date ne commence pas ainsi et reste lisible.
+   */
   private maskContactInfo(body: string): string {
-    // Phones: +242…, 06/07 local formats; emails standard regex.
-    let masked = body
-      .replace(/(\+?\d[\d\s().-]{7,}\d)/g, (m) =>
-        m.replace(/\d(?!\d{0,1}$)/g, '•'),
+    const masked = body
+      .replace(
+        /(?<!\d)(?:(?:\+|00)\d(?:[\s().-]*\d){7,13}|242(?:[\s().-]*\d){9}|0(?:[\s().-]*\d){8})(?!\d)/g,
+        (m) => m.replace(/\d/g, '•'),
       )
       .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '•••@•••');
-    if (masked !== body) masked = `« coordonnées masquées » ${masked}`;
-    return masked;
+    return masked === body ? body : `« coordonnées masquées » ${masked}`;
   }
 
   /** Suppression par l'auteur sous 5 minutes — tombstone. */
@@ -604,6 +823,18 @@ export class MessagingService {
         attachments: Prisma.JsonNull,
       },
     });
+    // L'aperçu de la liste ne doit pas garder le texte supprimé.
+    const last = await this.prisma.message.findFirst({
+      where: { conversationId: m.conversationId, kind: { not: 'SYSTEM' } },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true },
+    });
+    if (last?.id === messageId) {
+      await this.prisma.conversation.update({
+        where: { id: m.conversationId },
+        data: { lastMessagePreview: 'Message supprimé' },
+      });
+    }
   }
 
   /** Marque de lecture du client — l'agent assigné notifie « lu ». */
@@ -645,7 +876,11 @@ export class MessagingService {
       where: { clientUserId: userId },
       include: {
         messages: {
-          where: { senderId: { not: userId }, deletedAt: null },
+          where: {
+            senderId: { not: userId },
+            kind: { not: 'SYSTEM' },
+            deletedAt: null,
+          },
           select: { createdAt: true },
         },
       },
@@ -662,7 +897,12 @@ export class MessagingService {
 
   // -------------------------------------------------------------------------
 
-  private toPublicMessage(m: Message): PublicMessage {
+  private toPublicMessage(
+    m: MessageRow,
+    readerId: string,
+    clientUserId: string,
+  ): PublicMessage {
+    const mine = m.senderId === readerId;
     const attachments = Array.isArray(m.attachments)
       ? (m.attachments as unknown as ConversationAttachment[])
       : [];
@@ -670,8 +910,17 @@ export class MessagingService {
       id: m.id,
       conversationId: m.conversationId,
       senderId: m.senderId,
+      side:
+        m.kind === 'SYSTEM'
+          ? 'SYSTEM'
+          : m.senderId === clientUserId
+            ? 'CLIENT'
+            : 'TEAM',
+      senderName: m.sender?.name ?? null,
+      mine,
       kind: m.kind,
-      body: m.body,
+      // Un texte masqué ne part jamais en clair vers le destinataire.
+      body: mine || !m.maskedBody ? m.body : null,
       displayBody:
         m.deletedAt !== null ? 'Message supprimé' : (m.maskedBody ?? m.body),
       attachments: m.deletedAt !== null ? [] : attachments,

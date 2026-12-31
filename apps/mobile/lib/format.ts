@@ -29,3 +29,9 @@ export function formatMoney(amount: number | string, currency: string): string {
 export function newIdempotencyKey(): string {
   return `mob-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
+
+/** Montant en francs CFA, sans décimales : « 45 000 000 FCFA ». */
+export function formatFcfa(amount: number): string {
+  const rounded = Math.round(Number.isFinite(amount) ? amount : 0);
+  return `${String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')} FCFA`;
+}

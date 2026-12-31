@@ -80,7 +80,9 @@ describe('Messaging (spec 10 — P1)', () => {
     const staleIds = stale.map((u) => u.id);
     if (staleIds.length) {
       await prisma.messageReport.deleteMany({
-        where: { message: { conversation: { clientUserId: { in: staleIds } } } },
+        where: {
+          message: { conversation: { clientUserId: { in: staleIds } } },
+        },
       });
       await prisma.message.deleteMany({
         where: { conversation: { clientUserId: { in: staleIds } } },
@@ -145,6 +147,7 @@ describe('Messaging (spec 10 — P1)', () => {
         description: 'Messagerie',
         type: 'APARTMENT',
         mode: 'RENT_LONG',
+        status: 'ACTIVE',
         price: 100000,
         currency: 'XAF',
         priceUnit: 'MONTH',
@@ -245,6 +248,12 @@ describe('Messaging (spec 10 — P1)', () => {
     );
     expect(conv).toBeTruthy();
     expect(conv.lastMessagePreview).toBeTruthy();
+    expect(conv.unreadCount).toBe(1);
+    const badge = await request(app.getHttpServer())
+      .get('/api/v1/conversations/managed/unread-count')
+      .set('x-test-user', managerUserId)
+      .expect(200);
+    expect(badge.body.count).toBeGreaterThanOrEqual(1);
   });
 
   it('l’agent des biens gérés lit les messages via la boîte partagée', async () => {
@@ -261,6 +270,20 @@ describe('Messaging (spec 10 — P1)', () => {
     // Le gestionnaire voit le corps masqué (displayBody), jamais le raw de
     // contact — c'est le périmètre P2 appliqué dès maintenant.
     expect(sent.displayBody).toContain('coordonnées masquées');
+    expect(sent.body).toBeNull();
+    expect(JSON.stringify(res.body)).not.toContain('123 45 67');
+    expect(sent.side).toBe('CLIENT');
+  });
+
+  it('un prix ou une date n’est pas pris pour un numéro', async () => {
+    const res = await request(app.getHttpServer())
+      .post(`/api/v1/conversations/${conversationId}/messages`)
+      .set('x-test-user', clientUserId)
+      .send({ body: 'Je propose 45 000 000 FCFA, visite le 12 01 2027 ?' })
+      .expect(201);
+    expect(res.body.displayBody).toBe(
+      'Je propose 45 000 000 FCFA, visite le 12 01 2027 ?',
+    );
   });
 
   it('un utilisateur sans rapport reçoit 403', async () => {

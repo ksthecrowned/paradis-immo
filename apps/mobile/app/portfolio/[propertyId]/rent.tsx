@@ -37,6 +37,7 @@ import {
 import type { Property } from '@/types/property';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useOpenConversation } from '@/hooks/use-open-conversation';
 import { useCallback, useState } from 'react';
 import { Text } from '@/components/ui/Text';
 import {
@@ -51,6 +52,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function PortfolioRentHubScreen(): React.JSX.Element {
+  const { opening, open: openConversation } = useOpenConversation();
   const insets = useSafeAreaInsets();
   const { propertyId } = useLocalSearchParams<{ propertyId: string }>();
   const id = String(propertyId ?? '');
@@ -253,12 +255,15 @@ export default function PortfolioRentHubScreen(): React.JSX.Element {
             },
             {
               key: 'contact',
-              label: 'Appeler',
-              icon: 'call-outline',
-              onPress: () => {
-                if (contactPhone) void Linking.openURL(`tel:${contactPhone}`);
-              },
-              disabled: !contactPhone,
+              label: 'Écrire',
+              icon: 'chatbubble-ellipses-outline',
+              onPress: () =>
+                void openConversation(
+                  'LEASE',
+                  lease.id,
+                  `/portfolio/${lease.propertyId}/rent`,
+                ),
+              disabled: opening,
             },
           ]}
         />

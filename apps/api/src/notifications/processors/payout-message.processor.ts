@@ -5,6 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { DOMAIN_EVENTS } from '../../events/event.types';
 import type { DomainEvent } from '../../events/event.types';
 import { NotificationsService } from '../notifications.service';
+import { propertyManagerIds } from '../property-managers';
 
 /**
  * Spec 05/10/03/11 — notifie les acteurs des événements financiers et de
@@ -93,48 +94,25 @@ export class PayoutMessagingNotificationsProcessor {
       organizationId: string | null;
     }>,
   ): Promise<void> {
-    const {
-      conversationId,
-      messageId,
-      senderId,
-      clientUserId,
-      organizationId,
-    } = event.payload;
+    const { conversationId, messageId, senderId } = event.payload;
     if (!messageId || !conversationId || !senderId) return;
-    // Récipient = l'autre partie de la conversation :
-    // - conversation client (clientUserId) → l'autre côté est l'org du bien ;
-    // - conversation organisation → l'autre côté est le client.
-    if (clientUserId && organizationId) {
-      // Prévenir les 2 admins de l'organisation pour l'instant.
-      const conv = await this.prisma.conversation.findUnique({
-        where: { id: conversationId },
-        select: { propertyId: true },
-      });
-      const admins = conv?.propertyId
-        ? await this.prisma.organizationMember.findMany({
-            where: {
-              organization: { properties: { some: { id: conv.propertyId } } },
-              status: MemberStatus.ACTIVE,
-              role: { in: ['OWNER', 'ADMIN'] },
-            },
-            select: { userId: true },
-          })
-        : [];
-      for (const { userId } of admins) {
-        if (userId === senderId) continue;
-        await this.notifications.send({
-          userId,
-          type: 'MESSAGE_RECEIVED',
-          payload: { conversationId, messageId },
-        });
-      }
-      return;
-    }
-    // Sinon, si c'est une conversation org→client.
-    if (clientUserId && !organizationId) {
-      if (clientUserId === senderId) return;
+    // Destinataire = l'autre côté : le client quand l'équipe écrit, les
+    // gestionnaires du bien quand le client écrit.
+    const conversation = await this.prisma.conversation.findUnique({
+      where: { id: conversationId },
+      select: { propertyId: true, clientUserId: true },
+    });
+    if (!conversation) return;
+    const recipients =
+      conversation.clientUserId !== senderId
+        ? [conversation.clientUserId]
+        : conversation.propertyId
+          ? await propertyManagerIds(this.prisma, conversation.propertyId)
+          : [];
+    for (const userId of recipients) {
+      if (userId === senderId) continue;
       await this.notifications.send({
-        userId: clientUserId,
+        userId,
         type: 'MESSAGE_RECEIVED',
         payload: { conversationId, messageId },
       });

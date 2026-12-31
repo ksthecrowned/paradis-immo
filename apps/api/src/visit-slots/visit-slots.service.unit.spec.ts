@@ -647,6 +647,7 @@ describe('VisitSlotsService atomic booking', () => {
         createdAt: new Date('2026-10-11T12:00:00Z'),
         slot,
         property: { organizationId: 'owner-org' },
+        user: { name: 'Visiteur' },
       },
       {
         id: 'ended-booking',
@@ -663,6 +664,7 @@ describe('VisitSlotsService atomic booking', () => {
         createdAt: new Date('2026-10-11T12:00:00Z'),
         slot,
         property: { organizationId: 'another-owner-org' },
+        user: { name: 'Visiteur' },
       },
     ];
     const prisma = {

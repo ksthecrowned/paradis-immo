@@ -337,6 +337,13 @@ export function resolveNotificationHref(
   type: string,
   payload: Record<string, unknown>,
 ): string | null {
+  const conversationId = stringField(payload, 'conversationId');
+  if (conversationId && role !== 'admin') {
+    return ROUTES[role].conversation(conversationId);
+  }
+  const offerId = stringField(payload, 'offerId');
+  if (offerId && role !== 'admin') return ROUTES[role].saleOffer(offerId);
+
   const paymentId = stringField(payload, 'paymentId');
   if (paymentId) {
     if (role === 'owner') return ROUTES.owner.payment(paymentId);
